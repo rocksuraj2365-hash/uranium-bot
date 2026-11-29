@@ -13,6 +13,29 @@ test("answers Discord.js questions from local knowledge", () => {
   assert.match(result.answer, /interactionCreate/);
 });
 
+test("understands a common Hinglish Discord bot question", () => {
+  const result = answerLocally("Bhai Discord bot kaise banao?");
+  assert.equal(result.topic, "discord-bot-setup");
+  assert.match(result.answer, /Developer Portal/);
+});
+
+test("understands Hinglish GitHub pull request phrasing", () => {
+  const result = answerLocally("GitHub PR kaise merge karu?");
+  assert.equal(result.topic, "github-pull-requests");
+  assert.match(result.answer, /feature branch/);
+});
+
+test("uses earlier user context for short follow-up questions", () => {
+  const history = [
+    { role: "user", content: "How do Discord.js slash commands work?" },
+    { role: "assistant", content: "They are registered with Discord." }
+  ];
+  const result = answerLocally("And how do I register them?", history);
+  assert.equal(result.topic, "discord-slash-commands");
+  assert.equal(result.contextUsed, true);
+  assert.match(result.answer, /Continuing from your previous question/);
+});
+
 test("answers API security questions", () => {
   const result = answerLocally("How should I protect a private API key?");
   assert.equal(result.topic, "api-authentication");
@@ -43,7 +66,9 @@ test("does not invent answers outside its knowledge", () => {
   assert.match(result.answer, /don't have enough verified knowledge/i);
 });
 
-test("reports a larger local knowledge corpus", () => {
+test("reports the current engine honestly", () => {
   assert.equal(brainInfo.externalModelRequired, false);
-  assert.ok(brainInfo.knowledgeDocuments >= 35);
+  assert.equal(brainInfo.neuralModelTrained, false);
+  assert.ok(brainInfo.knowledgeDocuments >= 45);
+  assert.ok(brainInfo.features.includes("follow-up-context"));
 });
