@@ -92,7 +92,7 @@ test("shapes a matched explanation to the question style", () => {
 });
 
 test("gives a helpful, honest fallback for unsupported topics", () => {
-  const result = answerLocally("Tell me about an obscure topic outside the knowledge pack");
+  const result = answerLocally("What is flarblewomp zzzquux?");
   assert.equal(result.needsTraining, true);
   assert.match(result.answer, /couldn't find enough reliable information/i);
 });
