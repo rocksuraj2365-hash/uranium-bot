@@ -13,12 +13,37 @@ test("answers Discord.js questions from local knowledge", () => {
   assert.match(result.answer, /interactionCreate/);
 });
 
+test("answers API security questions", () => {
+  const result = answerLocally("How should I protect a private API key?");
+  assert.equal(result.topic, "api-authentication");
+  assert.match(result.answer, /authorization/i);
+});
+
+test("answers database safety questions", () => {
+  const result = answerLocally("How do I prevent SQL injection?");
+  assert.equal(result.topic, "database-sql");
+  assert.match(result.answer, /parameterized SQL/i);
+});
+
+test("answers Render deployment questions", () => {
+  const result = answerLocally("How do I check a Render deploy?");
+  assert.equal(result.topic, "render-deploy");
+  assert.match(result.answer, /health endpoint/i);
+});
+
+test("answers AI training versus retrieval questions", () => {
+  const result = answerLocally("Is retrieval the same as training a neural language model?");
+  assert.equal(result.topic, "ai-model-basics");
+  assert.match(result.answer, /Training adjusts/i);
+});
+
 test("does not invent answers outside its knowledge", () => {
   const result = answerLocally("Explain quantum field theory");
   assert.equal(result.needsTraining, true);
-  assert.match(result.answer, /don't know that yet/i);
+  assert.match(result.answer, /don't have enough verified knowledge/i);
 });
 
-test("does not depend on an external model", () => {
+test("reports a larger local knowledge corpus", () => {
   assert.equal(brainInfo.externalModelRequired, false);
+  assert.ok(brainInfo.knowledgeDocuments >= 35);
 });
