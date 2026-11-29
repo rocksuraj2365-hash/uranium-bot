@@ -18,6 +18,9 @@ const aliases = new Map(Object.entries({
   kaise: "how", kese: "how", kya: "what", kyun: "why", kyu: "why",
   batao: "explain", btao: "explain", samjhao: "explain", smjhao: "explain",
   banao: "create", banana: "create", banau: "create", bnana: "create", build: "create",
+  smjha: "understand", samajh: "understand", samjha: "understand", smajh: "understand", smjh: "understand",
+  bta: "explain", btana: "explain", kr: "do", krdo: "do", krna: "do",
+  "kya-kru": "what should", "kya-karu": "what should",
   karu: "do", karo: "do", kare: "do", krna: "do", krdo: "do",
   chalu: "start", chalao: "run", chalana: "run", band: "disable",
   dikkat: "problem", dikkat: "issue", problem: "error", dikkat: "error",
@@ -110,6 +113,20 @@ function previousUserText(history) {
   return "";
 }
 
+function editDistanceOne(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else { i++; j++; }
+  }
+  if (i < a.length || j < b.length) edits++;
+  return edits <= 1;
+}
+
 function rankDocument(query, queryTokens, document) {
   const counts = new Map();
   for (const token of document.terms) counts.set(token, (counts.get(token) || 0) + 1);
@@ -119,12 +136,54 @@ function rankDocument(query, queryTokens, document) {
     if (counts.has(token)) {
       score += 1 + Math.min(1, Math.log2(counts.get(token) + 1) * 0.35);
       matched.add(token);
+      continue;
+    }
+    // Recover one-character typos without making short/common words fuzzy.
+    if (token.length >= 5) {
+      const near = document.terms.find((candidate) =>
+        candidate.length >= 4 && editDistanceOne(token, candidate)
+      );
+      if (near) {
+        score += 0.55;
+        matched.add(token);
+      }
     }
   }
   const uniqueQuery = new Set(queryTokens);
   const coverage = matched.size / Math.max(1, uniqueQuery.size);
   const phrase = document.phraseText.includes(query.toLowerCase().trim()) ? 3 : 0;
   return { score: score + phrase, coverage, matched: matched.size };
+}
+
+function conversationalReply(text) {
+  const value = String(text || "").trim().toLowerCase().replace(/[!?.,]+$/g, "");
+  if (/^(hi|hello|hey|hii|heyy|good morning|good afternoon|good evening|namaste|hola)(\s+.*)?$/.test(value)) {
+    return "Hey! I'm here. Tell me what you're working on or what you want to know, and I'll do my best to help.";
+  }
+  if (/^(thanks|thank you|thx|ty|shukriya|dhanyavaad)(\s+.*)?$/.test(value)) {
+    return "You're welcome! Glad that helped. What matters is that the answer actually solves the problem.";
+  }
+  if (/^(bye|goodbye|see you|see ya|good night|gn)(\s+.*)?$/.test(value)) {
+    return "See you! Take care, and good luck with what you're building.";
+  }
+  if (/^(how are you|how r u|kaise ho|kese ho|sab thik)(\s+.*)?$/.test(value)) {
+    return "I'm running and ready to help. I don't have feelings or a day to report, but the service is here.";
+  }
+  if (/^(sorry|my bad| गलती हो गई)$/.test(value)) {
+    return "No worries. Tell me what you meant, and I'll follow along.";
+  }
+  if (/^(what can you do|what are your capabilities|how can you help|help me|tum kya kar sakte ho|aap kya kar sakte ho)$/.test(value)) {
+    return "I can currently help with the topics in my local knowledge pack, especially Discord bots and discord.js, JavaScript/Node.js, APIs, databases, Git/GitHub, hosting, security basics, and Uranium. I can keep context across short follow-ups. I cannot browse the web, inspect live Discord data, or execute bot/GitHub/Render actions yet.";
+  }
+  return null;
+}
+
+function shapeAnswer(question, answer) {
+  const value = String(question || "").toLowerCase();
+  if (/^\s*(how|kaise|kese|kis tarah)\b/.test(value)) return "Here's the practical explanation:\n\n" + answer;
+  if (/^\s*(why|kyun|kyu)\b/.test(value)) return "The reason is:\n\n" + answer;
+  if (/^\s*(what|kya|define|explain|samjhao|batao)\b/.test(value)) return "In short:\n\n" + answer;
+  return answer;
 }
 
 export function answerLocally(input, history = []) {
@@ -140,9 +199,8 @@ export function answerLocally(input, history = []) {
   const query = isFollowUp ? prior + " " + text : text;
   const normalized = query.toLowerCase();
 
-  if (/^(hi|hello|hey|hii|good morning|good evening)[!.\s]*$/i.test(text)) {
-    return { answer: "Hello! I'm Uranium Brain, running locally inside the Uranium AI service. Ask me about Discord, JavaScript, Node.js, APIs, databases, Git, hosting, security, or the Uranium project.", source: "local" };
-  }
+  const smallTalk = conversationalReply(text);
+  if (smallTalk) return { answer: smallTalk, source: "local-conversation" };
   if (/\b(who are you|what are you|your name)\b/.test(normalized)) {
     return { answer: "I'm Uranium Brain, the locally implemented assistant engine for the Uranium project. I use an original retrieval engine and a curated local knowledge corpus. I am not yet a trained neural language model.", source: "local" };
   }
@@ -156,9 +214,10 @@ export function answerLocally(input, history = []) {
     (best.rank.coverage >= 0.28 || best.rank.score >= 4.5);
 
   if (enoughEvidence) {
+    const composed = shapeAnswer(text, best.document.answer);
     const answer = isFollowUp
-      ? "Continuing from your previous question: " + best.document.answer
-      : best.document.answer;
+      ? "Continuing from your previous question:\n\n" + composed
+      : composed;
     return {
       answer,
       source: "uranium-curated-knowledge",
@@ -169,7 +228,7 @@ export function answerLocally(input, history = []) {
   }
 
   return {
-    answer: "I don't have enough verified knowledge to answer that accurately yet. I won't invent an answer. My current local knowledge pack covers Discord and discord.js, JavaScript and Node.js, APIs, databases, Git, hosting, security, AI basics, and Uranium. This question is a knowledge gap, not something I have learned automatically.",
+    answer: "I want to give you a useful answer, not make one up. I couldn't find enough reliable information in my current knowledge pack for this question. Try adding a little context or naming the topic more specifically. I can currently cover Discord/discord.js, JavaScript/Node.js, APIs, databases, Git/GitHub, hosting, security basics, AI concepts, and Uranium. New topics are not learned automatically yet.",
     source: "local-fallback",
     needsTraining: true,
     ...(isFollowUp ? { contextUsed: true } : {})
@@ -178,11 +237,11 @@ export function answerLocally(input, history = []) {
 
 export const brainInfo = {
   name: "Uranium Brain",
-  version: "0.3.0",
+  version: "0.4.0",
   engine: "local-conversation-aware-retrieval",
   externalModelRequired: false,
   neuralModelTrained: false,
   knowledgeDocuments: indexedKnowledge.length,
   topics: indexedKnowledge.map((item) => item.topic),
-  features: ["hinglish-query-normalization", "follow-up-context", "knowledge-gap-detection"]
+  features: ["hinglish-query-normalization", "follow-up-context", "knowledge-gap-detection", "fuzzy-typo-recovery", "conversational-intents", "question-aware-answer-shaping"]
 };
