@@ -78,6 +78,7 @@ app.post("/v1/chat", (req, res) => {
     ...(result.topic ? { topic: result.topic } : {}),
     ...(typeof result.confidence === "number" ? { confidence: result.confidence } : {}),
     ...(result.needsTraining ? { needsTraining: true } : {}),
+    ...(result.contextUsed ? { contextUsed: true } : {}),
     ...(result.contextReceived ? { contextReceived: true } : {})
   });
 });
