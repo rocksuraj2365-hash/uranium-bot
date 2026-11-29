@@ -1,0 +1,25 @@
+name: Uranium AI checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feature/**"]
+permissions:
+  contents: read
+jobs:
+  ai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: npm install --omit=optional --no-audit --no-fund
+      - name: Check AI JavaScript syntax
+        run: |
+          node --check lib/ai.js
+          node --check lib/dm-ai.js
+          node --check lib/ai-core/provider.js
+          node --check commands/ai.js
+      - name: Run AI core smoke tests
+        run: node scripts/ai-core-smoke.js
