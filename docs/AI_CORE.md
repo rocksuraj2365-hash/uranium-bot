@@ -26,9 +26,8 @@ eligible service operator and comply with the provider's age, usage and data ter
 
 For a separately operated local model server:
 - `AI_PROVIDER=local`
-- `AI_LOCAL_BASE_URL=https://your-private-model-endpoint`
-- `AI_LOCAL_MODEL=your-model-name`
-- `AI_LOCAL_API_KEY=` (optional, if the endpoint requires bearer auth)
+- `AI_LOCAL_BASE_URL=https://uranium-ai-cc7f.onrender.com`
+- `AI_LOCAL_API_KEY=` (must match `AGENT_API_KEY` on the Uranium AI service)
 - `AI_MEMORY_TTL_MS=1800000`
 - `AI_MEMORY_MESSAGES=8`
 
@@ -50,6 +49,6 @@ Do not put API keys in Discord, source files, logs or prompts.
 
 This foundation does not itself provide a trained foundation model, hosted compute,
 OAuth app registrations, external connector credentials, or a production web-search
-provider. Those must be provisioned and tested separately. The local provider currently
-supports text chat only; it does not advertise model tool-calling until a validated
-provider-specific adapter is added.
+provider. Those must be provisioned and tested separately. The Uranium Brain adapter currently supports retrieval-based text answers only. It does not
+support tool-calling, so AI command execution and owner developer actions are not available
+through this local brain yet.
