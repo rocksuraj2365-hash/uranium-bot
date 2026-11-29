@@ -13,11 +13,11 @@ const stopWords = new Set([
 // Hinglish phrasing without changing the source knowledge documents.
 const aliases = new Map(Object.entries({
   discordjs: "discord", "discord.js": "discord",
-  github: "git", gh: "git", pr: "pull request", prs: "pull request",
+  gh: "github", pr: "pull request", prs: "pull request",
   "pull-request": "pull request", repo: "repository", repos: "repository",
   kaise: "how", kese: "how", kya: "what", kyun: "why", kyu: "why",
   batao: "explain", btao: "explain", samjhao: "explain", smjhao: "explain",
-  banao: "build", banana: "build", banau: "build", bnana: "build",
+  banao: "create", banana: "create", banau: "create", bnana: "create", build: "create",
   karu: "do", karo: "do", kare: "do", krna: "do", krdo: "do",
   chalu: "start", chalao: "run", chalana: "run", band: "disable",
   dikkat: "problem", dikkat: "issue", problem: "error", dikkat: "error",
@@ -103,7 +103,7 @@ function previousUserText(history) {
     if (item?.role !== "user") continue;
     const content = typeof item.content === "string"
       ? item.content
-      : (item.parts || []).map((part) => part?.text || "").join("\\n");
+      : (item.parts || []).map((part) => part?.text || "").join("\n");
     const extracted = extractOriginalUserText(content);
     if (extracted) return extracted;
   }
@@ -134,16 +134,16 @@ export function answerLocally(input, history = []) {
   const prior = previousUserText(history);
   const isFollowUp = Boolean(prior) && (
     text.length < 55 ||
-    /\\b(it|that|this|they|them|there|then|also|and|what about|how about|why|how)\\b/i.test(text) ||
-    /\\b(ye|wo|uska|iska|unka|phir|aur|toh|kaise|kyu)\\b/i.test(text)
+    /\b(it|that|this|they|them|there|then|also|and|what about|how about|why|how)\b/i.test(text) ||
+    /\b(ye|wo|uska|iska|unka|phir|aur|toh|kaise|kyu)\b/i.test(text)
   );
   const query = isFollowUp ? prior + " " + text : text;
   const normalized = query.toLowerCase();
 
-  if (/^(hi|hello|hey|hii|good morning|good evening)[!.\\s]*$/i.test(text)) {
+  if (/^(hi|hello|hey|hii|good morning|good evening)[!.\s]*$/i.test(text)) {
     return { answer: "Hello! I'm Uranium Brain, running locally inside the Uranium AI service. Ask me about Discord, JavaScript, Node.js, APIs, databases, Git, hosting, security, or the Uranium project.", source: "local" };
   }
-  if (/\\b(who are you|what are you|your name)\\b/.test(normalized)) {
+  if (/\b(who are you|what are you|your name)\b/.test(normalized)) {
     return { answer: "I'm Uranium Brain, the locally implemented assistant engine for the Uranium project. I use an original retrieval engine and a curated local knowledge corpus. I am not yet a trained neural language model.", source: "local" };
   }
 
