@@ -1554,7 +1554,7 @@
       "commands": [
         {
           "name": "ask",
-          "description": "Talk to Uranium AI (it can run commands for you)",
+          "description": "Chat with Uranium AI",
           "slash": "/ai ask",
           "prefix": "!ai ask",
           "access": "Available subject to command permissions"
