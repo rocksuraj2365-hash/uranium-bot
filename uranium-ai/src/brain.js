@@ -154,16 +154,16 @@ function rankDocument(query, queryTokens, document) {
 
 function conversationalReply(text) {
   const value = String(text || "").trim().toLowerCase().replace(/[!?.,]+$/g, "");
-  if (/^(hi|hello|hey|hii|heyy|good morning|good afternoon|good evening|namaste|hola)(\\s+.*)?$/.test(value)) {
+  if (/^(hi|hello|hey|hii|heyy|good morning|good afternoon|good evening|namaste|hola)(\s+.*)?$/.test(value)) {
     return "Hey! I'm here. Tell me what you're working on or what you want to know, and I'll do my best to help.";
   }
-  if (/^(thanks|thank you|thx|ty|shukriya|dhanyavaad)(\\s+.*)?$/.test(value)) {
+  if (/^(thanks|thank you|thx|ty|shukriya|dhanyavaad)(\s+.*)?$/.test(value)) {
     return "You're welcome! Glad that helped. What matters is that the answer actually solves the problem.";
   }
-  if (/^(bye|goodbye|see you|see ya|good night|gn)(\\s+.*)?$/.test(value)) {
+  if (/^(bye|goodbye|see you|see ya|good night|gn)(\s+.*)?$/.test(value)) {
     return "See you! Take care, and good luck with what you're building.";
   }
-  if (/^(how are you|how r u|kaise ho|kese ho|sab thik)(\\s+.*)?$/.test(value)) {
+  if (/^(how are you|how r u|kaise ho|kese ho|sab thik)(\s+.*)?$/.test(value)) {
     return "I'm running and ready to help. I don't have feelings or a day to report, but the service is here.";
   }
   if (/^(sorry|my bad| गलती हो गई)$/.test(value)) {
@@ -177,9 +177,9 @@ function conversationalReply(text) {
 
 function shapeAnswer(question, answer) {
   const value = String(question || "").toLowerCase();
-  if (/^\\s*(how|kaise|kese|kis tarah)\\b/.test(value)) return "Here's the practical explanation:\\n\\n" + answer;
-  if (/^\\s*(why|kyun|kyu)\\b/.test(value)) return "The reason is:\\n\\n" + answer;
-  if (/^\\s*(what|kya|define|explain|samjhao|batao)\\b/.test(value)) return "In short:\\n\\n" + answer;
+  if (/^\s*(how|kaise|kese|kis tarah)\b/.test(value)) return "Here's the practical explanation:\n\n" + answer;
+  if (/^\s*(why|kyun|kyu)\b/.test(value)) return "The reason is:\n\n" + answer;
+  if (/^\s*(what|kya|define|explain|samjhao|batao)\b/.test(value)) return "In short:\n\n" + answer;
   return answer;
 }
 
@@ -214,7 +214,7 @@ export function answerLocally(input, history = []) {
   if (enoughEvidence) {
     const composed = shapeAnswer(text, best.document.answer);
     const answer = isFollowUp
-      ? "Continuing from your previous question:\\n\\n" + composed
+      ? "Continuing from your previous question:\n\n" + composed
       : composed;
     return {
       answer,
