@@ -72,3 +72,27 @@ test("reports the current engine honestly", () => {
   assert.ok(brainInfo.knowledgeDocuments >= 45);
   assert.ok(brainInfo.features.includes("follow-up-context"));
 });
+
+
+test("responds naturally to greetings, thanks, and capability questions", () => {
+  assert.match(answerLocally("Hey!").answer, /I'm here/);
+  assert.match(answerLocally("Thanks bhai").answer, /welcome/i);
+  assert.match(answerLocally("What can you do?").answer, /Discord bots/);
+});
+
+test("recovers a one-character typo in a supported technical question", () => {
+  const result = answerLocally("How do Discord.js slash comand work?");
+  assert.equal(result.topic, "discord-slash-commands");
+  assert.match(result.answer, /interactionCreate/);
+});
+
+test("shapes a matched explanation to the question style", () => {
+  const result = answerLocally("How do I check a Render deploy?");
+  assert.match(result.answer, /^Here's the practical explanation:/);
+});
+
+test("gives a helpful, honest fallback for unsupported topics", () => {
+  const result = answerLocally("Tell me about an obscure topic outside the knowledge pack");
+  assert.equal(result.needsTraining, true);
+  assert.match(result.answer, /couldn't find enough reliable information/i);
+});
