@@ -1,22 +1,28 @@
-# Uranium AI service
+# Uranium AI
 
-A separate Node.js API for Uranium. It does not replace or modify the existing bot, dashboard, or Lavalink service.
+A separate Node.js service for the Uranium project. It does not replace or modify the production bot, dashboard, or Lavalink service.
 
-## Render environment variables
+## Uranium Brain 0.1
 
-Set these on the new `uranium-ai` service:
+This first local version is original code written for this project. It does not call Gemini, OpenAI, Groq, or another hosted model. It currently uses intent matching and a small hand-authored knowledge base for Discord, discord.js, Node.js, Render, security, and Uranium.
 
-- `AGENT_API_KEY`: a long random secret for API callers.
-- `AI_BASE_URL`: OpenAI-compatible API base URL, without a trailing slash.
-- `AI_MODEL`: model identifier supported by that provider.
-- `AI_API_KEY`: provider API key.
+**Important limitation:** this is an early local knowledge engine, not yet a trained neural language model or a ChatGPT-level general assistant. Unknown questions are explicitly reported as unknown rather than answered with fabricated facts. Building a capable model from scratch requires a substantial original training corpus, training compute, evaluation, and iterative model work. Render's free web-service tier is for serving this lightweight API, not training a large model.
+
+## Configuration
+
+Set `AGENT_API_KEY` in the Render service environment. It protects the private chat endpoint. No model-provider credentials are required by this local engine.
 
 Never commit secrets or paste them into chat.
 
 ## Endpoints
 
 - `GET /health`: health check.
-- `GET /v1/status`: reports which capabilities are configured, without exposing secrets.
-- `POST /v1/chat`: authenticated chat endpoint. Body: `{"messages":[{"role":"user","content":"Hello"}]}`.
+- `GET /v1/status`: reports local engine and connected capabilities.
+- `POST /v1/chat`: authenticated local chat endpoint. Body: `{"messages":[{"role":"user","content":"How do Discord.js slash commands work?"}]}`.
 
-The first deployment is a secure service scaffold. Chat remains unavailable until the model provider and API authentication secrets are configured. Discord data, GitHub, Render, web research, Firebase, and moderation tools are not connected yet; each needs a separate scoped integration and permission checks. Gemini is not used.
+## Current capability status
+
+- Local knowledge chat: implemented for a small set of topics.
+- Conversation context: accepted by the API, but long-term persistent memory is not implemented.
+- Discord data, GitHub, Render management, web research, Firebase, and moderation tools: not connected yet. Each requires its own scoped integration and permission checks.
+- Training pipeline and neural language model: not implemented yet.
