@@ -23,6 +23,11 @@ app.get("/v1/status", (_req, res) => res.json({
   apiAuthenticationConfigured: Boolean(apiKey),
   capabilities: {
     localChat: true,
+    conversationContext: true,
+    hinglishQueryNormalization: true,
+    knowledgeGapDetection: true,
+    neuralLanguageModelTrained: false,
+    toolCalling: false,
     discordData: false,
     github: false,
     render: false,
