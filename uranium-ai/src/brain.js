@@ -9,10 +9,10 @@ const stopWords = new Set([
 
 function tokens(value) {
   return String(value || "").toLowerCase()
-    .replace(/discord\\.js/g, "discordjs")
-    .replace(/node\\.js/g, "nodejs")
-    .replace(/[^a-z0-9+#\\s-]/g, " ")
-    .split(/\\s+/)
+    .replace(/discord\.js/g, "discordjs")
+    .replace(/node\.js/g, "nodejs")
+    .replace(/[^a-z0-9+#\s-]/g, " ")
+    .split(/\s+/)
     .filter((word) => word.length > 1 && !stopWords.has(word));
 }
 
@@ -51,10 +51,10 @@ export function answerLocally(input, history = []) {
   const normalized = text.toLowerCase();
   if (!text) return { answer: "Send me a question and I'll try to help.", source: "local" };
 
-  if (/^(hi|hello|hey|hii|good morning|good evening)[!.\\s]*$/i.test(text)) {
+  if (/^(hi|hello|hey|hii|good morning|good evening)[!.\s]*$/i.test(text)) {
     return { answer: "Hello! I'm Uranium Brain, running locally inside the Uranium AI service. Ask me about Discord, JavaScript, Node.js, APIs, databases, security, AI concepts, or the Uranium project.", source: "local" };
   }
-  if (/\\b(who are you|what are you|your name)\\b/.test(normalized)) {
+  if (/\b(who are you|what are you|your name)\b/.test(normalized)) {
     return { answer: "I'm Uranium Brain, the locally implemented assistant engine for the Uranium project. I use an original retrieval engine and a curated local knowledge corpus. I am not yet a trained neural language model.", source: "local" };
   }
 
