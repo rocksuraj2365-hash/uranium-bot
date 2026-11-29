@@ -7,6 +7,7 @@ assert.match(a.normalized,/https:\/\/example\.com\/a\?id=123456789012345678/);
 assert.match(a.normalized,/<@123456789012345678>/);
 assert.equal(core.normalizeInput('whts the rulz').normalized,'what is the rules');
 assert.equal(core.provider.localEndpoint(),null);
+assert.equal(typeof core.provider.generateLocal,'function');
 assert.ok(core.connectors.list().every(x=>x.connected===false));
 const memory=core.memory;
 memory.forget('g','c','u');
