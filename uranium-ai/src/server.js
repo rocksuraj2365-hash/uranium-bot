@@ -54,8 +54,16 @@ app.post("/v1/chat", (req, res) => {
   const history = messages.slice(0, -1).slice(-12);
   // The Discord bot wraps the original prompt with server metadata. Retrieve
   // against the actual user text so metadata cannot skew topic ranking.
-  const originalMatch = latestUserMessage.content.match(/\\[original user text\\] ([\\s\\S]*?)(?:\\n\\[conservative typo\\/short-form normalization\\]|$)/);
-  const question = originalMatch ? originalMatch[1].trim() : latestUserMessage.content.trim();
+  const marker = "[original user text] ";
+  const markerIndex = latestUserMessage.content.lastIndexOf(marker);
+  let question = latestUserMessage.content.trim();
+  if (markerIndex >= 0) {
+    question = question.slice(markerIndex + marker.length);
+    const endMarker = "\n[conservative typo/short-form normalization]";
+    const endIndex = question.indexOf(endMarker);
+    if (endIndex >= 0) question = question.slice(0, endIndex);
+    question = question.trim();
+  }
   const result = answerLocally(question, history);
   return res.json({
     answer: result.answer,
