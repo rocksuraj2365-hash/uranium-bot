@@ -29,12 +29,16 @@ services:
         sync: false
       - key: DISCORD_BOT_TOKEN
         sync: false
-      - key: GEMINI_API_KEY
+      - key: AI_ENABLED
+        value: "false"
+      - key: AI_PROVIDER
+        value: local
+      - key: AI_LOCAL_BASE_URL
         sync: false
-      - key: AI_MODEL
-        value: gemini-3.8-flash
-      - key: AI_FALLBACK_MODELS
-        value: gemini-3.7-flash,gemini-3.5-flash-lite
+      - key: AI_LOCAL_MODEL
+        sync: false
+      - key: AI_LOCAL_API_KEY
+        sync: false
       - key: OWNER_IDS
         sync: false
       - key: OWNER_TOTP_SECRET
