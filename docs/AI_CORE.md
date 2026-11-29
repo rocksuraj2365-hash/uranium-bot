@@ -10,30 +10,33 @@ messages while keeping Discord permissions as the authority for server actions.
   are protected from rewriting. The original text remains available for auditing.
 - Per-user, per-channel, in-memory conversation context with a TTL and explicit forget.
   It does not persist raw conversations into the guild database.
-- Optional OpenAI-compatible local model endpoint. Configure
-  `AI_PROVIDER=local`, `AI_LOCAL_BASE_URL`, and `AI_LOCAL_MODEL`. Remote endpoints
-  must use HTTPS; HTTP is allowed only for loopback development. An operator must
-  separately verify hosting, model licence, age eligibility and data handling.
+- First-party Uranium Brain adapter. The bot sends chat messages to the private
+  `POST /v1/chat` endpoint over HTTPS and authenticates with a bearer API key.
 - Connector registry with explicit adapter registration and least-privilege intent.
   GitHub, Drive, Notion and Discord are definitions only until real OAuth/API adapters
   are installed and authorized. No fake connected status is shown.
-- Local-provider chat is text-only. It can explain the correct command but cannot execute Discord commands or owner developer actions.
+- The Brain adapter is text-only. It can answer supported knowledge questions and
+  explain the correct command, but it cannot execute Discord commands or owner tools.
 - Existing Discord command execution remains permission-checked by Uranium.
 
 ## Configuration
 
-AI remains disabled unless `AI_ENABLED=true`. The local model server must be operated privately, with a model licence and data-handling policy suitable for the bot's users. Do not route user messages to a third-party provider unless its age and data terms have been reviewed.
+AI remains disabled unless `AI_ENABLED=true`. Before enabling it, the service operator
+must review the Brain host's access controls, model/data provenance, age eligibility,
+Discord data-use requirements and privacy notice. Do not enable user-message forwarding
+until those checks are complete.
 
-For a separately operated local model server:
+Configure the bot service:
 - `AI_PROVIDER=local`
-- `AI_LOCAL_BASE_URL=https://your-private-model-endpoint`
-- `AI_LOCAL_MODEL=your-model-name`
-- `AI_LOCAL_API_KEY=` (optional, if the endpoint requires bearer auth)
+- `AI_LOCAL_BASE_URL=https://uranium-ai-cc7f.onrender.com`
+- `AI_LOCAL_MODEL=uranium-brain` (display/configuration label; Brain retrieval does not load model weights)
+- `AI_LOCAL_API_KEY=` (must exactly match `AGENT_API_KEY` on the Uranium AI service)
 - `AI_MEMORY_TTL_MS=1800000`
 - `AI_MEMORY_MESSAGES=8`
 
-Do not expose the model endpoint publicly without authentication and network controls.
-Do not put API keys in Discord, source files, logs or prompts.
+Configure the Brain service with a non-empty `AGENT_API_KEY`. The bot's
+`AI_LOCAL_API_KEY` must match it. Keep both values in Render's secret environment
+settings only. Never put API keys in Discord, source files, logs or prompts.
 
 ## Safety model
 
@@ -48,8 +51,13 @@ Do not put API keys in Discord, source files, logs or prompts.
 
 ## Current limitations
 
-This foundation does not itself provide a trained foundation model, hosted compute,
-OAuth app registrations, external connector credentials, or a production web-search
-provider. Those must be provisioned and tested separately. The local provider currently supports text chat only. It does not advertise or execute model tool-calls. Server AI and DM AI both use this same local text adapter; GitHub/Render developer actions and automatic Discord command execution are unavailable through AI. Users can still ask broad questions, request explanations, draft content, get coding help, and learn which Uranium command to run. The model's knowledge and answer quality depend on the selected model and its training data. Current facts require a separately reviewed retrieval/search adapter, which is not included here.
+Uranium Brain currently uses retrieval over a curated knowledge corpus. It is not a
+trained foundation model and does not include model weights or general neural inference.
+Answer quality is limited to its indexed knowledge; unsupported questions should be
+identified rather than fabricated. The adapter does not support tool calling, so AI
+cannot run moderation commands, access GitHub/Render, browse the web, or perform owner
+developer actions. Users can still use normal Uranium commands separately, subject to
+Discord permissions.
 
-For stronger answers, select a capable instruction-tuned model that fits the host's RAM/VRAM and context-window limits. `AI_MAX_OUTPUT_TOKENS` controls the maximum response size (128–4096, default 1400). A longer output limit does not make a small model more knowledgeable, and it increases compute use. The project does not bundle model weights or provide free hosting; the operator must provision a compatible private endpoint and verify the model licence, security, age eligibility, and data handling before enabling AI.
+A real general-purpose model, web retrieval, external connectors and any command
+execution workflow require separate reviewed implementations, authorization and tests.
