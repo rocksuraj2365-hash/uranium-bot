@@ -9,7 +9,7 @@ test("identifies itself as Uranium Brain", () => {
 
 test("answers Discord.js questions from local knowledge", () => {
   const result = answerLocally("How do Discord.js slash commands work?");
-  assert.equal(result.topic, "discord-js");
+  assert.equal(result.topic, "discord-slash-commands");
   assert.match(result.answer, /interactionCreate/);
 });
 
