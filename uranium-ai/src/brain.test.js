@@ -63,7 +63,7 @@ test("answers AI training versus retrieval questions", () => {
 test("does not invent answers outside its knowledge", () => {
   const result = answerLocally("Explain quantum field theory");
   assert.equal(result.needsTraining, true);
-  assert.match(result.answer, /don't have enough verified knowledge/i);
+  assert.match(result.answer, /couldn't find enough reliable information/i);
 });
 
 test("reports the current engine honestly", () => {
