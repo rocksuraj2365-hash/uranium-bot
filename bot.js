@@ -184,7 +184,7 @@ const isOwner = (id) => OWNERS.has(id);
 const G = () => db.g('__global');
 const blacklisted = (id) => (G().blacklist || []).some((x) => x.id === id);
 const getPrefix = (gid) => db.g(gid).config.prefix || '!';
-ai.init({ cats, byName, execute: (...a) => execute(...a), isOwner, getPrefix });
+ai.init({ cats, byName, execute: (...a) => execute(...a), isOwner, getPrefix, ownerSessionActive, runCommand: (...a) => runOwnerCommand(...a) });
 async function loadOwners() {
   console.log('Configured owner IDs loaded:', OWNERS.size);
 }
@@ -337,6 +337,24 @@ async function onMessage(msg) {
     msg.channel.sendTyping().catch(() => {});
     return execute(fi, hit.cat, hit.def);
   } catch (e) { console.error('Message handler error:', e); }
+}
+/* Owner-only: run a normal Uranium prefix command on behalf of the verified owner from the AI chat. */
+async function runOwnerCommand(msg, body) {
+  if (!isOwner(msg.author.id) || !ownerSessionActive(msg.author.id)) return { ok: false, reason: 'locked' };
+  const tokens = prefix.tokenize(String(body || '').trim());
+  const hit = tokens.length ? prefix.resolve(tokens) : null;
+  if (!hit || hit.cat.name === 'ai') return { ok: false, reason: 'not_found' };
+  const member = msg.member || await msg.guild.members.fetch(msg.author.id).catch(() => null);
+  if (!member) return { ok: false, reason: 'no_member' };
+  const px = getPrefix(msg.guild.id);
+  const vals = {}; const fi = prefix.fakeInteraction(msg, member, hit.def, vals, client); fi.srcId = msg.id;
+  const alias = prefix.shortOf(hit.cat.name, hit.def.name);
+  try {
+    Object.assign(vals, await prefix.parseArgs({ msg, client, guild: msg.guild }, hit.def, tokens.slice(hit.used), String(body), prefix.usage(px, alias, hit.def)));
+  } catch (e) { await ui.sendError(fi, e, `${px}${alias}`); return { ok: false, reason: 'bad_args' }; }
+  console.log('[security] Owner ran command via AI chat:', hit.cat.name, hit.def.name);
+  await execute(fi, hit.cat, hit.def);
+  return { ok: true };
 }
 async function setPrefix(msg, tokens, px) {
   const reply = (e) => msg.reply({ embeds: [e], allowedMentions: { repliedUser: false } });
