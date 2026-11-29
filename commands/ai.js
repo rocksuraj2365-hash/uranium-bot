@@ -7,7 +7,7 @@ const { res } = require('../lib/util');
 module.exports = {
   name: 'ai', description: 'AI assistant: ask, chat channel, settings',
   commands: [
-    C('ask', 'Talk to Uranium AI (it can run commands for you)', [S('text', 'What do you want? (any language)', true, { max: 1500 })], null, async (c) => {
+    C('ask', 'Chat with Uranium AI', [S('text', 'What do you want? (any language)', true, { max: 1500 })], null, async (c) => {
       const i = c.i;
       await ai.ask({ client: i.client, guild: c.g, channel: c.ch, user: i.user, member: i.member, text: c.s('text'), srcId: i.srcId, owner: c.isOwner });
       await i.deleteReply().catch(() => {});
@@ -24,7 +24,7 @@ module.exports = {
     }),
     C('status', 'Show AI status and usage today', [], null, async (c) => {
       const s = ai.status(); const cfg = db.g(c.g.id).config;
-      return res('AI status', null, { icon: '🤖', color: 0x8b5cf6, fields: [['Key', s.key ? '✅ set' : '❌ missing', true], ['Model', s.model, true], ['Server', cfg.ai === false ? '🔴 off' : '🟢 on', true], ['Used today', `${s.used}/${s.limit}`, true], ['Chat channel', cfg.aiChannel ? `<#${cfg.aiChannel}>` : 'none', true]] });
+      return res('AI status', null, { icon: '🤖', color: 0x8b5cf6, fields: [['Ready', s.ready ? '✅ yes' : '❌ no', true], ['Provider', s.provider, true], ['Model', s.model, true], ['Status', s.reason, false], ['Server', cfg.ai === false ? '🔴 off' : '🟢 on', true], ['Used today', `${s.used}/${s.limit}`, true], ['Chat channel', cfg.aiChannel ? `<#${cfg.aiChannel}>` : 'none', true]] });
     }),
     C('reset', 'Make the AI forget this chat', [], null, async (c) => {
       ai.resetHistory(c.ch.id, c.i.user.id); return res('Memory cleared', 'I forgot our earlier messages in this channel.', { icon: '🧠', color: 0x8b5cf6 });
