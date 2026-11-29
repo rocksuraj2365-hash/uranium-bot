@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: uranium-ai
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: uranium-ai
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: false

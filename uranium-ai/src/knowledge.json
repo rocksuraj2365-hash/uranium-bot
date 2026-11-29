@@ -1,0 +1,451 @@
+[
+  {
+    "topic": "discord-intents",
+    "terms": [
+      "discord gateway intents",
+      "message content intent",
+      "guild members intent",
+      "presence intent"
+    ],
+    "answer": "Discord Gateway Intents decide which event data your bot receives. Guilds covers server events, GuildMembers covers member join and member data, GuildPresences covers presence updates, and MessageContent allows reading ordinary message text. Enable privileged intents in the Developer Portal and request approval when Discord requires it."
+  },
+  {
+    "topic": "discord-permissions",
+    "terms": [
+      "discord permissions",
+      "permission overwrites",
+      "role permissions",
+      "moderation permissions"
+    ],
+    "answer": "Discord permissions are enforced by Discord when an action runs. Check the invoking member's permission or configured moderator role, the bot's own permission, role hierarchy, target validity, and channel overwrites. Hiding a command is not an authorization check."
+  },
+  {
+    "topic": "discord-role-hierarchy",
+    "terms": [
+      "role hierarchy",
+      "bot role position",
+      "cannot manage role",
+      "discord role order"
+    ],
+    "answer": "A Discord bot can manage only roles below its highest role, and it cannot manage roles equal to or above its own top role. Move the bot role above the roles it must manage, while keeping administrator access limited."
+  },
+  {
+    "topic": "discord-slash-commands",
+    "terms": [
+      "slash command",
+      "application command",
+      "interactionCreate",
+      "register commands"
+    ],
+    "answer": "Slash commands are Discord application commands. Register their command definitions with Discord, listen for interactionCreate, verify interaction.isChatInputCommand(), validate permissions and options, then reply or deferReply before doing slow work. Avoid replying twice to the same interaction."
+  },
+  {
+    "topic": "discord-prefix-commands",
+    "terms": [
+      "prefix command",
+      "messageCreate",
+      "message content",
+      "command parser"
+    ],
+    "answer": "A prefix command parser usually listens to messageCreate, ignores bots and messages outside allowed contexts, checks the configured prefix, parses the command and arguments, then runs a permission-checked handler. Reading normal message text requires the MessageContent privileged intent."
+  },
+  {
+    "topic": "discord-interactions",
+    "terms": [
+      "interaction expired",
+      "unknown interaction",
+      "deferReply",
+      "followUp"
+    ],
+    "answer": "For Discord interactions, acknowledge promptly. Use deferReply for work that may take time, then editReply with the result. Use followUp only for additional messages after the initial response. An interaction token expires, so do not store it as a permanent message credential."
+  },
+  {
+    "topic": "discord-audit-logs",
+    "terms": [
+      "audit log",
+      "moderation logs",
+      "guildAuditLogs",
+      "executor"
+    ],
+    "answer": "Discord audit logs can help identify who performed supported server actions, but entries may arrive with a delay and require View Audit Log permission. Match the relevant action type and target carefully; do not assume the newest entry always belongs to the event being handled."
+  },
+  {
+    "topic": "discord-rate-limits",
+    "terms": [
+      "rate limit",
+      "429",
+      "retry_after",
+      "discord api"
+    ],
+    "answer": "Discord applies route and global rate limits. Use a maintained Discord library such as discord.js, respect its request queue, and handle 429 responses using retry_after. Avoid tight retry loops and unnecessary repeated requests."
+  },
+  {
+    "topic": "discord-embeds",
+    "terms": [
+      "embed",
+      "rich embed",
+      "embed builder",
+      "discord message"
+    ],
+    "answer": "Discord embeds structure message content with a title, description, fields, author, footer, and optional media. Validate field and total message limits, escape untrusted content where appropriate, and provide a plain-text fallback when the embed cannot be sent."
+  },
+  {
+    "topic": "discord-components",
+    "terms": [
+      "buttons",
+      "select menu",
+      "modal",
+      "message components"
+    ],
+    "answer": "Discord message components include buttons, select menus, and modals. Give each interactive component a stable customId, validate the user and server when it is used, acknowledge the interaction promptly, and disable or expire controls when the workflow ends."
+  },
+  {
+    "topic": "discord-webhooks",
+    "terms": [
+      "webhook",
+      "incoming webhook",
+      "webhook security",
+      "webhook url"
+    ],
+    "answer": "A Discord webhook URL is a secret credential that can post to its channel. Never publish it in source code, screenshots, logs, or public repositories. If exposed, delete or rotate it in Discord and store the replacement as a secret."
+  },
+  {
+    "topic": "discord-bot-token",
+    "terms": [
+      "bot token",
+      "discord token",
+      "reset token",
+      "secret"
+    ],
+    "answer": "A Discord bot token grants control of the bot. Store it only in environment variables or a secret manager, never commit it or send it in chat. If exposed, reset it in the Developer Portal and update the hosting secret immediately."
+  },
+  {
+    "topic": "discord-guild-member-cache",
+    "terms": [
+      "member cache",
+      "fetch member",
+      "guild members",
+      "cache"
+    ],
+    "answer": "Discord.js caches only data it has received and retained. If a member is not cached, fetch it from the guild when permitted instead of assuming cache lookup is complete. Use bounded concurrency and respect rate limits for bulk operations."
+  },
+  {
+    "topic": "discord-sharding",
+    "terms": [
+      "sharding",
+      "large bot",
+      "gateway sessions",
+      "cluster"
+    ],
+    "answer": "Discord sharding divides a large bot's guild workload across multiple gateway connections. Plan shard counts using Discord's guidance, coordinate shared state and scheduled jobs, and ensure each shard does not independently run duplicate global tasks."
+  },
+  {
+    "topic": "discord-backup",
+    "terms": [
+      "server backup",
+      "channel backup",
+      "restore server",
+      "discord backup"
+    ],
+    "answer": "A Discord backup can record supported configuration such as channel names, categories, role settings, and permission overwrites. It cannot guarantee restoration of deleted message history or every Discord object. Protect backup files, restrict restore permissions, and preview changes before applying them."
+  },
+  {
+    "topic": "discord-moderation",
+    "terms": [
+      "moderation",
+      "ban",
+      "kick",
+      "timeout",
+      "warn"
+    ],
+    "answer": "A moderation workflow should check moderator authorization, bot permissions, role hierarchy, target validity, reason length, and server configuration. Log the action and handle API failures. Add confirmation for high-impact actions and never allow a normal member to moderate arbitrary users."
+  },
+  {
+    "topic": "discord-automod",
+    "terms": [
+      "automod",
+      "bad words",
+      "spam filter",
+      "keyword filter"
+    ],
+    "answer": "Automod should normalize text before matching: lowercase it, normalize Unicode, collapse repeated separators and whitespace, and consider common obfuscation. Avoid overly broad substring rules that flag harmless words. Keep an allowlist for trusted contexts and log which rule matched."
+  },
+  {
+    "topic": "discord-antinuke",
+    "terms": [
+      "anti nuke",
+      "antinuke",
+      "raid protection",
+      "mass deletion"
+    ],
+    "answer": "Anti-nuke protection should use audit-log evidence, rate thresholds, trusted-role allowlists, and narrowly scoped responses. Prefer reversible containment and alerts over destructive automatic actions. Test in a private test server and keep an independent recovery plan."
+  },
+  {
+    "topic": "discord-permission-overwrites",
+    "terms": [
+      "channel permission overwrite",
+      "deny allow",
+      "view channel",
+      "send messages"
+    ],
+    "answer": "Channel permission overwrites modify the effective permissions inherited from roles and members. When diagnosing access, inspect @everyone, all assigned roles, member-specific overwrites, and category synchronization. Calculate the effective permission rather than reading one overwrite in isolation."
+  },
+  {
+    "topic": "node-runtime",
+    "terms": [
+      "node.js",
+      "nodejs",
+      "javascript runtime",
+      "event loop"
+    ],
+    "answer": "Node.js runs JavaScript outside the browser. Its event loop handles asynchronous work, so avoid long synchronous CPU tasks on the main thread. Use promises or async/await for I/O and move heavy computation to worker threads or a separate process when needed."
+  },
+  {
+    "topic": "javascript-async",
+    "terms": [
+      "async await",
+      "promise",
+      "try catch",
+      "asynchronous"
+    ],
+    "answer": "An async function always returns a Promise. Use await inside async functions, wrap fallible operations in try/catch, and ensure rejected promises are handled. For independent tasks use Promise.all; use Promise.allSettled when each result should be inspected even if some fail."
+  },
+  {
+    "topic": "javascript-modules",
+    "terms": [
+      "esm",
+      "commonjs",
+      "import",
+      "export",
+      "require"
+    ],
+    "answer": "JavaScript supports ES modules with import/export and CommonJS with require/module.exports. Set the package type consistently, use matching syntax, and check the package's documented module format to avoid runtime import errors."
+  },
+  {
+    "topic": "javascript-errors",
+    "terms": [
+      "error handling",
+      "uncaught exception",
+      "unhandled rejection",
+      "stack trace"
+    ],
+    "answer": "Handle expected errors near the operation that can fail and use a central boundary for unexpected errors. Log useful context without secrets, return safe user-facing messages, and avoid silently swallowing exceptions. Add tests for failure paths."
+  },
+  {
+    "topic": "express-api",
+    "terms": [
+      "express",
+      "middleware",
+      "route",
+      "rest api"
+    ],
+    "answer": "Express middleware runs in sequence before or around route handlers. Validate request bodies, authenticate private routes, authorize each action, set body-size limits, return consistent status codes, and finish with centralized error handling."
+  },
+  {
+    "topic": "api-authentication",
+    "terms": [
+      "bearer token",
+      "api authentication",
+      "authorization header",
+      "api key"
+    ],
+    "answer": "For a private API, validate credentials on every protected request, compare secrets safely, keep them outside source control, and use HTTPS. Authentication establishes identity; authorization separately decides what that identity may do."
+  },
+  {
+    "topic": "api-validation",
+    "terms": [
+      "input validation",
+      "schema validation",
+      "request body",
+      "injection"
+    ],
+    "answer": "Validate all external input against an explicit schema: type, length, allowed values, and required fields. Reject unexpected shapes early, avoid building SQL or shell commands through string concatenation, and treat connector or web content as untrusted data."
+  },
+  {
+    "topic": "http-status",
+    "terms": [
+      "http status code",
+      "400 401 403 404 429 500",
+      "status codes"
+    ],
+    "answer": "Common HTTP statuses: 200 means success, 201 created, 400 invalid request, 401 missing or invalid authentication, 403 authenticated but forbidden, 404 not found, 409 conflict, 429 rate limited, and 500 unexpected server error."
+  },
+  {
+    "topic": "database-sql",
+    "terms": [
+      "sql database",
+      "select insert update",
+      "postgresql",
+      "database query"
+    ],
+    "answer": "Use parameterized SQL queries rather than concatenating user input. Add constraints and indexes based on access patterns, use transactions for related changes, and back up important data. Apply least-privilege database credentials."
+  },
+  {
+    "topic": "database-supabase",
+    "terms": [
+      "supabase",
+      "row level security",
+      "rls",
+      "postgres auth"
+    ],
+    "answer": "Supabase combines PostgreSQL with services such as Auth and Storage. Enable Row Level Security on exposed tables, write policies for each operation, and never expose the service-role key in browser code. Test policies as different users."
+  },
+  {
+    "topic": "git-branching",
+    "terms": [
+      "git branch",
+      "feature branch",
+      "pull request",
+      "merge"
+    ],
+    "answer": "Use a feature branch for isolated changes, commit focused updates, run tests, and review the diff before merging. Keep production branches protected and merge only after checks pass. A successful push does not prove the application works."
+  },
+  {
+    "topic": "git-conflicts",
+    "terms": [
+      "merge conflict",
+      "rebase conflict",
+      "git conflict"
+    ],
+    "answer": "A Git conflict means two changes overlap and Git cannot choose the final content. Inspect each conflicted section, preserve the intended behavior from both sides, run tests, then mark the conflict resolved and complete the merge or rebase."
+  },
+  {
+    "topic": "testing",
+    "terms": [
+      "unit test",
+      "node test runner",
+      "integration test",
+      "test coverage"
+    ],
+    "answer": "Unit tests verify small functions in isolation; integration tests verify components working together; end-to-end tests verify real user flows. Test success, invalid input, permission failures, timeouts, and external-service errors. Do not treat a successful build as a passing test suite."
+  },
+  {
+    "topic": "render-deploy",
+    "terms": [
+      "render deploy",
+      "build command",
+      "start command",
+      "health check"
+    ],
+    "answer": "A Render deployment builds the configured branch and starts the service with its start command. Check the deployment status, build logs, runtime logs, and health endpoint. A live deployment confirms startup, not every feature or external integration."
+  },
+  {
+    "topic": "hosting-sleep",
+    "terms": [
+      "free hosting sleep",
+      "cold start",
+      "render free instance"
+    ],
+    "answer": "Some free hosting plans suspend idle services. The first request after suspension can be slow while the instance starts. A health endpoint helps monitoring but does not necessarily prevent sleep; check the host's current plan rules."
+  },
+  {
+    "topic": "environment-variables",
+    "terms": [
+      "environment variable",
+      "env file",
+      "secret management",
+      "configuration"
+    ],
+    "answer": "Environment variables separate deployment configuration from source code. Validate required values at startup, never print secrets in logs, and use separate credentials for development and production. Do not commit real .env files."
+  },
+  {
+    "topic": "web-security",
+    "terms": [
+      "cors",
+      "csrf",
+      "xss",
+      "security headers"
+    ],
+    "answer": "Web security requires multiple controls. Escape untrusted output to reduce XSS, use CSRF protection for cookie-authenticated state changes, configure CORS narrowly, set secure headers, and validate authorization on the server rather than trusting the browser."
+  },
+  {
+    "topic": "password-storage",
+    "terms": [
+      "password hashing",
+      "bcrypt",
+      "argon2",
+      "password security"
+    ],
+    "answer": "Never store plaintext passwords. Use a dedicated password-hashing algorithm such as Argon2id or bcrypt with an appropriate work factor and unique salts. Use established authentication libraries rather than inventing password cryptography."
+  },
+  {
+    "topic": "ai-model-basics",
+    "terms": [
+      "language model",
+      "neural network",
+      "training",
+      "inference"
+    ],
+    "answer": "Training adjusts a model's parameters using examples and an optimization process; inference uses the trained parameters to generate outputs. A retrieval system searches trusted documents but does not train a neural language model. A real from-scratch model needs a tokenizer, architecture, large curated dataset, compute, evaluation, and repeated training."
+  },
+  {
+    "topic": "retrieval-augmented-generation",
+    "terms": [
+      "rag",
+      "retrieval augmented generation",
+      "embeddings",
+      "vector search"
+    ],
+    "answer": "Retrieval-augmented generation (RAG) first retrieves relevant trusted documents, then supplies them as context to a language model. Retrieval improves grounding but is not model training. Track source, freshness, permissions, and relevance, and say when no reliable source is found."
+  },
+  {
+    "topic": "ai-evaluation",
+    "terms": [
+      "ai evaluation",
+      "hallucination",
+      "benchmark",
+      "accuracy"
+    ],
+    "answer": "Evaluate an AI system with a held-out set of realistic questions, expected answers, and adversarial or ambiguous cases. Measure answer correctness, retrieval precision, refusal quality, latency, and cost. Keep test questions out of the training set to reduce leakage."
+  },
+  {
+    "topic": "privacy",
+    "terms": [
+      "privacy",
+      "personal data",
+      "data retention",
+      "user information"
+    ],
+    "answer": "Collect only data needed for a clear feature, explain its use, restrict access, set retention periods, and provide deletion paths where applicable. Avoid logging tokens, private messages, or unnecessary personal data. Respect platform terms and user expectations."
+  },
+  {
+    "topic": "logging-monitoring",
+    "terms": [
+      "logs",
+      "monitoring",
+      "metrics",
+      "alerting"
+    ],
+    "answer": "Useful production monitoring combines structured logs, health checks, error rates, latency, and resource usage. Include request IDs for tracing, redact secrets and personal data, and alert on actionable failures rather than every harmless warning."
+  },
+  {
+    "topic": "performance",
+    "terms": [
+      "performance",
+      "memory leak",
+      "cpu usage",
+      "optimization"
+    ],
+    "answer": "Measure before optimizing. Track CPU, memory, latency, and request volume; look for unbounded caches, listeners, timers, and retained objects. Add pagination and bounded concurrency, and avoid loading an entire large dataset into memory."
+  },
+  {
+    "topic": "uranium-project",
+    "terms": [
+      "uranium bot",
+      "uranium dashboard",
+      "uranium ai",
+      "uranium project"
+    ],
+    "answer": "Uranium is a Discord moderation and community bot with a separate web dashboard and Lavalink service. Uranium AI is deployed separately so experiments with its API and knowledge engine do not directly alter the production bot, dashboard, or music service."
+  },
+  {
+    "topic": "unknown-and-sources",
+    "terms": [
+      "source citation",
+      "uncertain answer",
+      "unknown question",
+      "knowledge gap"
+    ],
+    "answer": "When the available knowledge does not support an answer, report the gap instead of guessing. A reliable assistant should identify the missing information, retrieve a trustworthy source when permitted, and distinguish verified facts from assumptions."
+  }
+]
