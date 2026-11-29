@@ -4,7 +4,7 @@ A separate Node.js service for the Uranium project. It does not replace or modif
 
 ## Uranium Brain 0.2
 
-This version is original project code and does not call Gemini, OpenAI, Groq, or another hosted model. It uses a local ranked-retrieval engine over a curated knowledge corpus of 40 topic documents.
+This version is original project code and does not call Gemini, OpenAI, Groq, or another hosted model. It uses a local ranked-retrieval engine over a curated knowledge corpus of 45 topic documents.
 
 Coverage includes Discord gateway intents, permissions, role hierarchy, slash and prefix commands, interactions, audit logs, rate limits, embeds, components, webhooks, tokens, caching, sharding, backups, moderation, automod, anti-nuke design, Node.js, JavaScript, Express, API authentication and validation, SQL, Supabase, Git, testing, Render, hosting, environment variables, web security, AI fundamentals, RAG, evaluation, privacy, monitoring, performance, and Uranium.
 
