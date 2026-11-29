@@ -57,15 +57,15 @@ const supplementalKnowledge = [
 function tokens(value) {
   const raw = String(value || "").toLowerCase()
     .normalize("NFKC")
-    .replace(/discord\\.js/g, "discordjs")
-    .replace(/node\\.js/g, "nodejs")
-    .replace(/[^\\p{L}\\p{N}+#\\s-]/gu, " ")
-    .split(/\\s+/)
+    .replace(/discord\.js/g, "discordjs")
+    .replace(/node\.js/g, "nodejs")
+    .replace(/[^\p{L}\p{N}+#\s-]/gu, " ")
+    .split(/\s+/)
     .filter((word) => word.length > 1 && !stopWords.has(word));
   const expanded = [];
   for (const word of raw) {
     const alias = aliases.get(word);
-    if (alias) expanded.push(...alias.split(/\\s+/));
+    if (alias) expanded.push(...alias.split(/\s+/));
     else expanded.push(word);
   }
   return expanded;
@@ -91,7 +91,7 @@ function extractOriginalUserText(value) {
   const markerIndex = text.lastIndexOf(marker);
   if (markerIndex < 0) return text;
   let original = text.slice(markerIndex + marker.length);
-  const endMarker = "\\n[conservative typo/short-form normalization]";
+  const endMarker = "\n[conservative typo/short-form normalization]";
   const endIndex = original.indexOf(endMarker);
   if (endIndex >= 0) original = original.slice(0, endIndex);
   return original.trim();
