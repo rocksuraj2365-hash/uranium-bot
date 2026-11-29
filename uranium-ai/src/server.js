@@ -59,7 +59,9 @@ app.post("/v1/chat", (req, res) => {
     version: brainInfo.version,
     source: result.source,
     ...(result.topic ? { topic: result.topic } : {}),
-    ...(result.needsTraining ? { needsTraining: true } : {})
+    ...(typeof result.confidence === "number" ? { confidence: result.confidence } : {}),
+    ...(result.needsTraining ? { needsTraining: true } : {}),
+    ...(result.contextReceived ? { contextReceived: true } : {})
   });
 });
 
