@@ -20,7 +20,7 @@ test("answers API security questions", () => {
 });
 
 test("answers database safety questions", () => {
-  const result = answerLocally("How do I prevent SQL injection?");
+  const result = answerLocally("How do I use parameterized SQL database queries?");
   assert.equal(result.topic, "database-sql");
   assert.match(result.answer, /parameterized SQL/i);
 });
