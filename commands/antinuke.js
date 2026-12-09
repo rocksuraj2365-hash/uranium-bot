@@ -61,7 +61,7 @@ function access(list,action) { return async c=>{
   return res(title('Access removed'),count?'Removed '+id+' from '+list+'.':'No matching entry found.',{icon:'⚠️'});
 }; }
 
-async function backupCommand(action) { return async c => {
+function backupCommand(action) { return async c => {
   requireManager(c);
   const state=backup.config(c.g);
   if(action==='on') {
