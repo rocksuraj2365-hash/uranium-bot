@@ -142,7 +142,10 @@ for (const entry of catalog.categories) {
   }
 }
 assert.equal(require('../commands/info').commands.length, 25, 'Info group must stay within Discord subcommand limit');
-assert.equal(require('../commands/support').commands.length, 2, 'Support report and feedback commands must be registered');
+const supportCommands = require('../commands/support');
+assert.equal(supportCommands.commands.length, 7, 'Support must register report, feedback and the five ticket panel commands');
+for (const name of ['report', 'feedback']) assert.ok(supportCommands.commands.some((x) => x.name === name), 'Support command must be registered: ' + name);
+for (const def of supportCommands.commands) assert.equal(typeof def.run, 'function', 'Support command must have an executable handler: ' + def.name);
 const feedbackHit = prefix.resolve(prefix.tokenize('feedback 5 Uranium is useful'));
 assert.ok(feedbackHit, 'Feedback prefix command should resolve');
 assert.equal(feedbackHit.def.name, 'feedback');
@@ -279,8 +282,8 @@ for (const category of allCommandCategories) {
     routedCommandCount += 1;
   }
 }
-assert.equal(routedCommandCount, 506, 'Every one of the 506 registered commands must have a working full prefix route');
-console.log('All 506 full-name and available short-category prefix routes passed.');
+assert.equal(routedCommandCount, 519, 'Every one of the 519 registered commands must have a working full prefix route');
+console.log('All 519 full-name and available short-category prefix routes passed.');
 
 // Prefix and no-prefix messages share the same command parser after the prefix gate.
 for (const category of allCommandCategories) {
