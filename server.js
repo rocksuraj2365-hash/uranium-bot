@@ -3,6 +3,7 @@ const session = require('express-session');
 const crypto = require('crypto');
 const path = require('path');
 const PostgresSessionStore = require('./lib/postgres-session-store');
+const renderControl = require('./lib/render-control');
 
 const { DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, SESSION_SECRET, PUBLIC_BASE_URL } = process.env;
 const BASE = (PUBLIC_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -192,6 +193,28 @@ app.get('/api/admin/stats', requireAdmin, async (req, res) => {
     const data = await response.json().catch(() => ({}));
     return res.status(response.status).json(data);
   } catch { return res.status(502).json({ error: 'Could not reach the bot service. It may be starting or sleeping.' }); }
+});
+app.get('/api/admin/deploys', requireAdmin, async (req, res) => {
+  const service = String(req.query.service || 'uranium-bot');
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await renderControl.deploys(service));
+  } catch (error) {
+    return res.status(error.code === 'NO_KEY' ? 503 : 502).json({ error: error.message });
+  }
+});
+app.post('/api/admin/deploy', requireAdmin, (req, res, next) => {
+  const expectedOrigin = `${req.protocol}://${req.get('host')}`;
+  if (req.get('origin') !== expectedOrigin) return res.status(403).json({ error: 'Request origin check failed.' });
+  next();
+}, async (req, res) => {
+  try {
+    const result = await renderControl.deploy(String(req.body?.service || ''));
+    console.log('[admin] Render deploy started for', result.service, 'by', req.session.user.id);
+    return res.json(result);
+  } catch (error) {
+    return res.status(error.code === 'NO_KEY' ? 503 : 502).json({ error: error.message });
+  }
 });
 app.get('/api/guilds', requireAuth, (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json(req.session.guilds || []); });
 
