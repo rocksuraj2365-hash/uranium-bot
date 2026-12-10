@@ -29,8 +29,15 @@ Both services are configured as Render Web Services. Keep their environment vari
 - `PUBLIC_BASE_URL`
 - `BOT_CONTROL_URL` (set to `https://uranium-bot.onrender.com`)
 - `DASHBOARD_API_SECRET` (same random secret as the bot service)
+- `RENDER_API_KEY` (Render API key for the owner deploy panel on `/admin`)
 
 Never commit secrets or paste them into Discord or chat. Add them privately in the matching Render service.
+
+## Owner deploy control on the website
+
+Open `/admin` after Discord login with an owner ID from `OWNER_IDS` or `ADMIN_DISCORD_IDS`. The **Deploy control** panel has two buttons: **Deploy bot** and **Deploy website**. Each button starts a Render deploy of the current `main` branch, and the table shows the latest deploy status for both services.
+
+This panel calls the Render API from the `uranium-web` service, so set `RENDER_API_KEY` there. Only the `uranium-bot` and `uranium-web` services can be read or deployed. The website never exposes the key to the browser; the logged-in session is checked on the server for every request.
 
 ## Owner DM controls
 
