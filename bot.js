@@ -280,6 +280,19 @@ async function modlog(i, cat, def, r) {
 async function onMessage(msg) {
   try {
     if (msg.author.bot) return;
+    // Discord can reject a reply if the source message was deleted before
+    // the REST request arrived. Fall back to a normal channel message.
+    const originalReply = msg.reply.bind(msg);
+    msg.reply = async (...args) => {
+      try {
+        return await originalReply(...args);
+      } catch (error) {
+        const detail = JSON.stringify(error?.rawError?.errors || {});
+        if (error?.code !== 50035 || !detail.includes('message_reference')) throw error;
+        console.warn('[messages] Reply reference was rejected; retrying without a reference.');
+        return msg.channel.send(args[0]);
+      }
+    };
     if (!msg.guild) { if (msg.content) return handleDM(msg); return; }
     serverBackup.archiveMessage(msg);
     if (!msg.content) { await stats.inspectAfkMessage(msg); stats.recordMessage(msg); return; }
@@ -499,10 +512,22 @@ function makeClient(withContent) {
   client = new Client({ intents, partials: [Partials.Channel, Partials.Message, Partials.Reaction, Partials.User] });
   lavalink.init(client);
   client.on('interactionCreate', (i) => {
-    const run = i.isAutocomplete() ? autocomplete(i) : i.isChatInputCommand() ? slash(i) : (i.isButton() || i.isStringSelectMenu()) ? button(i) : null;
-    run?.catch((e) => console.error('Interaction error:', e));
+    console.log('[events] interactionCreate received:', { type: i.type, command: i.commandName || null, guildId: i.guildId || null });
+    Promise.resolve().then(() => i.isAutocomplete() ? autocomplete(i) : i.isChatInputCommand() ? slash(i) : (i.isButton() || i.isStringSelectMenu()) ? button(i) : null)
+      .catch((e) => console.error('Interaction error:', e));
   });
-  client.on('messageCreate', onMessage);
+  client.on('messageCreate', (msg) => {
+    if (!msg.author?.bot) {
+      console.log('[events] messageCreate received:', {
+        guildId: msg.guildId || null,
+        channelId: msg.channelId,
+        authorId: msg.author?.id || null,
+        contentAvailable: typeof msg.content === 'string' && msg.content.length > 0,
+        mentionsBot: Boolean(client.user && msg.mentions?.users?.has(client.user.id))
+      });
+    }
+    return onMessage(msg);
+  });
   client.on('channelDelete', (channel) => setTimeout(() => serverBackup.recoverDeletedChannel(channel).catch((error) => console.error('[backup channel recovery]', error.message)), 1200));
   client.on('roleDelete', (role) => setTimeout(() => serverBackup.recoverDeletedRole(role).catch((error) => console.error('[backup role recovery]', error.message)), 1200));
   client.on('guildAuditLogEntryCreate', (entry, guild) => {
