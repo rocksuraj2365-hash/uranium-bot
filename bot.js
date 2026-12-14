@@ -302,7 +302,9 @@ async function onMessage(msg) {
     engagement.recordMessage(msg);
     const px = getPrefix(msg.guild.id); const owner = isOwner(msg.author.id); let body = null, viaPrefix = true, mention = false, npAi = false;
     if (msg.content.startsWith(px)) body = msg.content.slice(px.length);
-    else { const m = new RegExp(`^<@!?${client.user.id}>\s*`).exec(msg.content); if (m) { body = msg.content.slice(m[0].length); mention = true; } }
+    // Preserve ! as a compatibility prefix after a server changes its custom prefix.
+    else if (px !== '!' && msg.content.startsWith('!')) body = msg.content.slice(1);
+    else { const m = new RegExp(`^<@!?${client.user.id}>\\s*`).exec(msg.content); if (m) { body = msg.content.slice(m[0].length); mention = true; } }
     if (body == null) {
       const inAi = db.g(msg.guild.id).config.aiChannel === msg.channelId;
       if ((owner && G().config.np !== false) || np.has(msg.author.id) || db.g(msg.guild.id).config.npServer === true) { body = msg.content; viaPrefix = false; npAi = inAi; }
@@ -335,6 +337,7 @@ async function onMessage(msg) {
     }
     if (viaPrefix && tokens[0].text.toLowerCase() === 'prefix') return setPrefix(msg, tokens, px);
     const hit = prefix.resolve(tokens);
+    console.log('[commands] Prefix message parsed:', { guildId: msg.guild.id, configuredPrefix: px, usedLegacyPrefix: px !== '!' && msg.content.startsWith('!'), command: hit ? `${hit.cat.name} ${hit.def.name}` : null });
     if (!hit) { if (mention) return aiGo(msg, body, owner, true); if (npAi) return aiGo(msg, body, owner); return; }
     if (blacklisted(msg.author.id) && !owner) return;
     if (hit.def.owner && !owner) return;
