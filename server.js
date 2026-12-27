@@ -83,6 +83,8 @@ const pages = {
   '/admin': 'admin.html',
   '/admin.js': 'admin.js',
   '/style.css': 'style.css',
+  '/site.css': 'site.css',
+  '/site.js': 'site.js',
   '/dashboard.js': 'dashboard.js',
   '/dash.css': 'dash.css',
   '/dash.js': 'dash.js',

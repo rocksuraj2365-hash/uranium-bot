@@ -40,6 +40,9 @@
   }
   async function init() {
     try {
+      const params = new URLSearchParams(location.search);
+      const initialQuery = (params.get('q') || '').slice(0, 80);
+      const initialCategory = params.get('cat') || 'all';
       const response = await fetch('/commands.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Command catalog could not be loaded.');
       const data = await response.json();
@@ -47,6 +50,8 @@
       const category = $('publicCommandCategory');
       category.replaceChildren(new Option('All categories (' + (data.total || 0) + ')', 'all'));
       state.categories.forEach(item => category.add(new Option(item.name + ' (' + item.commands.length + ')', item.name)));
+      if (initialQuery) { state.query = initialQuery; $('publicCommandSearch').value = initialQuery; }
+      if (initialCategory !== 'all' && state.categories.some(item => item.name === initialCategory)) { state.category = initialCategory; category.value = initialCategory; }
       $('publicCommandSummary').textContent = (data.total || allCommands().length) + ' commands across ' + state.categories.length + ' categories • generated from the current command source files';
       render();
     } catch (error) {

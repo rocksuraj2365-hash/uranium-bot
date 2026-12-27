@@ -1,10 +1,135 @@
-<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Changelog | Uranium</title><meta name="description" content="A concise record of notable Uranium website, command and policy updates."><meta name="theme-color" content="#8b5cf6"><link rel="stylesheet" href="/style.css"></head><body class="info-page">
-<nav><a class="logo" href="/">Uranium</a><span class="nav-links"><a class="btn" href="/docs">Documentation</a><a class="btn" href="/commands">Commands</a><a class="btn" href="/dashboard">Dashboard</a></span></nav>
-<main class="doc"><header class="doc-hero"><p class="eyebrow">URANIUM KNOWLEDGE BASE</p><h1>Changelog</h1><p class="lede">A concise record of notable Uranium website, command and policy updates.</p><p class="updated">Documentation • Updated 20 November 2026</p></header>
-<section class="doc-section"><h2>19 November 2026 · Anti-Nuke v2</h2><ul><li>Anti-Nuke now works on its own. Uranium Fortress no longer has to be enabled first.</li><li>Choose the punishment: timeout, strip dangerous roles, kick or ban. Alerts always reach the mod-log channel, the system channel or the server owner.</li><li>New interactive control panel with <code>/antinuke panel</code> or <code>!antinuke</code>. The previous status view is <code>/antinuke config</code> or <code>!anconfig</code>.</li><li>Alert cards include Ban actor, Whitelist and Mark reviewed buttons for the server owner, Extra Owners and members with Manage Server.</li><li>The public command library now lists 504 commands.</li></ul></section>
-<section class="doc-section"><h2>7 November 2026 · Documentation hub</h2><ul><li>Added a central documentation index and setup guides.</li><li>Added focused pages for permissions, moderation, AutoMod and dashboard usage.</li><li>Added FAQ, changelog and support navigation.</li><li>Linked relevant official Discord developer references.</li></ul></section>
-<section class="doc-section"><h2>7 November 2026 · Command library</h2><p>Published a searchable public command catalogue and updated interactive help pagination. Access labels in the catalogue indicate owner-only and Premium restrictions.</p><p><a href="/commands">Browse commands</a></p></section>
-<section class="doc-section"><h2>Release accuracy</h2><p>This page records website documentation changes. It does not guarantee that every feature is enabled on every server. The live command library and in-app responses are the source of truth for command availability.</p></section>
-</main>
-<footer><div>Uranium &copy; 2026</div><div class="footer-links"><a href="/">Home</a><a href="/docs">Docs</a><a href="/commands">Commands</a><a href="/terms-of-service">Terms</a><a href="/privacy-policy">Privacy</a><a href="/support">Support</a></div></footer></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06050c">
+  <meta name="description" content="A concise record of notable Uranium website, command and policy updates.">
+  <meta property="og:title" content="Changelog | Uranium">
+  <meta property="og:description" content="A concise record of notable Uranium website, command and policy updates.">
+  <meta property="og:type" content="website">
+  
+  <title>Changelog | Uranium</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306050c'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%238b5cf6' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23c6ff3d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body class="site-body subpage">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <div class="aurora" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="orb o4"></span></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header class="site-nav" id="siteNav">
+    <div class="nav-inner">
+      <a class="brand" href="/" aria-label="Uranium home">
+        <span class="brand-mark" aria-hidden="true">☢</span>
+        <span class="brand-text"><b>URANIUM</b><small>DISCORD BOT</small></span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="/#features">Features</a>
+        <a href="/commands">Commands</a>
+        <a href="/premium">Premium</a>
+        <a href="/docs">Docs</a>
+        <a href="/faq">FAQ</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-ghost btn-sm nav-login" href="/login">Login</a>
+        <a class="btn btn-violet btn-sm" href="/dashboard">Open dashboard</a>
+        <a class="btn btn-primary btn-sm" href="/invite">Add to Discord</a>
+        <button class="menu-btn" id="navToggle" type="button" aria-label="Open navigation" aria-controls="navLinks" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Changelog</span></nav>
+        <p class="eyebrow">Uranium knowledge base</p>
+        <h1>Changelog</h1>
+        <p class="lede">A concise record of notable Uranium website, command and policy updates.</p>
+        <div class="meta-row"><span class="meta-pill">Documentation</span><span class="meta-pill">Updated <b>20 November 2026</b></span></div>
+      </div>
+    </section>
+    <section class="section" style="padding-top:26px">
+      <div class="container">
+        <div class="doc-layout">
+          <div class="doc-content">
+            <div class="doc-note reveal"><span>For the current command list, always check the <a href="/commands">live command library</a> — it is generated from the command source files.</span></div>
+            <section class="doc-section reveal"><h2>19 November 2026 · Anti-Nuke v2</h2><ul><li>Anti-Nuke now works on its own. Uranium Fortress no longer has to be enabled first.</li><li>Choose the punishment: timeout, strip dangerous roles, kick or ban. Alerts always reach the mod-log channel, the system channel or the server owner.</li><li>New interactive control panel with <code>/antinuke panel</code> or <code>!antinuke</code>. The previous status view is <code>/antinuke config</code> or <code>!anconfig</code>.</li><li>Alert cards include Ban actor, Whitelist and Mark reviewed buttons for the server owner, Extra Owners and members with Manage Server.</li><li>The public command library now lists 504 commands.</li></ul></section>
+            <section class="doc-section reveal"><h2>7 November 2026 · Documentation hub</h2><ul><li>Added a central documentation index and setup guides.</li><li>Added focused pages for permissions, moderation, AutoMod and dashboard usage.</li><li>Added FAQ, changelog and support navigation.</li><li>Linked relevant official Discord developer references.</li></ul></section>
+            <section class="doc-section reveal"><h2>7 November 2026 · Command library</h2><p>Published a searchable public command catalogue and updated interactive help pagination. Access labels in the catalogue indicate owner-only and Premium restrictions.</p><p><a href="/commands">Browse commands</a></p></section>
+            <section class="doc-section reveal"><h2>Release accuracy</h2><p>This page records website documentation changes. It does not guarantee that every feature is enabled on every server. The live command library and in-app responses are the source of truth for command availability.</p></section>
+          </div>
+          <aside class="doc-toc" id="docToc" aria-label="On this page"><h4>On this page</h4></aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="Uranium home">
+            <span class="brand-mark" aria-hidden="true">☢</span>
+            <span class="brand-text"><b>URANIUM</b><small>DISCORD BOT</small></span>
+          </a>
+          <p>Moderation, AutoMod, community, music, levels, utility and security for Discord — with a searchable command library and a premium dashboard.</p>
+          <div class="footer-badges">
+            <span class="footer-badge">Slash + prefix</span>
+            <span class="footer-badge">Open source</span>
+            <span class="footer-badge">No trackers</span>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/commands">Command library</a></li>
+            <li><a href="/premium">Premium</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/invite">Add to Discord</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="/docs">Documentation</a></li>
+            <li><a href="/getting-started">Getting started</a></li>
+            <li><a href="/permissions-guide">Permissions &amp; role hierarchy</a></li>
+            <li><a href="/moderation-guide">Moderation guide</a></li>
+            <li><a href="/automod-guide">AutoMod guide</a></li>
+            <li><a href="/dashboard-guide">Dashboard guide</a></li>
+            <li><a href="/faq">FAQ &amp; troubleshooting</a></li>
+            <li><a href="/support">Support center</a></li>
+            <li><a href="/changelog">Changelog</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal &amp; transparency</h4>
+          <ul>
+            <li><a href="/terms-of-service">Terms of Service</a></li>
+            <li><a href="/privacy-policy">Privacy Policy</a></li>
+            <li><a href="/verify-user">Verify User</a></li>
+            <li><a href="/interactions">Interactions</a></li>
+            <li><a href="https://github.com/rocksuraj2365-hash/uranium-bot" target="_blank" rel="noopener">GitHub repository</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>☢ Uranium &copy; 2026 · Uranium is a Discord bot; Discord is a trademark of Discord Inc.</div>
+        <div><a href="/health">/health</a> · <a href="/commands.json">/commands.json</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/site.js" defer></script>
+</body>
+</html>
