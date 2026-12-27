@@ -7,6 +7,9 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Static mirrors (e.g. uranium.surge.sh) have no backend: run in clearly-labelled preview mode. */
+  const STATIC_PREVIEW = /(^|\.)surge\.sh$/i.test(location.hostname) || location.protocol === 'file:';
+  const LIVE_DASHBOARD = 'https://uranium-web-production.up.railway.app/dashboard';
 
   const ROUTES = {
     overview: { label: 'Overview', icon: '◈' },
@@ -203,6 +206,11 @@
   function onEnterView(name) {
     if (name === 'commands') renderCommands();
     if (name === 'settings') {
+      if (STATIC_PREVIEW) {
+        const st = $('#settingsStatus');
+        if (st) st.textContent = 'Preview mode — server settings are read-only on the static mirror. Open the live dashboard to load and save them.';
+        return;
+      }
       if (state.selectedGuildId) {
         const select = $('#controlGuild');
         if (select.value !== state.selectedGuildId) select.value = state.selectedGuildId;
@@ -235,6 +243,7 @@
   }
 
   async function loadProfile() {
+    if (STATIC_PREVIEW) return;
     try {
       const me = await fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' });
       if (me.status === 401 || me.status === 403) { location.href = '/login'; return; }
@@ -248,6 +257,7 @@
   }
 
   async function loadGuilds() {
+    if (STATIC_PREVIEW) return;
     try {
       const res = await fetch('/api/guilds', { credentials: 'same-origin', cache: 'no-store' });
       if (res.status === 401 || res.status === 403) { location.href = '/login'; return; }
@@ -375,7 +385,9 @@
     if (!list.length) {
       const empty = document.createElement('div');
       empty.className = 'empty-state';
-      empty.textContent = state.filter === 'manageable' ? 'No manageable servers match your search.' : 'No servers match your search.';
+      empty.textContent = STATIC_PREVIEW
+        ? 'Static preview — the live server list needs Discord sign-in on the live dashboard.'
+        : (state.filter === 'manageable' ? 'No manageable servers match your search.' : 'No servers match your search.');
       box.append(empty);
     } else {
       list.forEach((g) => box.append(serverCard(g)));
@@ -389,6 +401,13 @@
     if (!box) return;
     const manageable = state.guilds.filter((g) => g.manageable);
     box.replaceChildren();
+    if (STATIC_PREVIEW) {
+      const note = document.createElement('div');
+      note.className = 'empty-state';
+      note.innerHTML = 'Preview mode — sign in on the <a href="' + LIVE_DASHBOARD + '" style="color:var(--lime)">live dashboard</a> to see the servers your Discord account can manage.';
+      box.append(note);
+      return;
+    }
     if (!state.guilds.length && !state.user) {
       box.innerHTML = '<div class="skeleton-card"></div><div class="skeleton-card"></div>';
       return;
@@ -405,6 +424,16 @@
 
   /* ---------- Bot health ---------- */
   async function checkHealth() {
+    if (STATIC_PREVIEW) {
+      const side = $('#botStatus'); const text = $('#botStatusText'); const stat = $('#statBot'); const chip = $('#statBotChip'); const botLine = $('#settingsBotLine');
+      if (side) { side.classList.add('offline'); }
+      if (text) text.textContent = 'Static preview';
+      if (stat) stat.textContent = 'Preview';
+      if (chip) { chip.textContent = 'Static'; chip.className = 'stat-chip'; }
+      if (botLine) botLine.textContent = 'Static mirror — bot status is shown on the live dashboard.';
+      state.botOnline = null;
+      return;
+    }
     const side = $('#botStatus');
     const text = $('#botStatusText');
     const stat = $('#statBot');
@@ -599,6 +628,10 @@
   }
 
   async function loadControl(guildId) {
+    if (STATIC_PREVIEW) {
+      setSettingsStatus('Preview mode — server settings are read-only on the static mirror. Open the live dashboard to load and save them.', 'err');
+      return;
+    }
     const guild = state.guilds.find((g) => g.id === guildId);
     if (!guild || !guild.manageable) {
       setSettingsStatus('Choose a server where you have Manage Server access.', 'err');
@@ -637,6 +670,10 @@
   }
 
   async function saveControl() {
+    if (STATIC_PREVIEW) {
+      toast('Preview mode — open the live dashboard to save settings.', 'err');
+      return;
+    }
     const guildId = state.controlGuildId || state.selectedGuildId;
     const guild = state.guilds.find((g) => g.id === guildId);
     if (!guild) { toast('Select a server first.', 'err'); return; }
@@ -1043,6 +1080,18 @@
 
   /* ---------- Init ---------- */
   function init() {
+    if (STATIC_PREVIEW) {
+      const banner = $('#staticBanner');
+      if (banner) {
+        banner.hidden = false;
+        const link = $('a', banner);
+        if (link) link.href = LIVE_DASHBOARD;
+      }
+      const sessionUserLine = $('#sessionUserLine');
+      if (sessionUserLine) sessionUserLine.textContent = 'Static preview — sign in on the live dashboard for your Discord profile.';
+      const sessionGuildLine = $('#sessionGuildLine');
+      if (sessionGuildLine) sessionGuildLine.textContent = 'Preview mode · live server list needs the Discord login.';
+    }
     loadAudit();
     initSparklines();
     bindEvents();
