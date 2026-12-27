@@ -3,143 +3,748 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090711">
-  <meta name="description" content="Manage your Discord servers with the Uranium dashboard.">
+  <meta name="theme-color" content="#06050c">
+  <meta name="description" content="Uranium Dashboard — premium control center for your Discord servers.">
   <title>Uranium • Dashboard</title>
-  <link rel="stylesheet" href="/style.css">
-  <style>
-    /* Premium motion layer (dashboard only) */
-    .premium-dash{isolation:isolate;overflow-x:hidden}
-    .premium-dash::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(38% 42% at 22% 18%,#7c3aed4d,transparent 62%),radial-gradient(34% 38% at 82% 8%,#38bdf829,transparent 60%),radial-gradient(40% 44% at 68% 88%,#ec489926,transparent 62%);filter:blur(48px);animation:uraniumAurora 30s ease-in-out infinite alternate}
-    .premium-dash::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;background-image:linear-gradient(#a78bfa12 1px,transparent 1px),linear-gradient(90deg,#a78bfa12 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 8%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 0%,#000 8%,transparent 72%)}
-    .premium-dash .stat-card,.premium-dash .server-card,.premium-dash .panel{background:linear-gradient(150deg,#1a1528d9,#100e18f2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff0a;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
-    .premium-dash .stat-card:hover{transform:translateY(-4px);border-color:#5b4a86;box-shadow:0 18px 42px -20px #7c3aedb3,inset 0 1px 0 #ffffff14}
-    .premium-dash .stat-icon{box-shadow:0 8px 20px -12px currentColor;transition:transform .3s ease}
-    .premium-dash .stat-card:hover .stat-icon{transform:scale(1.09) rotate(-5deg)}
-    .premium-dash .stat-icon.violet{animation:uraniumGlow 5s ease-in-out infinite}
-    .premium-dash .welcome-row h1,.premium-dash .view-heading h1{background:linear-gradient(96deg,#fff 12%,#e2d6ff 38%,#b79bff 62%,#fff 92%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:uraniumSheen 10s ease-in-out infinite}
-    .premium-dash .welcome-row h1 .purple-dot,.premium-dash .view-heading h1 .purple-dot{color:#a78bfa;-webkit-text-fill-color:#a78bfa;text-shadow:0 0 22px #a78bfa99}
-    .premium-dash .view.active>*{animation:uraniumRise .55s cubic-bezier(.22,1,.36,1) both}
-    .premium-dash .view.active>:nth-child(2){animation-delay:.05s}
-    .premium-dash .view.active>:nth-child(3){animation-delay:.1s}
-    .premium-dash .view.active>:nth-child(4){animation-delay:.15s}
-    .premium-dash .view.active>:nth-child(5){animation-delay:.2s}
-    .premium-dash .brand-mark{animation:uraniumMark 5s ease-in-out infinite}
-    .premium-dash .side-link{transition:color .2s,background .3s,box-shadow .3s,transform .2s}
-    .premium-dash .side-link:hover{transform:translateX(3px)}
-    .premium-dash .side-link.active{background:linear-gradient(90deg,#7c3aed55,#7c3aed05);box-shadow:inset 3px 0 #a78bfa,0 0 26px -8px #7c3aed}
-    .premium-dash .side-status i{animation:uraniumPulse 2.6s ease-in-out infinite}
-    .premium-dash .button{position:relative;overflow:hidden;transition:transform .2s,filter .2s,box-shadow .25s}
-    .premium-dash .button-primary:hover{transform:translateY(-1px);box-shadow:0 12px 30px -10px #7c3aedcc}
-    .premium-dash .button-primary::after{content:"";position:absolute;top:0;left:-130%;width:55%;height:100%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-18deg);transition:left .6s ease}
-    .premium-dash .button-primary:hover::after{left:140%}
-    .premium-dash .profile-avatar,.premium-dash .avatar-fallback{box-shadow:0 0 0 2px #090711,0 0 0 3px #7c3aed88;transition:box-shadow .25s}
-    .premium-dash .profile:hover .profile-avatar,.premium-dash .profile:hover .avatar-fallback{box-shadow:0 0 0 2px #090711,0 0 0 3px #c4b5fd,0 0 20px #a78bfa}
-    .premium-dash .server-card{position:relative;overflow:hidden}
-    .premium-dash .server-card>*{position:relative;z-index:1}
-    .premium-dash .server-card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 80% at 50% -20%,#a78bfa1f,transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
-    .premium-dash .server-card:hover{transform:translateY(-4px);border-color:#6f55a8;box-shadow:0 24px 50px -26px #7c3aed,inset 0 1px 0 #ffffff12}
-    .premium-dash .server-card:hover::after{opacity:1}
-    .premium-dash .server-avatar{transition:transform .3s ease,box-shadow .3s}
-    .premium-dash .server-card:hover .server-avatar{transform:scale(1.07);box-shadow:0 8px 20px -8px #000}
-    .premium-dash .command-card{transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease}
-    .premium-dash .command-card:hover{transform:translateY(-2px);border-color:#5b4a86;background:#191425;box-shadow:0 16px 34px -22px #7c3aed}
-    .premium-dash .tool-list>div{transition:background .2s,padding-left .25s}
-    .premium-dash .tool-list>div:hover{padding-left:8px;border-radius:10px;background:linear-gradient(90deg,#7c3aed22,transparent)}
-    .premium-dash *{scrollbar-color:#4b3d6b80 #12101d;scrollbar-width:thin}
-    .premium-dash ::-webkit-scrollbar{width:10px;height:10px}
-    .premium-dash ::-webkit-scrollbar-thumb{background:#3f3358;border:2px solid #12101d;border-radius:20px}
-    @keyframes uraniumAurora{0%{transform:translate3d(-2%,-1%,0) scale(1)}50%{transform:translate3d(2%,2%,0) scale(1.06)}100%{transform:translate3d(-1%,3%,0) scale(1.02)}}
-    @keyframes uraniumSheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-    @keyframes uraniumRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-    @keyframes uraniumMark{0%,100%{box-shadow:0 8px 28px #7c3aed55}50%{box-shadow:0 8px 42px #a78bfaaa,0 0 0 1px #c4b5fd55}}
-    @keyframes uraniumPulse{0%,100%{box-shadow:0 0 0 0 #54dfa000}50%{box-shadow:0 0 0 4px #54dfa01f,0 0 12px #54dfa0}}
-    @keyframes uraniumGlow{0%,100%{box-shadow:0 0 0 0 #a78bfa00}50%{box-shadow:0 0 18px -2px #a78bfa80}}
-    @media(prefers-reduced-motion:reduce){.premium-dash::before,.premium-dash .welcome-row h1,.premium-dash .view-heading h1,.premium-dash .brand-mark,.premium-dash .side-status i,.premium-dash .stat-icon.violet,.premium-dash .view.active>*{animation:none!important}.premium-dash .button-primary:hover,.premium-dash .stat-card:hover,.premium-dash .server-card:hover,.premium-dash .command-card:hover,.premium-dash .side-link:hover{transform:none}}
-  </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306050c'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%238b5cf6' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23c6ff3d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/dash.css">
 </head>
-<body class="dashboard-page premium-dash">
-  <div class="dash-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="/"><span class="brand-mark">☢</span><span>URANIUM<small>CONTROL CENTER</small></span></a>
-      <div class="side-label">WORKSPACE</div>
-      <button class="side-link active" data-view="overview"><span>◈</span> Overview</button>
-      <button class="side-link" data-view="servers"><span>▦</span> My servers</button>
-      <button class="side-link" data-view="commands"><span>⌘</span> Command library</button>
-      <div class="side-label side-label-gap">RESOURCES</div>
-      <a class="side-link" href="/commands"><span>⌘</span> Public command guide</a>
-      <a class="side-link" href="/interactions"><span>✧</span> Interactions</a>
-      <a class="side-link" href="/verify-user"><span>✓</span> Verification</a>
-      <a class="side-link" href="/terms-of-service"><span>▤</span> Terms & policies</a>
+<body class="dash-body">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Ambient animated background -->
+  <div class="aurora" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="orb o4"></span></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
+      <a class="brand" href="/" aria-label="Uranium home">
+        <span class="brand-mark" aria-hidden="true">☢</span>
+        <span class="brand-text"><b>URANIUM</b><small>CONTROL CENTER</small></span>
+      </a>
+
+      <div class="sidebar-scroll">
+        <div class="side-label">Workspace</div>
+        <nav class="nav-group" id="navWorkspace" aria-label="Workspace views">
+          <span class="nav-indicator" aria-hidden="true"></span>
+          <button class="side-link" type="button" data-route="overview" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+            Overview<span class="nav-dot" aria-hidden="true"></span>
+          </button>
+          <button class="side-link" type="button" data-route="servers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+            Servers<span class="nav-dot" aria-hidden="true"></span>
+          </button>
+          <button class="side-link" type="button" data-route="moderation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-2.9 8.2-7 10-4.1-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            Moderation<span class="nav-pill preview">Preview</span>
+          </button>
+          <button class="side-link" type="button" data-route="automod">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="3"/></svg>
+            AutoMod<span class="nav-pill preview">Preview</span>
+          </button>
+          <button class="side-link" type="button" data-route="welcome">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 3V5z"/><path d="M8 9h8M8 12h5"/></svg>
+            Welcome<span class="nav-pill preview">Preview</span>
+          </button>
+          <button class="side-link" type="button" data-route="logs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>
+            Logs<span class="nav-pill preview">Preview</span>
+          </button>
+          <button class="side-link" type="button" data-route="music">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+            Music<span class="nav-pill preview">Preview</span>
+          </button>
+          <button class="side-link" type="button" data-route="levels">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+            Levels<span class="nav-pill preview">Preview</span>
+          </button>
+          <button class="side-link" type="button" data-route="commands">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/></svg>
+            Commands<span class="nav-dot" aria-hidden="true"></span>
+          </button>
+        </nav>
+
+        <div class="side-label">Configure</div>
+        <nav class="nav-group" id="navConfigure" aria-label="Configuration views">
+          <button class="side-link" type="button" data-route="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+            Settings<span class="nav-dot" aria-hidden="true"></span>
+          </button>
+          <button class="side-link" type="button" data-route="premium">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 3 5-7 5 7 4-3-2 11H5L3 8z"/></svg>
+            Premium<span class="nav-pill preview">Preview</span>
+          </button>
+          <button class="side-link" type="button" data-route="audit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Audit log<span class="nav-dot" aria-hidden="true"></span>
+          </button>
+        </nav>
+      </div>
+
       <div class="sidebar-bottom">
-        <div class="side-status"><i></i><span>Dashboard connected</span></div>
-        <a class="side-link logout-link" href="/logout"><span>↪</span> Sign out</a>
+        <div class="side-status" id="botStatus"><i aria-hidden="true"></i><span id="botStatusText">Checking bot status…</span></div>
+        <a class="side-link logout-link" href="/logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>
+          Sign out
+        </a>
       </div>
     </aside>
+    <div class="scrim" id="scrim" aria-hidden="true"></div>
 
-    <main class="dash-main">
-      <header class="dash-topbar">
-        <button class="mobile-menu" id="menuBtn" aria-label="Open navigation">☰</button>
+    <div class="main-wrap">
+      <!-- ============ TOPBAR ============ -->
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
         <div class="crumb"><span>Uranium</span><b>/</b><strong id="pageCrumb">Overview</strong></div>
+
         <div class="top-actions">
-          <button class="icon-btn" id="refreshBtn" title="Refresh server list" aria-label="Refresh">↻</button>
-          <div class="profile" id="profile"><span class="avatar-fallback">U</span><span id="profileName">Loading…</span></div>
+          <button class="search-trigger" id="paletteOpen" type="button" aria-haspopup="dialog" aria-label="Search dashboard and commands">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <span>Search…</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+
+          <div class="server-picker" id="serverPicker">
+            <button class="server-picker-btn" id="serverPickerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="serverMenu">
+              <span class="sp-avatar" id="spAvatar" aria-hidden="true">☢</span>
+              <span class="sp-name" id="spName">Select server</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="server-menu" id="serverMenu" role="listbox" aria-label="Select a server" hidden>
+              <div class="server-menu-head">Your manageable servers</div>
+              <div class="server-menu-list" id="serverMenuList"></div>
+            </div>
+          </div>
+
+          <button class="icon-btn" id="refreshBtn" type="button" title="Refresh data" aria-label="Refresh data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+          </button>
+
+          <div class="profile" id="profile" title="Signed in with Discord">
+            <span class="avatar" id="profileAvatar">U</span>
+            <span class="p-name" id="profileName">Loading…</span>
+            <span class="p-status" aria-hidden="true"></span>
+          </div>
         </div>
       </header>
 
-      <section class="view active" id="view-overview">
-        <div class="welcome-row">
-          <div><div class="eyebrow">YOUR COMMAND DECK</div><h1>Welcome back<span class="purple-dot">.</span></h1><p class="muted">Your servers, your tools, one control centre.</p></div>
-          <a class="button button-primary" href="/invite">＋ Add Uranium</a>
-        </div>
-        <div class="stats-grid">
-          <article class="stat-card"><div class="stat-icon violet">▦</div><span class="stat-label">Servers you can access</span><strong id="statTotal">—</strong><small>From your Discord account</small></article>
-          <article class="stat-card"><div class="stat-icon green">✓</div><span class="stat-label">Manageable servers</span><strong id="statManageable">—</strong><small>Permission detected by Discord</small></article>
-          <article class="stat-card"><div class="stat-icon blue">⌘</div><span class="stat-label">Command groups</span><strong>17</strong><small>345 commands across all groups</small></article>
-          <article class="stat-card"><div class="stat-icon amber">✦</div><span class="stat-label">Dashboard account</span><strong class="account-state">Connected</strong><small>Discord OAuth session</small></article>
-        </div>
-        <div class="section-heading"><div><div class="eyebrow">QUICK ACCESS</div><h2>Jump back in</h2></div><button class="text-button" data-go="servers">View all servers ↗</button></div>
-        <div class="server-grid" id="featuredServers"><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div></div>
-        <div class="bottom-grid">
-          <article class="panel"><div class="panel-heading"><div><div class="eyebrow">BOT TOOLKIT</div><h3>Built for server teams</h3></div><span class="panel-emoji">☢</span></div><div class="tool-list">
-            <div><span class="tool-icon">🛡️</span><section><b>Moderation</b><small>Member actions, cases and server safety commands.</small></section><span class="tool-arrow">›</span></div>
-            <div><span class="tool-icon">⚙️</span><section><b>Auto moderation</b><small>Rule-based protection and automated checks.</small></section><span class="tool-arrow">›</span></div>
-            <div><span class="tool-icon">🤖</span><section><b>Uranium AI</b><small>Ask questions and use supported bot commands.</small></section><span class="tool-arrow">›</span></div>
-          </div></article>
-          <article class="panel help-panel"><div class="eyebrow">NEED A HAND?</div><h3>Make your server safer.</h3><p class="muted">Explore the command library to see what Uranium can do. Dashboard controls will appear here as their secure bot API becomes available.</p><button class="button button-secondary" data-go="commands">Explore commands ↗</button></article>
-        </div>
-      </section>
+      <!-- ============ VIEWS ============ -->
+      <main class="view-host" id="main" tabindex="-1">
 
-      <section class="view" id="view-servers">
-        <div class="view-heading"><div><div class="eyebrow">DISCORD CONNECTION</div><h1>Your servers</h1><p class="muted">Choose a server where your Discord permissions allow management.</p></div><a class="button button-primary" href="/invite">＋ Add Uranium</a></div>
-        <div class="filter-bar"><label class="search-box"><span>⌕</span><input id="serverSearch" type="search" placeholder="Search servers…" autocomplete="off"></label><div class="filter-pills"><button class="filter-pill active" data-filter="manageable">Manageable</button><button class="filter-pill" data-filter="all">All servers</button></div></div>
-        <div class="result-line" id="serverCount">Loading your servers…</div>
-        <div class="server-grid server-grid-large" id="allServers"><div class="skeleton-card"></div><div class="skeleton-card"></div></div>
-        <section class="panel guild-settings" id="guildSettings" hidden>
-          <div class="panel-heading"><div><div class="eyebrow">LIVE BOT CONFIGURATION</div><h3 id="settingsTitle">Server settings</h3></div><button class="button button-secondary button-small" id="closeSettings" type="button">Close</button></div>
-          <p class="muted" id="settingsStatus">Loading settings from Uranium…</p>
-          <div class="settings-grid">
-            <label class="setting-field"><span>Server prefix</span><input id="settingPrefix" maxlength="3" value="!" autocomplete="off"></label>
-            <label class="setting-toggle"><input id="settingAI" type="checkbox" checked><span><b>Uranium AI</b><small>Allow AI responses in this server</small></span></label><small id="settingAILockNote" class="field-note" hidden>AI is globally disabled while provider age and Discord data-use compliance are reviewed.</small>
-            <label class="setting-field"><span>AI chat channel</span><select id="settingAIChannel"><option value="">No automatic AI channel</option></select></label>
-            <label class="setting-field"><span>Moderation log channel</span><select id="settingModlog"><option value="">Disabled</option></select></label>
+        <!-- ===== OVERVIEW ===== -->
+        <section class="view" id="view-overview" data-view="overview" aria-labelledby="overviewTitle">
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Your command deck</div>
+              <h1 id="overviewTitle">Welcome back<span id="overviewName">.</span></h1>
+              <p>Your servers, your tools, one control center. Live data comes straight from the Uranium web API.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn" type="button" data-route-link="servers">Browse servers</button>
+              <a class="btn btn-primary" href="/invite">＋ Add Uranium</a>
+            </div>
           </div>
-          <div class="settings-actions"><button class="button button-primary" id="saveSettings" type="button">Save server settings</button><span class="muted" id="settingsFeedback" role="status"></span></div>
+
+          <div class="stats-grid">
+            <article class="stat-card reveal">
+              <div class="stat-top">
+                <span class="stat-icon lime" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg></span>
+                <span class="stat-chip live">Live</span>
+              </div>
+              <strong class="stat-value" id="statTotal" data-count="0">—</strong>
+              <span class="stat-label">Servers you can access</span>
+              <div class="stat-foot"><small>From your Discord account</small>
+                <svg class="spark" viewBox="0 0 92 34" aria-hidden="true" data-spark="violet"><path class="area" fill="url(#sparkViolet)"/><path class="line" stroke="#a78bfa"/><defs><linearGradient id="sparkViolet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs></svg>
+              </div>
+            </article>
+            <article class="stat-card reveal">
+              <div class="stat-top">
+                <span class="stat-icon cyan" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-2.9 8.2-7 10-4.1-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+                <span class="stat-chip live">Live</span>
+              </div>
+              <strong class="stat-value" id="statManageable" data-count="0">—</strong>
+              <span class="stat-label">Manageable servers</span>
+              <div class="stat-foot"><small>Permission detected by Discord</small>
+                <svg class="spark" viewBox="0 0 92 34" aria-hidden="true" data-spark="cyan"><path class="area" fill="url(#sparkCyan)"/><path class="line" stroke="#22d3ee"/><defs><linearGradient id="sparkCyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs></svg>
+              </div>
+            </article>
+            <article class="stat-card reveal">
+              <div class="stat-top">
+                <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/></svg></span>
+                <span class="stat-chip live">Live</span>
+              </div>
+              <strong class="stat-value" id="statCommands" data-count="0">—</strong>
+              <span class="stat-label">Commands in the catalog</span>
+              <div class="stat-foot"><small id="statCommandsFoot">Loaded from /commands.json</small>
+                <svg class="spark" viewBox="0 0 92 34" aria-hidden="true" data-spark="lime"><path class="area" fill="url(#sparkLime)"/><path class="line" stroke="#c6ff3d"/><defs><linearGradient id="sparkLime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6ff3d"/><stop offset="1" stop-color="#c6ff3d" stop-opacity="0"/></linearGradient></defs></svg>
+              </div>
+            </article>
+            <article class="stat-card reveal">
+              <div class="stat-top">
+                <span class="stat-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+                <span class="stat-chip" id="statBotChip">Checking</span>
+              </div>
+              <strong class="stat-value is-text" id="statBot">Checking…</strong>
+              <span class="stat-label">Uranium bot service</span>
+              <div class="stat-foot"><small>Public <code>/health</code> probe</small>
+                <svg class="spark" viewBox="0 0 92 34" aria-hidden="true" data-spark="amber"><path class="area" fill="url(#sparkAmber)"/><path class="line" stroke="#fbbf24"/><defs><linearGradient id="sparkAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></linearGradient></defs></svg>
+              </div>
+            </article>
+          </div>
+
+          <div class="grid grid-2-1">
+            <article class="panel reveal">
+              <div class="panel-head">
+                <div><div class="eyebrow">Quick access</div><h3>Your manageable servers</h3><p>Jump straight into a server's settings.</p></div>
+                <button class="text-btn" type="button" data-route-link="servers">View all ↗</button>
+              </div>
+              <div class="server-grid" id="featuredServers">
+                <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+              </div>
+            </article>
+
+            <article class="panel reveal">
+              <div class="panel-head">
+                <div><div class="eyebrow">Session</div><h3>Account status</h3></div>
+                <span class="panel-emoji" aria-hidden="true">☢</span>
+              </div>
+              <div class="feed">
+                <div class="feed-item"><span class="feed-ico lime" aria-hidden="true">✓</span><div class="feed-body"><b>Discord OAuth session</b><p id="sessionUserLine">Loading profile…</p></div></div>
+                <div class="feed-item"><span class="feed-ico cyan" aria-hidden="true">◎</span><div class="feed-body"><b>Guild list</b><p id="sessionGuildLine">Loading servers…</p></div></div>
+                <div class="feed-item"><span class="feed-ico" aria-hidden="true">✦</span><div class="feed-body"><b>Bot control API</b><p id="sessionControlLine">Open Settings to load a server's live configuration.</p></div></div>
+              </div>
+              <div class="head-actions mt-16">
+                <button class="btn btn-primary btn-block" type="button" data-route-link="settings">Open live settings</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="grid grid-2 mt-16">
+            <article class="panel reveal">
+              <div class="panel-head">
+                <div><div class="eyebrow">Toolkit</div><h3>Command categories</h3><p id="categorySummary">Loading the command catalog…</p></div>
+              </div>
+              <div class="feed" id="overviewCategories">
+                <div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div>
+              </div>
+            </article>
+            <article class="panel reveal">
+              <div class="panel-head">
+                <div><div class="eyebrow">Transparency</div><h3>Live vs. preview</h3><p>We never fake real-time data. Here is exactly what is connected.</p></div>
+              </div>
+              <div class="feed">
+                <div class="feed-item"><span class="feed-ico lime" aria-hidden="true">●</span><div class="feed-body"><b>Live now</b><p>Overview stats, server list, command catalog, bot health and the Settings page (prefix, AI toggle, AI channel, moderation log channel).</p></div></div>
+                <div class="feed-item"><span class="feed-ico cyan" aria-hidden="true">◌</span><div class="feed-body"><b>Preview pages</b><p>Moderation, AutoMod, Welcome, Logs, Music, Levels, Premium and server audit log show clearly labelled sample data until their bot APIs are connected.</p></div></div>
+              </div>
+            </article>
+          </div>
         </section>
-      </section>
 
-      <section class="view" id="view-commands">
-        <div class="view-heading"><div><div class="eyebrow">DISCOVER THE TOOLKIT</div><h1>Command library</h1><p class="muted">Search all 345 implemented commands, including slash syntax, prefix examples and access notes.</p></div></div>
-        <div class="command-tools"><label class="search-box command-search"><span>⌕</span><input id="commandSearch" type="search" placeholder="Search all commands…" autocomplete="off"></label><select id="commandCategory" class="command-category"><option value="all">All categories</option></select><span class="result-line" id="commandCount">Loading command catalog…</span></div>
-        <div class="command-grid" id="commandGrid"></div>
-        <div class="command-pager"><button class="button button-secondary button-small" type="button" data-cmd-page="-1" id="commandPrev">← Previous</button><span id="commandPageLabel">Page 1</span><button class="button button-secondary button-small" type="button" data-cmd-page="1" id="commandNext">Next →</button></div>
-        <div class="notice"><span>ⓘ</span><p><b>Heads up:</b> This library is read-only. Run commands in Discord using the displayed slash command or replace the example <code>!</code> with your server custom prefix. Premium and owner-only commands are labelled.</p></div>
-      </section>
+        <!-- ===== SERVERS ===== -->
+        <section class="view" id="view-servers" data-view="servers" aria-labelledby="serversTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Discord connection</div>
+              <h1 id="serversTitle">Your servers</h1>
+              <p>Choose a server where your Discord permissions allow management, then open its live settings.</p>
+            </div>
+            <div class="head-actions">
+              <a class="btn btn-primary" href="/invite">＋ Add Uranium</a>
+            </div>
+          </div>
 
-      <footer class="dash-footer"><span>☢ Uranium Dashboard <span class="footer-muted">• Built for communities</span></span><div><a href="/terms-of-service">Terms</a><a href="/privacy-policy">Privacy</a><a href="/interactions">Interactions</a></div></footer>
-    </main>
+          <div class="filter-bar">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="serverSearch" type="search" placeholder="Search servers…" autocomplete="off" aria-label="Search servers">
+            </label>
+            <div class="pills" role="group" aria-label="Filter servers">
+              <button class="pill active" type="button" data-filter="manageable">Manageable</button>
+              <button class="pill" type="button" data-filter="all">All servers</button>
+            </div>
+          </div>
+          <div class="result-line" id="serverCount">Loading your servers…</div>
+          <div class="server-grid" id="allServers" aria-live="polite">
+            <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+          </div>
+        </section>
+
+        <!-- ===== MODERATION ===== -->
+        <section class="view" id="view-moderation" data-view="moderation" aria-labelledby="moderationTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Trust &amp; safety</div>
+              <h1 id="moderationTitle">Moderation</h1>
+              <p>Member actions, cases and server safety — sample analytics below, real commands at the bottom.</p>
+            </div>
+            <div class="head-actions"><a class="btn" href="/moderation-guide">Moderation guide ↗</a></div>
+          </div>
+
+          <div class="preview-banner"><span class="pv-tag">Preview</span><p><b>Preview data — live case feed not connected yet.</b> The case counters, chart and table on this page are illustrative samples. Real moderation commands from the command catalog are listed below.</p></div>
+
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon rose" style="background:rgba(251,113,133,.12);color:#fb7185;border-color:rgba(251,113,133,.25)" aria-hidden="true">⚑</span><span class="stat-chip">Sample</span></div><strong class="stat-value">128</strong><span class="stat-label">Cases this month</span></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon amber" aria-hidden="true">!</span><span class="stat-chip">Sample</span></div><strong class="stat-value">41</strong><span class="stat-label">Warnings issued</span></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon" aria-hidden="true">⛔</span><span class="stat-chip">Sample</span></div><strong class="stat-value">9</strong><span class="stat-label">Bans / tempbans</span></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon cyan" aria-hidden="true">⏱</span><span class="stat-chip">Sample</span></div><strong class="stat-value">2.4h</strong><span class="stat-label">Avg. response time</span></article>
+          </div>
+
+          <div class="grid grid-2-1">
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Sample trend</div><h3>Actions per day</h3><p>Illustrative data for layout preview.</p></div></div>
+              <div class="bars" role="img" aria-label="Sample bar chart of moderation actions per day">
+                <div class="bar-col"><div class="bar" style="height:38%"></div><span>Mon</span></div>
+                <div class="bar-col"><div class="bar" style="height:62%"></div><span>Tue</span></div>
+                <div class="bar-col"><div class="bar lime" style="height:86%"></div><span>Wed</span></div>
+                <div class="bar-col"><div class="bar" style="height:54%"></div><span>Thu</span></div>
+                <div class="bar-col"><div class="bar" style="height:70%"></div><span>Fri</span></div>
+                <div class="bar-col"><div class="bar" style="height:30%"></div><span>Sat</span></div>
+                <div class="bar-col"><div class="bar" style="height:46%"></div><span>Sun</span></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Sample</div><h3>Recent cases</h3></div></div>
+              <div class="feed">
+                <div class="feed-item"><span class="feed-ico rose" aria-hidden="true">⛔</span><div class="feed-body"><b>Tempban · member #4821</b><p>Reason: repeated raid invites</p></div><span class="feed-time">12m</span></div>
+                <div class="feed-item"><span class="feed-ico amber" aria-hidden="true">!</span><div class="feed-body"><b>Warn · member #1937</b><p>Reason: NSFW link in general</p></div><span class="feed-time">1h</span></div>
+                <div class="feed-item"><span class="feed-ico" aria-hidden="true">✎</span><div class="feed-body"><b>Timeout · member #7702</b><p>Reason: spam (10 min)</p></div><span class="feed-time">3h</span></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel mt-16">
+            <div class="panel-head"><div><div class="eyebrow">Live catalog</div><h3>Moderation commands</h3><p>Loaded from <code class="mono">/commands.json</code> — run these in Discord.</p></div><button class="text-btn" type="button" data-route-link="commands">Open full library ↗</button></div>
+            <div class="cmd-grid" id="moderationCommands"><div class="skeleton-card" style="height:110px"></div><div class="skeleton-card" style="height:110px"></div></div>
+          </article>
+        </section>
+
+        <!-- ===== AUTOMOD ===== -->
+        <section class="view" id="view-automod" data-view="automod" aria-labelledby="automodTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Hands-off protection</div>
+              <h1 id="automodTitle">AutoMod</h1>
+              <p>Rule-based protection for spam, links and mention storms.</p>
+            </div>
+            <div class="head-actions"><a class="btn" href="/automod-guide">AutoMod guide ↗</a></div>
+          </div>
+
+          <div class="preview-banner"><span class="pv-tag">Preview</span><p><b>Preview data — live AutoMod rule sync not connected yet.</b> The switches below are disabled samples. Manage rules in Discord with the commands listed underneath.</p></div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Sample rules</div><h3>Protection toggles</h3></div><span class="chip muted">Read-only preview</span></div>
+              <div class="feed">
+                <div class="toggle-row"><div class="t-copy"><b>Anti-spam</b><small>Block rapid repeated messages</small></div><label class="switch"><input type="checkbox" checked disabled aria-label="Anti-spam (preview)"><span class="track"></span></label></div>
+                <div class="toggle-row"><div class="t-copy"><b>Block invite links</b><small>Delete discord.gg invites from non-moderators</small></div><label class="switch"><input type="checkbox" checked disabled aria-label="Block invite links (preview)"><span class="track"></span></label></div>
+                <div class="toggle-row"><div class="t-copy"><b>Caps filter</b><small>Flag messages above 70% caps</small></div><label class="switch"><input type="checkbox" disabled aria-label="Caps filter (preview)"><span class="track"></span></label></div>
+                <div class="toggle-row"><div class="t-copy"><b>Mention storm</b><small>Block messages with 6+ mentions</small></div><label class="switch"><input type="checkbox" checked disabled aria-label="Mention storm (preview)"><span class="track"></span></label></div>
+                <div class="toggle-row"><div class="t-copy"><b>Bad word filter</b><small>Custom blocked terms</small></div><label class="switch"><input type="checkbox" disabled aria-label="Bad word filter (preview)"><span class="track"></span></label></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Sample</div><h3>Today's detections</h3><p>Illustrative counters.</p></div></div>
+              <div class="feed">
+                <div class="feed-item"><span class="feed-ico lime" aria-hidden="true">🛡</span><div class="feed-body"><b>17 spam messages blocked</b><p>Auto-deleted before reaching chat</p></div><span class="feed-time">sample</span></div>
+                <div class="feed-item"><span class="feed-ico cyan" aria-hidden="true">🔗</span><div class="feed-body"><b>4 invite links removed</b><p>Flagged for moderator review</p></div><span class="feed-time">sample</span></div>
+                <div class="feed-item"><span class="feed-ico amber" aria-hidden="true">⚡</span><div class="feed-body"><b>2 mention storms caught</b><p>Author timed out for 10 minutes</p></div><span class="feed-time">sample</span></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel mt-16">
+            <div class="panel-head"><div><div class="eyebrow">Live catalog</div><h3>AutoMod commands</h3><p>Loaded from <code class="mono">/commands.json</code>.</p></div></div>
+            <div class="cmd-grid" id="automodCommands"><div class="skeleton-card" style="height:110px"></div><div class="skeleton-card" style="height:110px"></div></div>
+          </article>
+        </section>
+
+        <!-- ===== WELCOME ===== -->
+        <section class="view" id="view-welcome" data-view="welcome" aria-labelledby="welcomeTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">First impressions</div>
+              <h1 id="welcomeTitle">Welcome</h1>
+              <p>Greet new members with a branded welcome card and message.</p>
+            </div>
+            <div class="head-actions"><a class="btn" href="/commands">Welcome commands ↗</a></div>
+          </div>
+
+          <div class="preview-banner"><span class="pv-tag">Preview</span><p><b>Preview data — live welcome flow not connected yet.</b> The editor below is a local sandbox: try editing the message to see the preview card update. Nothing is saved to your server.</p></div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Sample editor</div><h3>Welcome message</h3></div><span class="chip cyan">Local preview</span></div>
+              <div class="form-grid">
+                <label class="field"><span>Welcome channel</span>
+                  <select disabled aria-label="Welcome channel (preview)"><option>#welcome (sample)</option><option>#general (sample)</option></select>
+                  <small class="hint">Channel sync arrives with the welcome API.</small>
+                </label>
+                <label class="field"><span>Card theme</span>
+                  <select disabled aria-label="Card theme (preview)"><option>Aurora violet (sample)</option><option>Acid lime (sample)</option></select>
+                </label>
+              </div>
+              <label class="field mt-16"><span>Message template (local preview)</span>
+                <textarea id="welcomeTemplate" maxlength="280" rows="3" aria-label="Welcome message preview template">Welcome {user} to **{server}**! You are member #{memberCount} ☢</textarea>
+                <small class="hint">Placeholders: {user}, {username}, {server}, {memberCount}</small>
+              </label>
+              <div class="feed mt-16">
+                <div class="toggle-row"><div class="t-copy"><b>Send welcome DM</b><small>Sample toggle — preview only</small></div><label class="switch"><input type="checkbox" disabled aria-label="Welcome DM (preview)"><span class="track"></span></label></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Live preview</div><h3>Welcome card</h3></div></div>
+              <div class="tier featured" style="padding:20px">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+                  <span class="server-avatar" style="width:44px;height:44px;font-size:16px">N</span>
+                  <div><b style="font-size:14px">New member joined</b><div class="small muted" id="welcomePreviewServer">Sample Server</div></div>
+                </div>
+                <p id="welcomePreviewText" style="margin:0;font-size:14px;line-height:1.6;color:#e9e4fa">Welcome <b>@newmember</b> to <b>Sample Server</b>! You are member #128 ☢</p>
+                <div class="small muted" style="margin-top:14px">☢ Uranium • Welcome system preview</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===== LOGS ===== -->
+        <section class="view" id="view-logs" data-view="logs" aria-labelledby="logsTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Server activity</div>
+              <h1 id="logsTitle">Logs</h1>
+              <p>Moderation and server event history in one timeline.</p>
+            </div>
+            <div class="head-actions"><button class="btn" type="button" data-route-link="settings">Configure log channel</button></div>
+          </div>
+
+          <div class="preview-banner"><span class="pv-tag">Preview</span><p><b>Preview data — live log feed not connected yet.</b> These entries are samples. The real moderation log channel is configured on the <button class="text-btn" type="button" data-route-link="settings">Settings</button> page.</p></div>
+
+          <div class="grid grid-2-1">
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Sample feed</div><h3>Recent events</h3></div><span class="chip muted">Read-only preview</span></div>
+              <div class="feed" id="logsFeed">
+                <div class="feed-item"><span class="feed-ico rose" aria-hidden="true">⛔</span><div class="feed-body"><b>Member banned</b><p>member #4821 — repeated raid invites</p></div><span class="feed-time">14:02</span></div>
+                <div class="feed-item"><span class="feed-ico amber" aria-hidden="true">✎</span><div class="feed-body"><b>Message deleted</b><p>#general — invite link auto-removed</p></div><span class="feed-time">13:48</span></div>
+                <div class="feed-item"><span class="feed-ico cyan" aria-hidden="true">✚</span><div class="feed-body"><b>Member joined</b><p>newmember — invited by vanity URL</p></div><span class="feed-time">13:31</span></div>
+                <div class="feed-item"><span class="feed-ico lime" aria-hidden="true">⚙</span><div class="feed-body"><b>Settings updated</b><p>prefix changed to ! — by moderator</p></div><span class="feed-time">12:55</span></div>
+                <div class="feed-item"><span class="feed-ico" aria-hidden="true">🏷</span><div class="feed-body"><b>Role added</b><p>@Member — by welcome automation</p></div><span class="feed-time">12:40</span></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Sample summary</div><h3>Event mix</h3></div></div>
+              <div class="feed">
+                <div class="feed-item"><div class="feed-body"><b>Moderation actions</b><p>42% of logged events</p></div><span class="chip rose">Sample</span></div>
+                <div class="feed-item"><div class="feed-body"><b>Member joins / leaves</b><p>31% of logged events</p></div><span class="chip cyan">Sample</span></div>
+                <div class="feed-item"><div class="feed-body"><b>Message edits / deletes</b><p>19% of logged events</p></div><span class="chip amber">Sample</span></div>
+                <div class="feed-item"><div class="feed-body"><b>Config changes</b><p>8% of logged events</p></div><span class="chip violet">Sample</span></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===== MUSIC ===== -->
+        <section class="view" id="view-music" data-view="music" aria-labelledby="musicTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Soundtrack</div>
+              <h1 id="musicTitle">Music</h1>
+              <p>Lavalink-powered playback, queues and radio — controlled from Discord.</p>
+            </div>
+            <div class="head-actions"><a class="btn" href="/commands">Music commands ↗</a></div>
+          </div>
+
+          <div class="preview-banner"><span class="pv-tag">Preview</span><p><b>Preview data — web music controls are not connected yet.</b> The player below is a visual mock-up with sample tracks. Real playback is available in Discord with the music commands underneath.</p></div>
+
+          <div class="grid grid-2-1">
+            <article class="panel">
+              <div class="player">
+                <div class="album" aria-hidden="true">♫</div>
+                <div style="min-width:0;width:100%">
+                  <span class="chip cyan">Preview track</span>
+                  <h3 class="track-title" style="margin-top:10px">Neon Skyline</h3>
+                  <p class="track-artist">Sample Artist · Sample Album</p>
+                  <div class="progress preview" role="progressbar" aria-valuenow="38" aria-valuemin="0" aria-valuemax="100" aria-label="Sample playback progress"><i></i></div>
+                  <div class="small muted" style="display:flex;justify-content:space-between;margin-top:6px"><span>1:24</span><span>3:42</span></div>
+                  <div class="player-controls" aria-hidden="true">
+                    <span class="pc-btn">⏮</span>
+                    <span class="pc-btn play">▶</span>
+                    <span class="pc-btn">⏭</span>
+                    <span class="pc-btn" style="margin-left:8px">🔀</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Sample queue</div><h3>Up next</h3></div></div>
+              <div class="feed">
+                <div class="feed-item"><span class="feed-ico" aria-hidden="true">1</span><div class="feed-body"><b>Midnight Circuit</b><p>Sample Artist · 3:15</p></div></div>
+                <div class="feed-item"><span class="feed-ico" aria-hidden="true">2</span><div class="feed-body"><b>Lime Static</b><p>Sample Artist · 2:58</p></div></div>
+                <div class="feed-item"><span class="feed-ico" aria-hidden="true">3</span><div class="feed-body"><b>Cyan Horizon</b><p>Sample Artist · 4:06</p></div></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel mt-16">
+            <div class="panel-head"><div><div class="eyebrow">Live catalog</div><h3>Music commands</h3><p>Loaded from <code class="mono">/commands.json</code>.</p></div></div>
+            <div class="cmd-grid" id="musicCommands"><div class="skeleton-card" style="height:110px"></div><div class="skeleton-card" style="height:110px"></div></div>
+          </article>
+        </section>
+
+        <!-- ===== LEVELS ===== -->
+        <section class="view" id="view-levels" data-view="levels" aria-labelledby="levelsTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Engagement</div>
+              <h1 id="levelsTitle">Levels</h1>
+              <p>Reward active members with XP, ranks and role rewards.</p>
+            </div>
+            <div class="head-actions"><a class="btn" href="/commands">Engagement commands ↗</a></div>
+          </div>
+
+          <div class="preview-banner"><span class="pv-tag">Preview</span><p><b>Preview data — live XP and leaderboard sync not connected yet.</b> Sample leaderboard below; real engagement commands are listed underneath.</p></div>
+
+          <div class="grid grid-2-1">
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Sample leaderboard</div><h3>Top members</h3></div><span class="chip muted">Sample</span></div>
+              <div class="feed" id="levelsBoard">
+                <div class="lb-row"><span class="lb-rank">1</span><span class="lb-avatar">A</span><span class="lb-name">aurora_fan</span><span class="lb-bar"><i style="width:92%"></i></span><span class="lb-xp">24,180 XP</span></div>
+                <div class="lb-row"><span class="lb-rank">2</span><span class="lb-avatar">K</span><span class="lb-name">kitewalker</span><span class="lb-bar"><i style="width:76%"></i></span><span class="lb-xp">19,940 XP</span></div>
+                <div class="lb-row"><span class="lb-rank">3</span><span class="lb-avatar">M</span><span class="lb-name">mint_tea</span><span class="lb-bar"><i style="width:61%"></i></span><span class="lb-xp">16,205 XP</span></div>
+                <div class="lb-row"><span class="lb-rank">4</span><span class="lb-avatar">V</span><span class="lb-name">violet.exe</span><span class="lb-bar"><i style="width:48%"></i></span><span class="lb-xp">12,630 XP</span></div>
+                <div class="lb-row"><span class="lb-rank">5</span><span class="lb-avatar">N</span><span class="lb-name">northstar</span><span class="lb-bar"><i style="width:35%"></i></span><span class="lb-xp">9,420 XP</span></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><div class="eyebrow">Sample</div><h3>Level roles</h3></div></div>
+              <div class="feed">
+                <div class="feed-item"><span class="feed-ico lime" aria-hidden="true">5</span><div class="feed-body"><b>Level 5 → @Active</b><p>Unlocked at 1,200 XP</p></div><span class="chip muted">Sample</span></div>
+                <div class="feed-item"><span class="feed-ico cyan" aria-hidden="true">10</span><div class="feed-body"><b>Level 10 → @Regular</b><p>Unlocked at 4,500 XP</p></div><span class="chip muted">Sample</span></div>
+                <div class="feed-item"><span class="feed-ico" aria-hidden="true">25</span><div class="feed-body"><b>Level 25 → @Veteran</b><p>Unlocked at 18,000 XP</p></div><span class="chip muted">Sample</span></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel mt-16">
+            <div class="panel-head"><div><div class="eyebrow">Live catalog</div><h3>Engagement commands</h3><p>Loaded from <code class="mono">/commands.json</code>.</p></div></div>
+            <div class="cmd-grid" id="levelsCommands"><div class="skeleton-card" style="height:110px"></div><div class="skeleton-card" style="height:110px"></div></div>
+          </article>
+        </section>
+
+        <!-- ===== SETTINGS (LIVE) ===== -->
+        <section class="view" id="view-settings" data-view="settings" aria-labelledby="settingsTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Live bot configuration</div>
+              <h1 id="settingsTitle">Settings</h1>
+              <p>These controls write directly to the Uranium bot through the secure dashboard API.</p>
+            </div>
+            <div class="head-actions"><span class="chip lime" id="settingsLiveChip">● Live API</span></div>
+          </div>
+
+          <div class="grid grid-2-1">
+            <article class="panel">
+              <div class="panel-head">
+                <div><div class="eyebrow">Server configuration</div><h3 id="settingsGuildTitle">Choose a server</h3><p id="settingsStatus">Select a manageable server to load its live configuration.</p></div>
+                <button class="btn btn-sm" type="button" id="reloadControl">Reload</button>
+              </div>
+
+              <div class="form-grid">
+                <label class="field"><span>Server</span>
+                  <select id="controlGuild" aria-label="Server to configure">
+                    <option value="">Select a server…</option>
+                  </select>
+                  <small class="hint">Only servers where you have Manage Server appear here.</small>
+                </label>
+                <label class="field"><span>Server prefix</span>
+                  <input id="settingPrefix" type="text" maxlength="3" value="!" autocomplete="off" disabled aria-describedby="prefixHint">
+                  <small class="hint" id="prefixHint">1–3 characters, no spaces. Legacy <code class="mono">!</code> keeps working.</small>
+                </label>
+              </div>
+
+              <div class="feed mt-16">
+                <div class="toggle-row">
+                  <div class="t-copy"><b>Uranium AI</b><small>Allow AI responses in this server</small></div>
+                  <label class="switch"><input id="settingAI" type="checkbox" disabled aria-label="Uranium AI"><span class="track"></span></label>
+                </div>
+                <p class="small muted" id="settingAILockNote" hidden style="margin:0">AI is globally disabled while provider age and Discord data-use compliance are reviewed.</p>
+              </div>
+
+              <div class="form-grid mt-16">
+                <label class="field"><span>AI chat channel</span>
+                  <select id="settingAIChannel" disabled><option value="">No automatic AI channel</option></select>
+                  <small class="hint">Messages in this channel get automatic AI replies.</small>
+                </label>
+                <label class="field"><span>Moderation log channel</span>
+                  <select id="settingModlog" disabled><option value="">Disabled</option></select>
+                  <small class="hint">Moderation cases and actions are logged here.</small>
+                </label>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" id="saveSettings" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                  Save server settings
+                </button>
+                <span class="status-line" id="settingsFeedback" role="status" aria-live="polite"></span>
+              </div>
+            </article>
+
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <article class="panel">
+                <div class="panel-head"><div><div class="eyebrow">Connection</div><h3>Bot link status</h3></div></div>
+                <div class="feed">
+                  <div class="feed-item"><span class="feed-ico lime" aria-hidden="true">●</span><div class="feed-body"><b>Web session</b><p>Signed in via Discord OAuth</p></div></div>
+                  <div class="feed-item"><span class="feed-ico cyan" aria-hidden="true">⇄</span><div class="feed-body"><b>Control endpoint</b><p class="mono" style="font-size:11px">/api/guilds/:id/control</p></div></div>
+                  <div class="feed-item"><span class="feed-ico" aria-hidden="true">☢</span><div class="feed-body"><b>Bot service</b><p id="settingsBotLine">Checking /health…</p></div></div>
+                </div>
+              </article>
+              <article class="panel">
+                <div class="panel-head"><div><div class="eyebrow">Not connected yet</div><h3>Coming with future APIs</h3></div><span class="chip cyan">Preview</span></div>
+                <p class="small muted" style="margin:0 0 12px">These modules have no bot control endpoint yet, so they stay read-only preview pages:</p>
+                <div class="feed">
+                  <button class="feed-item" type="button" data-route-link="welcome" style="text-align:left;cursor:pointer"><span class="feed-ico" aria-hidden="true">👋</span><div class="feed-body"><b>Welcome flow</b><p>Channel, message template and cards</p></div></button>
+                  <button class="feed-item" type="button" data-route-link="logs" style="text-align:left;cursor:pointer"><span class="feed-ico" aria-hidden="true">📜</span><div class="feed-body"><b>Log feed</b><p>Live server event timeline</p></div></button>
+                  <button class="feed-item" type="button" data-route-link="levels" style="text-align:left;cursor:pointer"><span class="feed-ico" aria-hidden="true">📈</span><div class="feed-body"><b>Levels &amp; XP</b><p>Leaderboards and role rewards</p></div></button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== PREMIUM ===== -->
+        <section class="view" id="view-premium" data-view="premium" aria-labelledby="premiumTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Elevate your server</div>
+              <h1 id="premiumTitle">Premium</h1>
+              <p>Extra power for communities that want more. See the official page for current plans and pricing.</p>
+            </div>
+            <div class="head-actions"><a class="btn btn-primary" href="/premium">Open premium page ↗</a></div>
+          </div>
+
+          <div class="preview-banner"><span class="pv-tag">Preview</span><p><b>Preview overview — plan details and entitlements are not connected to this dashboard yet.</b> Visit the official <a href="/premium" style="color:var(--lime)">/premium</a> page for accurate plans. Premium commands from the live catalog are listed below.</p></div>
+
+          <div class="grid grid-3">
+            <article class="tier">
+              <span class="chip muted">Core</span>
+              <h3>Free</h3>
+              <div class="price">Included</div>
+              <ul><li>Moderation &amp; utility commands</li><li>AutoMod command toolkit</li><li>Music &amp; community features</li><li>Dashboard live settings</li></ul>
+              <a class="btn btn-block" href="/invite">Add to server</a>
+            </article>
+            <article class="tier featured">
+              <span class="chip lime">Most popular</span>
+              <h3>Premium</h3>
+              <div class="price">See /premium</div>
+              <ul><li>Premium command pack</li><li>No-prefix access options</li><li>Priority feature access</li><li>More customization over time</li></ul>
+              <a class="btn btn-primary btn-block" href="/premium">View plans</a>
+            </article>
+            <article class="tier">
+              <span class="chip cyan">Community</span>
+              <h3>Support</h3>
+              <div class="price">Free</div>
+              <ul><li>Documentation &amp; guides</li><li>Command library</li><li>Support center</li><li>Changelog updates</li></ul>
+              <a class="btn btn-block" href="/support">Get help</a>
+            </article>
+          </div>
+
+          <article class="panel mt-16">
+            <div class="panel-head"><div><div class="eyebrow">Live catalog</div><h3>Premium commands</h3><p>Loaded from <code class="mono">/commands.json</code>.</p></div></div>
+            <div class="cmd-grid" id="premiumCommands"><div class="skeleton-card" style="height:110px"></div><div class="skeleton-card" style="height:110px"></div></div>
+          </article>
+        </section>
+
+        <!-- ===== AUDIT ===== -->
+        <section class="view" id="view-audit" data-view="audit" aria-labelledby="auditTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Accountability</div>
+              <h1 id="auditTitle">Audit log</h1>
+              <p>Changes you make from this dashboard, recorded in this browser session.</p>
+            </div>
+            <div class="head-actions"><button class="btn btn-sm btn-danger" type="button" id="clearAudit">Clear session log</button></div>
+          </div>
+
+          <div class="preview-banner"><span class="pv-tag">Preview</span><p><b>Server-wide audit history is not connected yet.</b> The entries below are your real dashboard actions from this browser session (saved to sessionStorage), so they disappear when the tab closes.</p></div>
+
+          <article class="panel">
+            <div class="panel-head"><div><div class="eyebrow">Session trail</div><h3>Your recent dashboard actions</h3></div><span class="chip lime" id="auditCount">0 entries</span></div>
+            <div class="feed" id="auditList"></div>
+          </article>
+        </section>
+
+        <!-- ===== COMMANDS ===== -->
+        <section class="view" id="view-commands" data-view="commands" aria-labelledby="commandsTitle" hidden>
+          <div class="view-head">
+            <div>
+              <div class="eyebrow">Discover the toolkit</div>
+              <h1 id="commandsTitle">Command library</h1>
+              <p id="commandsSubtitle">Search every implemented command with slash syntax, prefix examples and access notes.</p>
+            </div>
+            <div class="head-actions"><a class="btn" href="/commands">Public guide ↗</a></div>
+          </div>
+
+          <div class="filter-bar">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="commandSearch" type="search" placeholder="Search all commands…" autocomplete="off" aria-label="Search commands">
+            </label>
+            <select id="commandCategory" class="command-category" aria-label="Filter by category" style="height:42px;padding:0 34px 0 13px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);appearance:none">
+              <option value="all">All categories</option>
+            </select>
+            <span class="result-line" id="commandCount" style="margin:0">Loading command catalog…</span>
+          </div>
+          <div class="cmd-grid" id="commandGrid">
+            <div class="skeleton-card" style="height:120px"></div><div class="skeleton-card" style="height:120px"></div><div class="skeleton-card" style="height:120px"></div>
+          </div>
+          <div class="pager">
+            <button class="btn btn-sm" type="button" data-cmd-page="-1" id="commandPrev">← Previous</button>
+            <span id="commandPageLabel">Page 1</span>
+            <button class="btn btn-sm" type="button" data-cmd-page="1" id="commandNext">Next →</button>
+          </div>
+          <div class="notice"><span aria-hidden="true">ⓘ</span><p><b>Heads up:</b> This library is read-only. Run commands in Discord using the displayed slash command or replace the example <code>!</code> with your server prefix. Premium and owner-only commands are labelled.</p></div>
+        </section>
+
+      </main>
+
+      <footer class="dash-footer">
+        <span>☢ Uranium Dashboard · Built for communities</span>
+        <nav aria-label="Legal and resources">
+          <a href="/terms-of-service">Terms</a>
+          <a href="/privacy-policy">Privacy</a>
+          <a href="/interactions">Interactions</a>
+          <a href="/commands">Commands</a>
+          <a href="/docs">Docs</a>
+          <a href="/support">Support</a>
+        </nav>
+      </footer>
+    </div>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/dashboard.js"></script>
+
+  <!-- ============ COMMAND PALETTE ============ -->
+  <div class="palette-backdrop" id="palette" hidden>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-input-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="paletteInput" type="text" placeholder="Search pages, servers and commands…" autocomplete="off" spellcheck="false" aria-label="Search pages, servers and commands" aria-controls="paletteList" aria-autocomplete="list">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="palette-list" id="paletteList" role="listbox" aria-label="Results"></div>
+      <div class="palette-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+        <span><kbd>Enter</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="/dash-particles.js" defer></script>
+  <script src="/dash.js" defer></script>
 </body>
 </html>
