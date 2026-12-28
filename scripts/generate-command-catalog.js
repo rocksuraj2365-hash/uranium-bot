@@ -10,6 +10,7 @@ const categoryNames = [
   'stats', 'reminders', 'directory', 'engagement', 'devtools', 'antinuke'
 ];
 const categories = categoryNames.map((name) => require('../commands/' + name));
+for (const cat of categories) cat.map = new Map(cat.commands.map((c) => [c.name, c]));
 prefix.init(categories);
 
 const output = {

@@ -1,2048 +1,2049 @@
 {
-  "version": 1,
-  "generatedFrom": "commands/*.js",
-  "total": 514,
+  "version": 2,
+  "generatedFrom": "commands/*.js at server startup",
+  "generatedAt": "2026-12-28T06:14:35.049Z",
+  "total": 519,
   "categories": [
     {
       "name": "member",
-      "description": "Member moderation, warnings, notes and account actions.",
+      "description": "Member moderation: kick, ban, timeout, warn, notes",
       "commands": [
         {
           "name": "kick",
           "description": "Remove a member from the server (they can rejoin)",
           "slash": "/member kick",
-          "prefix": "!member kick",
+          "prefix": "!k",
           "access": "Available subject to command permissions"
         },
         {
           "name": "ban",
           "description": "Ban a user (works even if they already left)",
           "slash": "/member ban",
-          "prefix": "!member ban",
+          "prefix": "!b",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unban",
           "description": "Remove a ban",
           "slash": "/member unban",
-          "prefix": "!member unban",
+          "prefix": "!ub",
           "access": "Available subject to command permissions"
         },
         {
           "name": "softban",
           "description": "Ban and instantly unban to wipe their recent messages",
           "slash": "/member softban",
-          "prefix": "!member softban",
+          "prefix": "!sb",
           "access": "Available subject to command permissions"
         },
         {
           "name": "tempban",
           "description": "Ban for a limited time, then auto unban",
           "slash": "/member tempban",
-          "prefix": "!member tempban",
+          "prefix": "!tb",
           "access": "Available subject to command permissions"
         },
         {
           "name": "timeout",
           "description": "Mute a member for a set time (max 28 days)",
           "slash": "/member timeout",
-          "prefix": "!member timeout",
+          "prefix": "!t",
           "access": "Available subject to command permissions"
         },
         {
           "name": "untimeout",
           "description": "Remove a timeout",
           "slash": "/member untimeout",
-          "prefix": "!member untimeout",
+          "prefix": "!ut",
           "access": "Available subject to command permissions"
         },
         {
           "name": "warn",
           "description": "Warn a member (saved in their record)",
           "slash": "/member warn",
-          "prefix": "!member warn",
+          "prefix": "!w",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unwarn",
           "description": "Remove one warning by its ID",
           "slash": "/member unwarn",
-          "prefix": "!member unwarn",
+          "prefix": "!uw",
           "access": "Available subject to command permissions"
         },
         {
           "name": "warnings",
           "description": "Show a member's warnings",
           "slash": "/member warnings",
-          "prefix": "!member warnings",
+          "prefix": "!ws",
           "access": "Available subject to command permissions"
         },
         {
           "name": "clear-warnings",
           "description": "Delete all warnings of a member",
           "slash": "/member clear-warnings",
-          "prefix": "!member clear-warnings",
+          "prefix": "!cw",
           "access": "Available subject to command permissions"
         },
         {
           "name": "nick",
           "description": "Change a member's nickname",
           "slash": "/member nick",
-          "prefix": "!member nick",
+          "prefix": "!nick",
           "access": "Available subject to command permissions"
         },
         {
           "name": "reset-nick",
           "description": "Remove a member's nickname",
           "slash": "/member reset-nick",
-          "prefix": "!member reset-nick",
+          "prefix": "!rn",
           "access": "Available subject to command permissions"
         },
         {
           "name": "note-add",
           "description": "Add a private mod note about a member",
           "slash": "/member note-add",
-          "prefix": "!member note-add",
+          "prefix": "!na",
           "access": "Available subject to command permissions"
         },
         {
           "name": "notes",
           "description": "Show mod notes and watchlist state of a member",
           "slash": "/member notes",
-          "prefix": "!member notes",
+          "prefix": "!notes",
           "access": "Available subject to command permissions"
         },
         {
           "name": "note-remove",
           "description": "Delete a note by its ID",
           "slash": "/member note-remove",
-          "prefix": "!member note-remove",
+          "prefix": "!nr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "massban",
           "description": "Ban up to 25 user IDs at once",
           "slash": "/member massban",
-          "prefix": "!member massban",
+          "prefix": "!mb",
           "access": "Available subject to command permissions"
         },
         {
           "name": "mass-kick",
           "description": "Kick up to 25 members by ID at once",
           "slash": "/member mass-kick",
-          "prefix": "!member mass-kick",
+          "prefix": "!mk",
           "access": "Available subject to command permissions"
         },
         {
           "name": "ban-list",
           "description": "Show the latest banned users",
           "slash": "/member ban-list",
-          "prefix": "!member ban-list",
+          "prefix": "!bl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "ban-check",
           "description": "Check if a user is banned",
           "slash": "/member ban-check",
-          "prefix": "!member ban-check",
+          "prefix": "!bc",
           "access": "Available subject to command permissions"
         },
         {
           "name": "timeout-extend",
           "description": "Add more time to an active timeout",
           "slash": "/member timeout-extend",
-          "prefix": "!member timeout-extend",
+          "prefix": "!te",
           "access": "Available subject to command permissions"
         },
         {
           "name": "timeout-check",
           "description": "See how long a member's timeout has left",
           "slash": "/member timeout-check",
-          "prefix": "!member timeout-check",
+          "prefix": "!tc",
           "access": "Available subject to command permissions"
         },
         {
           "name": "watch-add",
           "description": "Put a member on the mod watchlist",
           "slash": "/member watch-add",
-          "prefix": "!member watch-add",
+          "prefix": "!wa",
           "access": "Available subject to command permissions"
         },
         {
           "name": "watch-remove",
           "description": "Take a member off the mod watchlist",
           "slash": "/member watch-remove",
-          "prefix": "!member watch-remove",
+          "prefix": "!wr",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "message",
-      "description": "Message cleanup, pins, announcements and replies.",
+      "description": "Message tools: purge, pin, say, announce",
       "commands": [
         {
           "name": "purge",
           "description": "Delete the latest messages in this channel",
           "slash": "/message purge",
-          "prefix": "!message purge",
+          "prefix": "!p",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-user",
           "description": "Delete messages from one user",
           "slash": "/message purge-user",
-          "prefix": "!message purge-user",
+          "prefix": "!pu",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-bots",
           "description": "Delete messages sent by bots",
           "slash": "/message purge-bots",
-          "prefix": "!message purge-bots",
+          "prefix": "!pb",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-humans",
           "description": "Delete messages sent by humans",
           "slash": "/message purge-humans",
-          "prefix": "!message purge-humans",
+          "prefix": "!ph",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-links",
           "description": "Delete messages that contain links",
           "slash": "/message purge-links",
-          "prefix": "!message purge-links",
+          "prefix": "!pl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-images",
           "description": "Delete messages that have images",
           "slash": "/message purge-images",
-          "prefix": "!message purge-images",
+          "prefix": "!pi",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-attachments",
           "description": "Delete messages that have files",
           "slash": "/message purge-attachments",
-          "prefix": "!message purge-attachments",
+          "prefix": "!pa",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-embeds",
           "description": "Delete messages that have embeds",
           "slash": "/message purge-embeds",
-          "prefix": "!message purge-embeds",
+          "prefix": "!pe",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-contains",
           "description": "Delete messages containing some text",
           "slash": "/message purge-contains",
-          "prefix": "!message purge-contains",
+          "prefix": "!pc",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-startswith",
           "description": "Delete messages that start with some text",
           "slash": "/message purge-startswith",
-          "prefix": "!message purge-startswith",
+          "prefix": "!ps",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-before",
           "description": "Delete messages sent before a message",
           "slash": "/message purge-before",
-          "prefix": "!message purge-before",
+          "prefix": "!pbf",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-after",
           "description": "Delete messages sent after a message",
           "slash": "/message purge-after",
-          "prefix": "!message purge-after",
+          "prefix": "!paf",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-mentions",
           "description": "Delete messages that mention people or roles",
           "slash": "/message purge-mentions",
-          "prefix": "!message purge-mentions",
+          "prefix": "!pm",
           "access": "Available subject to command permissions"
         },
         {
           "name": "purge-invites",
           "description": "Delete messages that contain Discord invites",
           "slash": "/message purge-invites",
-          "prefix": "!message purge-invites",
+          "prefix": "!pinv",
           "access": "Available subject to command permissions"
         },
         {
           "name": "delete-message",
           "description": "Delete one message by its ID",
           "slash": "/message delete-message",
-          "prefix": "!message delete-message",
+          "prefix": "!del",
           "access": "Available subject to command permissions"
         },
         {
           "name": "pin-message",
           "description": "Pin a message by ID",
           "slash": "/message pin-message",
-          "prefix": "!message pin-message",
+          "prefix": "!pin",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unpin-message",
           "description": "Unpin a message by ID",
           "slash": "/message unpin-message",
-          "prefix": "!message unpin-message",
+          "prefix": "!unpin",
           "access": "Available subject to command permissions"
         },
         {
           "name": "clear-reactions",
           "description": "Remove all reactions from a message",
           "slash": "/message clear-reactions",
-          "prefix": "!message clear-reactions",
+          "prefix": "!cr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "add-reaction",
           "description": "Make the bot react to a message",
           "slash": "/message add-reaction",
-          "prefix": "!message add-reaction",
+          "prefix": "!ar",
           "access": "Available subject to command permissions"
         },
         {
           "name": "say",
           "description": "Make the bot send a message",
           "slash": "/message say",
-          "prefix": "!message say",
+          "prefix": "!say",
           "access": "Available subject to command permissions"
         },
         {
           "name": "say-embed",
           "description": "Make the bot send a nice embed",
           "slash": "/message say-embed",
-          "prefix": "!message say-embed",
+          "prefix": "!se",
           "access": "Available subject to command permissions"
         },
         {
           "name": "announce",
           "description": "Post an announcement embed (optionally ping a role)",
           "slash": "/message announce",
-          "prefix": "!message announce",
+          "prefix": "!ann",
           "access": "Available subject to command permissions"
         },
         {
           "name": "edit-bot-message",
           "description": "Edit a message the bot sent",
           "slash": "/message edit-bot-message",
-          "prefix": "!message edit-bot-message",
+          "prefix": "!ebm",
           "access": "Available subject to command permissions"
         },
         {
           "name": "message-info",
           "description": "Show details about a message",
           "slash": "/message message-info",
-          "prefix": "!message message-info",
+          "prefix": "!mi",
           "access": "Available subject to command permissions"
         },
         {
           "name": "reply",
           "description": "Make the bot reply to a message",
           "slash": "/message reply",
-          "prefix": "!message reply",
+          "prefix": "!reply",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "channel",
-      "description": "Channel configuration, permissions, threads and cleanup.",
+      "description": "Channel tools: lock, slowmode, create, nuke",
       "commands": [
         {
           "name": "lock",
           "description": "Stop @everyone from sending messages",
           "slash": "/channel lock",
-          "prefix": "!channel lock",
+          "prefix": "!l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unlock",
           "description": "Let @everyone send messages again",
           "slash": "/channel unlock",
-          "prefix": "!channel unlock",
+          "prefix": "!ul",
           "access": "Available subject to command permissions"
         },
         {
           "name": "lockdown-all",
           "description": "Lock every text channel in the server",
           "slash": "/channel lockdown-all",
-          "prefix": "!channel lockdown-all",
+          "prefix": "!ld",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unlock-all",
           "description": "Unlock every text channel in the server",
           "slash": "/channel unlock-all",
-          "prefix": "!channel unlock-all",
+          "prefix": "!uld",
           "access": "Available subject to command permissions"
         },
         {
           "name": "slowmode",
           "description": "Set slowmode (seconds between messages)",
           "slash": "/channel slowmode",
-          "prefix": "!channel slowmode",
+          "prefix": "!sm",
           "access": "Available subject to command permissions"
         },
         {
           "name": "slowmode-off",
           "description": "Turn slowmode off",
           "slash": "/channel slowmode-off",
-          "prefix": "!channel slowmode-off",
+          "prefix": "!smo",
           "access": "Available subject to command permissions"
         },
         {
           "name": "hide",
           "description": "Hide a channel from @everyone",
           "slash": "/channel hide",
-          "prefix": "!channel hide",
+          "prefix": "!hide",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unhide",
           "description": "Show a hidden channel again",
           "slash": "/channel unhide",
-          "prefix": "!channel unhide",
+          "prefix": "!unhide",
           "access": "Available subject to command permissions"
         },
         {
           "name": "topic",
           "description": "Change the channel topic",
           "slash": "/channel topic",
-          "prefix": "!channel topic",
+          "prefix": "!topic",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rename",
           "description": "Rename a channel",
           "slash": "/channel rename",
-          "prefix": "!channel rename",
+          "prefix": "!crn",
           "access": "Available subject to command permissions"
         },
         {
           "name": "nsfw-on",
           "description": "Mark a channel as age-restricted",
           "slash": "/channel nsfw-on",
-          "prefix": "!channel nsfw-on",
+          "prefix": "!nsfw",
           "access": "Available subject to command permissions"
         },
         {
           "name": "nsfw-off",
           "description": "Remove the age restriction",
           "slash": "/channel nsfw-off",
-          "prefix": "!channel nsfw-off",
+          "prefix": "!sfw",
           "access": "Available subject to command permissions"
         },
         {
           "name": "clone",
           "description": "Make a copy of a channel",
           "slash": "/channel clone",
-          "prefix": "!channel clone",
+          "prefix": "!clone",
           "access": "Available subject to command permissions"
         },
         {
           "name": "delete",
           "description": "Delete a channel",
           "slash": "/channel delete",
-          "prefix": "!channel delete",
+          "prefix": "!cdel",
           "access": "Available subject to command permissions"
         },
         {
           "name": "create-text",
           "description": "Create a text channel",
           "slash": "/channel create-text",
-          "prefix": "!channel create-text",
+          "prefix": "!ct",
           "access": "Available subject to command permissions"
         },
         {
           "name": "create-voice",
           "description": "Create a voice channel",
           "slash": "/channel create-voice",
-          "prefix": "!channel create-voice",
+          "prefix": "!cv",
           "access": "Available subject to command permissions"
         },
         {
           "name": "create-category",
           "description": "Create a category",
           "slash": "/channel create-category",
-          "prefix": "!channel create-category",
+          "prefix": "!cc",
           "access": "Available subject to command permissions"
         },
         {
           "name": "nuke",
           "description": "Wipe a text channel by cloning it and deleting the old one",
           "slash": "/channel nuke",
-          "prefix": "!channel nuke",
+          "prefix": "!nuke",
           "access": "Available subject to command permissions"
         },
         {
           "name": "lock-reactions",
           "description": "Stop @everyone from adding reactions",
           "slash": "/channel lock-reactions",
-          "prefix": "!channel lock-reactions",
+          "prefix": "!lr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "lock-attachments",
           "description": "Stop @everyone from uploading files",
           "slash": "/channel lock-attachments",
-          "prefix": "!channel lock-attachments",
+          "prefix": "!la",
           "access": "Available subject to command permissions"
         },
         {
           "name": "lock-embeds",
           "description": "Stop @everyone from embedding links",
           "slash": "/channel lock-embeds",
-          "prefix": "!channel lock-embeds",
+          "prefix": "!le",
           "access": "Available subject to command permissions"
         },
         {
           "name": "lock-threads",
           "description": "Stop @everyone from creating threads",
           "slash": "/channel lock-threads",
-          "prefix": "!channel lock-threads",
+          "prefix": "!lt",
           "access": "Available subject to command permissions"
         },
         {
           "name": "reset-perms",
           "description": "Remove the @everyone overwrite from a channel",
           "slash": "/channel reset-perms",
-          "prefix": "!channel reset-perms",
+          "prefix": "!rp",
           "access": "Available subject to command permissions"
         },
         {
           "name": "archive-thread",
           "description": "Archive the thread you are in",
           "slash": "/channel archive-thread",
-          "prefix": "!channel archive-thread",
+          "prefix": "!at",
           "access": "Available subject to command permissions"
         },
         {
           "name": "lock-thread",
           "description": "Lock the thread you are in",
           "slash": "/channel lock-thread",
-          "prefix": "!channel lock-thread",
+          "prefix": "!lth",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "role",
-      "description": "Role management, permissions and member assignments.",
+      "description": "Role tools: give, remove, create, permissions",
       "commands": [
         {
           "name": "add",
           "description": "Give a role to a member",
           "slash": "/role add",
-          "prefix": "!role add",
+          "prefix": "!ra",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remove",
           "description": "Take a role from a member",
           "slash": "/role remove",
-          "prefix": "!role remove",
+          "prefix": "!rr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "temp-add",
           "description": "Give a role for a limited time",
           "slash": "/role temp-add",
-          "prefix": "!role temp-add",
+          "prefix": "!rta",
           "access": "Available subject to command permissions"
         },
         {
           "name": "create",
           "description": "Create a new role",
           "slash": "/role create",
-          "prefix": "!role create",
+          "prefix": "!rc",
           "access": "Available subject to command permissions"
         },
         {
           "name": "delete",
           "description": "Delete a role",
           "slash": "/role delete",
-          "prefix": "!role delete",
+          "prefix": "!rd",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rename",
           "description": "Rename a role",
           "slash": "/role rename",
-          "prefix": "!role rename",
+          "prefix": "!rrn",
           "access": "Available subject to command permissions"
         },
         {
           "name": "color",
           "description": "Change a role color",
           "slash": "/role color",
-          "prefix": "!role color",
+          "prefix": "!rcol",
           "access": "Available subject to command permissions"
         },
         {
           "name": "hoist-on",
           "description": "Show a role separately in the member list",
           "slash": "/role hoist-on",
-          "prefix": "!role hoist-on",
+          "prefix": "!rh",
           "access": "Available subject to command permissions"
         },
         {
           "name": "hoist-off",
           "description": "Stop showing a role separately",
           "slash": "/role hoist-off",
-          "prefix": "!role hoist-off",
+          "prefix": "!ruh",
           "access": "Available subject to command permissions"
         },
         {
           "name": "mentionable-on",
           "description": "Let everyone mention a role",
           "slash": "/role mentionable-on",
-          "prefix": "!role mentionable-on",
+          "prefix": "!rm",
           "access": "Available subject to command permissions"
         },
         {
           "name": "mentionable-off",
           "description": "Stop everyone from mentioning a role",
           "slash": "/role mentionable-off",
-          "prefix": "!role mentionable-off",
+          "prefix": "!rum",
           "access": "Available subject to command permissions"
         },
         {
           "name": "position",
           "description": "Move a role to a position number",
           "slash": "/role position",
-          "prefix": "!role position",
+          "prefix": "!rpos",
           "access": "Available subject to command permissions"
         },
         {
           "name": "clone",
           "description": "Copy a role with the same permissions",
           "slash": "/role clone",
-          "prefix": "!role clone",
+          "prefix": "!rcl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "perms-view",
           "description": "See which permissions a role has",
           "slash": "/role perms-view",
-          "prefix": "!role perms-view",
+          "prefix": "!rpv",
           "access": "Available subject to command permissions"
         },
         {
           "name": "perm-grant",
           "description": "Add one permission to a role",
           "slash": "/role perm-grant",
-          "prefix": "!role perm-grant",
+          "prefix": "!rpg",
           "access": "Available subject to command permissions"
         },
         {
           "name": "perm-revoke",
           "description": "Remove one permission from a role",
           "slash": "/role perm-revoke",
-          "prefix": "!role perm-revoke",
+          "prefix": "!rpr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "perm-reset",
           "description": "Remove all permissions from a role",
           "slash": "/role perm-reset",
-          "prefix": "!role perm-reset",
+          "prefix": "!rpx",
           "access": "Available subject to command permissions"
         },
         {
           "name": "swap",
           "description": "Replace one role with another on a member",
           "slash": "/role swap",
-          "prefix": "!role swap",
+          "prefix": "!rs",
           "access": "Available subject to command permissions"
         },
         {
           "name": "add-multiple",
           "description": "Give up to 3 roles at once",
           "slash": "/role add-multiple",
-          "prefix": "!role add-multiple",
+          "prefix": "!ram",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remove-multiple",
           "description": "Take up to 3 roles at once",
           "slash": "/role remove-multiple",
-          "prefix": "!role remove-multiple",
+          "prefix": "!rrm",
           "access": "Available subject to command permissions"
         },
         {
           "name": "muted-setup",
           "description": "Create a Muted role and block it in every channel",
           "slash": "/role muted-setup",
-          "prefix": "!role muted-setup",
+          "prefix": "!muted",
           "access": "Available subject to command permissions"
         },
         {
           "name": "has-role",
           "description": "Check if a member has a role",
           "slash": "/role has-role",
-          "prefix": "!role has-role",
+          "prefix": "!hr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "list",
           "description": "List all server roles",
           "slash": "/role list",
-          "prefix": "!role list",
+          "prefix": "!rl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "member-roles",
           "description": "List the roles of a member",
           "slash": "/role member-roles",
-          "prefix": "!role member-roles",
+          "prefix": "!mr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "manageable-check",
           "description": "Check if I and you can manage a role",
           "slash": "/role manageable-check",
-          "prefix": "!role manageable-check",
+          "prefix": "!rch",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "voice",
-      "description": "Voice moderation, channel controls and member movement.",
+      "description": "Voice tools: mute, move, lock, limit",
       "commands": [
         {
           "name": "mute",
           "description": "Server-mute a member in voice",
           "slash": "/voice mute",
-          "prefix": "!voice mute",
+          "prefix": "!vm",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unmute",
           "description": "Remove a voice mute",
           "slash": "/voice unmute",
-          "prefix": "!voice unmute",
+          "prefix": "!vum",
           "access": "Available subject to command permissions"
         },
         {
           "name": "deafen",
           "description": "Server-deafen a member in voice",
           "slash": "/voice deafen",
-          "prefix": "!voice deafen",
+          "prefix": "!vd",
           "access": "Available subject to command permissions"
         },
         {
           "name": "undeafen",
           "description": "Remove a voice deafen",
           "slash": "/voice undeafen",
-          "prefix": "!voice undeafen",
+          "prefix": "!vud",
           "access": "Available subject to command permissions"
         },
         {
           "name": "disconnect",
           "description": "Kick a member out of voice",
           "slash": "/voice disconnect",
-          "prefix": "!voice disconnect",
+          "prefix": "!vk",
           "access": "Available subject to command permissions"
         },
         {
           "name": "move",
           "description": "Move a member to another voice channel",
           "slash": "/voice move",
-          "prefix": "!voice move",
+          "prefix": "!vmv",
           "access": "Available subject to command permissions"
         },
         {
           "name": "move-all",
           "description": "Move everyone from one voice channel to another",
           "slash": "/voice move-all",
-          "prefix": "!voice move-all",
+          "prefix": "!vma",
           "access": "Available subject to command permissions"
         },
         {
           "name": "disconnect-all",
           "description": "Disconnect everyone from a voice channel",
           "slash": "/voice disconnect-all",
-          "prefix": "!voice disconnect-all",
+          "prefix": "!vka",
           "access": "Available subject to command permissions"
         },
         {
           "name": "mute-all",
           "description": "Mute everyone in a voice channel",
           "slash": "/voice mute-all",
-          "prefix": "!voice mute-all",
+          "prefix": "!vmall",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unmute-all",
           "description": "Unmute everyone in a voice channel",
           "slash": "/voice unmute-all",
-          "prefix": "!voice unmute-all",
+          "prefix": "!vuma",
           "access": "Available subject to command permissions"
         },
         {
           "name": "deafen-all",
           "description": "Deafen everyone in a voice channel",
           "slash": "/voice deafen-all",
-          "prefix": "!voice deafen-all",
+          "prefix": "!vda",
           "access": "Available subject to command permissions"
         },
         {
           "name": "undeafen-all",
           "description": "Undeafen everyone in a voice channel",
           "slash": "/voice undeafen-all",
-          "prefix": "!voice undeafen-all",
+          "prefix": "!vuda",
           "access": "Available subject to command permissions"
         },
         {
           "name": "lock",
           "description": "Stop @everyone from joining a voice channel",
           "slash": "/voice lock",
-          "prefix": "!voice lock",
+          "prefix": "!vl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unlock",
           "description": "Let @everyone join a voice channel",
           "slash": "/voice unlock",
-          "prefix": "!voice unlock",
+          "prefix": "!vul",
           "access": "Available subject to command permissions"
         },
         {
           "name": "hide",
           "description": "Hide a voice channel from @everyone",
           "slash": "/voice hide",
-          "prefix": "!voice hide",
+          "prefix": "!vh",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unhide",
           "description": "Show a voice channel again",
           "slash": "/voice unhide",
-          "prefix": "!voice unhide",
+          "prefix": "!vuh",
           "access": "Available subject to command permissions"
         },
         {
           "name": "limit",
           "description": "Set the user limit (0 = unlimited)",
           "slash": "/voice limit",
-          "prefix": "!voice limit",
+          "prefix": "!vlim",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rename",
           "description": "Rename a voice channel",
           "slash": "/voice rename",
-          "prefix": "!voice rename",
+          "prefix": "!vrn",
           "access": "Available subject to command permissions"
         },
         {
           "name": "bitrate",
           "description": "Set voice quality in kbps (8-384)",
           "slash": "/voice bitrate",
-          "prefix": "!voice bitrate",
+          "prefix": "!vbr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "region",
           "description": "Set the voice server region",
           "slash": "/voice region",
-          "prefix": "!voice region",
+          "prefix": "!vreg",
           "access": "Available subject to command permissions"
         },
         {
           "name": "permit",
           "description": "Allow one member to join a locked voice channel",
           "slash": "/voice permit",
-          "prefix": "!voice permit",
+          "prefix": "!vp",
           "access": "Available subject to command permissions"
         },
         {
           "name": "ban-from-vc",
           "description": "Stop one member from joining a voice channel",
           "slash": "/voice ban-from-vc",
-          "prefix": "!voice ban-from-vc",
+          "prefix": "!vb",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unban-from-vc",
           "description": "Remove a member voice block",
           "slash": "/voice unban-from-vc",
-          "prefix": "!voice unban-from-vc",
+          "prefix": "!vub",
           "access": "Available subject to command permissions"
         },
         {
           "name": "pull",
           "description": "Pull a member into your voice channel",
           "slash": "/voice pull",
-          "prefix": "!voice pull",
+          "prefix": "!pull",
           "access": "Available subject to command permissions"
         },
         {
           "name": "who",
           "description": "See who is in a voice channel",
           "slash": "/voice who",
-          "prefix": "!voice who",
+          "prefix": "!who",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "server",
-      "description": "Server configuration, moderation cases, audit logs and invites.",
+      "description": "Server settings, cases, invites, logs",
       "commands": [
         {
           "name": "set-modlog",
           "description": "Choose the channel where mod actions are logged",
           "slash": "/server set-modlog",
-          "prefix": "!server set-modlog",
+          "prefix": "!modlog",
           "access": "Available subject to command permissions"
         },
         {
           "name": "clear-modlog",
           "description": "Stop logging mod actions",
           "slash": "/server clear-modlog",
-          "prefix": "!server clear-modlog",
+          "prefix": "!cml",
           "access": "Available subject to command permissions"
         },
         {
           "name": "config",
           "description": "Show Uranium settings of this server",
           "slash": "/server config",
-          "prefix": "!server config",
+          "prefix": "!cfg",
           "access": "Available subject to command permissions"
         },
         {
           "name": "cases",
           "description": "List recent moderation cases",
           "slash": "/server cases",
-          "prefix": "!server cases",
+          "prefix": "!cases",
           "access": "Available subject to command permissions"
         },
         {
           "name": "case",
           "description": "Show one case",
           "slash": "/server case",
-          "prefix": "!server case",
+          "prefix": "!case",
           "access": "Available subject to command permissions"
         },
         {
           "name": "case-reason",
           "description": "Edit the reason of a case",
           "slash": "/server case-reason",
-          "prefix": "!server case-reason",
+          "prefix": "!cre",
           "access": "Available subject to command permissions"
         },
         {
           "name": "case-delete",
           "description": "Delete a case",
           "slash": "/server case-delete",
-          "prefix": "!server case-delete",
+          "prefix": "!cdl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "stats",
           "description": "Moderation statistics",
           "slash": "/server stats",
-          "prefix": "!server stats",
+          "prefix": "!serverstats",
           "access": "Available subject to command permissions"
         },
         {
           "name": "audit-log",
           "description": "Show the latest audit log entries",
           "slash": "/server audit-log",
-          "prefix": "!server audit-log",
+          "prefix": "!audit",
           "access": "Available subject to command permissions"
         },
         {
           "name": "invite-list",
           "description": "List active invites",
           "slash": "/server invite-list",
-          "prefix": "!server invite-list",
+          "prefix": "!il",
           "access": "Available subject to command permissions"
         },
         {
           "name": "invite-delete",
           "description": "Delete an invite by its code",
           "slash": "/server invite-delete",
-          "prefix": "!server invite-delete",
+          "prefix": "!idel",
           "access": "Available subject to command permissions"
         },
         {
           "name": "invite-create",
           "description": "Create an invite link",
           "slash": "/server invite-create",
-          "prefix": "!server invite-create",
+          "prefix": "!ic",
           "access": "Available subject to command permissions"
         },
         {
           "name": "verification-level",
           "description": "Set the server verification level",
           "slash": "/server verification-level",
-          "prefix": "!server verification-level",
+          "prefix": "!vlvl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "default-notifications",
           "description": "Set default notification level",
           "slash": "/server default-notifications",
-          "prefix": "!server default-notifications",
+          "prefix": "!dn",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rename",
           "description": "Rename the server",
           "slash": "/server rename",
-          "prefix": "!server rename",
+          "prefix": "!srn",
           "access": "Available subject to command permissions"
         },
         {
           "name": "afk-channel",
           "description": "Set the AFK voice channel",
           "slash": "/server afk-channel",
-          "prefix": "!server afk-channel",
+          "prefix": "!vcafk",
           "access": "Available subject to command permissions"
         },
         {
           "name": "afk-timeout",
           "description": "Set AFK timeout",
           "slash": "/server afk-timeout",
-          "prefix": "!server afk-timeout",
+          "prefix": "!afkt",
           "access": "Available subject to command permissions"
         },
         {
           "name": "system-channel",
           "description": "Set the system messages channel",
           "slash": "/server system-channel",
-          "prefix": "!server system-channel",
+          "prefix": "!sys",
           "access": "Available subject to command permissions"
         },
         {
           "name": "emoji-list",
           "description": "List custom emojis",
           "slash": "/server emoji-list",
-          "prefix": "!server emoji-list",
+          "prefix": "!el",
           "access": "Available subject to command permissions"
         },
         {
           "name": "emoji-delete",
           "description": "Delete a custom emoji",
           "slash": "/server emoji-delete",
-          "prefix": "!server emoji-delete",
+          "prefix": "!ed",
           "access": "Available subject to command permissions"
         },
         {
           "name": "webhook-list",
           "description": "List server webhooks",
           "slash": "/server webhook-list",
-          "prefix": "!server webhook-list",
+          "prefix": "!wl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "webhook-delete",
           "description": "Delete a webhook by ID",
           "slash": "/server webhook-delete",
-          "prefix": "!server webhook-delete",
+          "prefix": "!wd",
           "access": "Available subject to command permissions"
         },
         {
           "name": "prune-preview",
           "description": "See how many inactive members a prune would kick",
           "slash": "/server prune-preview",
-          "prefix": "!server prune-preview",
+          "prefix": "!pp",
           "access": "Available subject to command permissions"
         },
         {
           "name": "prune-run",
           "description": "Kick members inactive for N days",
           "slash": "/server prune-run",
-          "prefix": "!server prune-run",
+          "prefix": "!pr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "set-appeal-link",
           "description": "Set a ban appeal link shown in DMs",
           "slash": "/server set-appeal-link",
-          "prefix": "!server set-appeal-link",
+          "prefix": "!appeal",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "automod",
-      "description": "Discord AutoMod rules and message filters.",
+      "description": "Discord AutoMod rules: filters, spam, links",
       "commands": [
         {
           "name": "rules",
           "description": "List all AutoMod rules",
           "slash": "/automod rules",
-          "prefix": "!automod rules",
+          "prefix": "!rules",
           "access": "Available subject to command permissions"
         },
         {
           "name": "keyword-create",
           "description": "Block messages that contain certain words",
           "slash": "/automod keyword-create",
-          "prefix": "!automod keyword-create",
+          "prefix": "!kc",
           "access": "Available subject to command permissions"
         },
         {
           "name": "keyword-add",
           "description": "Add words to a keyword rule",
           "slash": "/automod keyword-add",
-          "prefix": "!automod keyword-add",
+          "prefix": "!ka",
           "access": "Available subject to command permissions"
         },
         {
           "name": "keyword-remove",
           "description": "Remove words from a keyword rule",
           "slash": "/automod keyword-remove",
-          "prefix": "!automod keyword-remove",
+          "prefix": "!kr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "spam-enable",
           "description": "Block spam messages automatically",
           "slash": "/automod spam-enable",
-          "prefix": "!automod spam-enable",
+          "prefix": "!spam",
           "access": "Available subject to command permissions"
         },
         {
           "name": "mention-spam",
           "description": "Block messages with too many mentions",
           "slash": "/automod mention-spam",
-          "prefix": "!automod mention-spam",
+          "prefix": "!ms",
           "access": "Available subject to command permissions"
         },
         {
           "name": "preset-profanity",
           "description": "Turn on Discord's profanity filter",
           "slash": "/automod preset-profanity",
-          "prefix": "!automod preset-profanity",
+          "prefix": "!pprof",
           "access": "Available subject to command permissions"
         },
         {
           "name": "preset-sexual",
           "description": "Turn on Discord's sexual content filter",
           "slash": "/automod preset-sexual",
-          "prefix": "!automod preset-sexual",
+          "prefix": "!psex",
           "access": "Available subject to command permissions"
         },
         {
           "name": "preset-slurs",
           "description": "Turn on Discord's slurs filter",
           "slash": "/automod preset-slurs",
-          "prefix": "!automod preset-slurs",
+          "prefix": "!pslur",
           "access": "Available subject to command permissions"
         },
         {
           "name": "preset-all",
           "description": "Turn on all Discord word filters",
           "slash": "/automod preset-all",
-          "prefix": "!automod preset-all",
+          "prefix": "!pall",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rule-delete",
           "description": "Delete an AutoMod rule",
           "slash": "/automod rule-delete",
-          "prefix": "!automod rule-delete",
+          "prefix": "!rdel",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rule-enable",
           "description": "Turn a rule on",
           "slash": "/automod rule-enable",
-          "prefix": "!automod rule-enable",
+          "prefix": "!ren",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rule-disable",
           "description": "Turn a rule off",
           "slash": "/automod rule-disable",
-          "prefix": "!automod rule-disable",
+          "prefix": "!rdis",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rule-view",
           "description": "Show details of a rule",
           "slash": "/automod rule-view",
-          "prefix": "!automod rule-view",
+          "prefix": "!rv",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rule-rename",
           "description": "Rename a rule",
           "slash": "/automod rule-rename",
-          "prefix": "!automod rule-rename",
+          "prefix": "!rrname",
           "access": "Available subject to command permissions"
         },
         {
           "name": "exempt-role",
           "description": "Make a role ignore a rule",
           "slash": "/automod exempt-role",
-          "prefix": "!automod exempt-role",
+          "prefix": "!er",
           "access": "Available subject to command permissions"
         },
         {
           "name": "exempt-channel",
           "description": "Make a channel ignore a rule",
           "slash": "/automod exempt-channel",
-          "prefix": "!automod exempt-channel",
+          "prefix": "!ec",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unexempt-role",
           "description": "Make a role follow a rule again",
           "slash": "/automod unexempt-role",
-          "prefix": "!automod unexempt-role",
+          "prefix": "!uer",
           "access": "Available subject to command permissions"
         },
         {
           "name": "unexempt-channel",
           "description": "Make a channel follow a rule again",
           "slash": "/automod unexempt-channel",
-          "prefix": "!automod unexempt-channel",
+          "prefix": "!uec",
           "access": "Available subject to command permissions"
         },
         {
           "name": "alert-channel",
           "description": "Send an alert to a channel when a rule triggers",
           "slash": "/automod alert-channel",
-          "prefix": "!automod alert-channel",
+          "prefix": "!alert",
           "access": "Available subject to command permissions"
         },
         {
           "name": "action-timeout",
           "description": "Timeout people who trigger a rule",
           "slash": "/automod action-timeout",
-          "prefix": "!automod action-timeout",
+          "prefix": "!atime",
           "access": "Available subject to command permissions"
         },
         {
           "name": "action-block-message",
           "description": "Change the text shown when a message is blocked",
           "slash": "/automod action-block-message",
-          "prefix": "!automod action-block-message",
+          "prefix": "!ablock",
           "access": "Available subject to command permissions"
         },
         {
           "name": "block-links",
           "description": "Block messages that contain links",
           "slash": "/automod block-links",
-          "prefix": "!automod block-links",
+          "prefix": "!bk",
           "access": "Available subject to command permissions"
         },
         {
           "name": "block-invites",
           "description": "Block Discord invite links",
           "slash": "/automod block-invites",
-          "prefix": "!automod block-invites",
+          "prefix": "!bi",
           "access": "Available subject to command permissions"
         },
         {
           "name": "block-everyone",
           "description": "Block @everyone and @here text pings",
           "slash": "/automod block-everyone",
-          "prefix": "!automod block-everyone",
+          "prefix": "!be",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "info",
-      "description": "Bot, member and server information, help and reports.",
+      "description": "Info, help and bot status",
       "commands": [
         {
           "name": "help",
           "description": "Browse all Uranium commands",
           "slash": "/info help",
-          "prefix": "!info help",
+          "prefix": "!h",
           "access": "Available subject to command permissions"
         },
         {
           "name": "ping",
           "description": "Check the bot speed",
           "slash": "/info ping",
-          "prefix": "!info ping",
+          "prefix": "!ping",
           "access": "Available subject to command permissions"
         },
         {
           "name": "uptime",
           "description": "How long the bot has been running",
           "slash": "/info uptime",
-          "prefix": "!info uptime",
+          "prefix": "!up",
           "access": "Available subject to command permissions"
         },
         {
           "name": "about",
           "description": "About Uranium",
           "slash": "/info about",
-          "prefix": "!info about",
+          "prefix": "!about",
           "access": "Available subject to command permissions"
         },
         {
           "name": "botinfo",
           "description": "Technical bot info",
           "slash": "/info botinfo",
-          "prefix": "!info botinfo",
+          "prefix": "!bot",
           "access": "Available subject to command permissions"
         },
         {
           "name": "userinfo",
           "description": "Info about a member",
           "slash": "/info userinfo",
-          "prefix": "!info userinfo",
+          "prefix": "!ui",
           "access": "Available subject to command permissions"
         },
         {
           "name": "avatar",
           "description": "Show a profile picture",
           "slash": "/info avatar",
-          "prefix": "!info avatar",
+          "prefix": "!av",
           "access": "Available subject to command permissions"
         },
         {
           "name": "banner",
           "description": "Show a profile banner",
           "slash": "/info banner",
-          "prefix": "!info banner",
+          "prefix": "!bn",
           "access": "Available subject to command permissions"
         },
         {
           "name": "serverinfo",
           "description": "Info about this server",
           "slash": "/info serverinfo",
-          "prefix": "!info serverinfo",
+          "prefix": "!si",
           "access": "Available subject to command permissions"
         },
         {
           "name": "server-icon",
           "description": "Show the server icon",
           "slash": "/info server-icon",
-          "prefix": "!info server-icon",
+          "prefix": "!sic",
           "access": "Available subject to command permissions"
         },
         {
           "name": "roleinfo",
           "description": "Info about a role",
           "slash": "/info roleinfo",
-          "prefix": "!info roleinfo",
+          "prefix": "!ri",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channelinfo",
           "description": "Info about a channel",
           "slash": "/info channelinfo",
-          "prefix": "!info channelinfo",
+          "prefix": "!ci",
           "access": "Available subject to command permissions"
         },
         {
           "name": "membercount",
           "description": "How many members the server has",
           "slash": "/info membercount",
-          "prefix": "!info membercount",
+          "prefix": "!mc",
           "access": "Available subject to command permissions"
         },
         {
           "name": "boosts",
           "description": "Server boost status",
           "slash": "/info boosts",
-          "prefix": "!info boosts",
+          "prefix": "!boosts",
           "access": "Available subject to command permissions"
         },
         {
           "name": "snowflake",
           "description": "Turn a Discord ID into a date",
           "slash": "/info snowflake",
-          "prefix": "!info snowflake",
+          "prefix": "!sf",
           "access": "Available subject to command permissions"
         },
         {
           "name": "account-age",
           "description": "How old an account is",
           "slash": "/info account-age",
-          "prefix": "!info account-age",
+          "prefix": "!age",
           "access": "Available subject to command permissions"
         },
         {
           "name": "permissions",
           "description": "See permissions of a member in this channel",
           "slash": "/info permissions",
-          "prefix": "!info permissions",
+          "prefix": "!perms",
           "access": "Available subject to command permissions"
         },
         {
           "name": "bot-permissions",
           "description": "See what permissions the bot has here",
           "slash": "/info bot-permissions",
-          "prefix": "!info bot-permissions",
+          "prefix": "!bperms",
           "access": "Available subject to command permissions"
         },
         {
           "name": "setup-check",
           "description": "Check if the bot has everything it needs",
           "slash": "/info setup-check",
-          "prefix": "!info setup-check",
+          "prefix": "!check",
           "access": "Available subject to command permissions"
         },
         {
           "name": "invite-bot",
           "description": "Get the bot invite link",
           "slash": "/info invite-bot",
-          "prefix": "!info invite-bot",
+          "prefix": "!invite",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dashboard",
           "description": "Open the web dashboard",
           "slash": "/info dashboard",
-          "prefix": "!info dashboard",
+          "prefix": "!dash",
           "access": "Available subject to command permissions"
         },
         {
           "name": "commands-list",
           "description": "Count commands per category",
           "slash": "/info commands-list",
-          "prefix": "!info commands-list",
+          "prefix": "!cmds",
           "access": "Available subject to command permissions"
         },
         {
           "name": "time",
           "description": "Show the current time in Discord format",
           "slash": "/info time",
-          "prefix": "!info time",
+          "prefix": "!time",
           "access": "Available subject to command permissions"
         },
         {
           "name": "id-lookup",
           "description": "Find a user by ID",
           "slash": "/info id-lookup",
-          "prefix": "!info id-lookup",
+          "prefix": "!id",
           "access": "Available subject to command permissions"
         },
         {
           "name": "mod-guide",
           "description": "Quick moderation tips",
           "slash": "/info mod-guide",
-          "prefix": "!info mod-guide",
+          "prefix": "!guide",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "music",
-      "description": "Lavalink track playback, platform links, radio stations and 24/7 sessions.",
+      "description": "Music: Lavalink tracks, platform links and 24/7 radio",
       "commands": [
         {
           "name": "join",
           "description": "Join your voice channel",
           "slash": "/music join",
-          "prefix": "!music join",
+          "prefix": "!music j",
           "access": "Available subject to command permissions"
         },
         {
           "name": "play",
           "description": "Play a track, supported platform link or radio station",
           "slash": "/music play",
-          "prefix": "!music play",
+          "prefix": "!music pl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "skip",
           "description": "Skip the current Lavalink track",
           "slash": "/music skip",
-          "prefix": "!music skip",
+          "prefix": "!music sk",
           "access": "Available subject to command permissions"
         },
         {
           "name": "queue",
           "description": "Show the Lavalink music queue",
           "slash": "/music queue",
-          "prefix": "!music queue",
+          "prefix": "!music q",
           "access": "Available subject to command permissions"
         },
         {
           "name": "stop",
           "description": "Stop music playback",
           "slash": "/music stop",
-          "prefix": "!music stop",
+          "prefix": "!music sto",
           "access": "Available subject to command permissions"
         },
         {
           "name": "pause",
           "description": "Pause music playback",
           "slash": "/music pause",
-          "prefix": "!music pause",
+          "prefix": "!music pau",
           "access": "Available subject to command permissions"
         },
         {
           "name": "resume",
           "description": "Resume music playback",
           "slash": "/music resume",
-          "prefix": "!music resume",
+          "prefix": "!music r",
           "access": "Available subject to command permissions"
         },
         {
           "name": "volume",
           "description": "Change the volume (1-100)",
           "slash": "/music volume",
-          "prefix": "!music volume",
+          "prefix": "!music v",
           "access": "Available subject to command permissions"
         },
         {
           "name": "nowplaying",
           "description": "Show what is playing with a live equalizer",
           "slash": "/music nowplaying",
-          "prefix": "!music nowplaying",
+          "prefix": "!music n",
           "access": "Available subject to command permissions"
         },
         {
           "name": "stations",
           "description": "List all radio stations",
           "slash": "/music stations",
-          "prefix": "!music stations",
+          "prefix": "!music stati",
           "access": "Available subject to command permissions"
         },
         {
           "name": "panel",
           "description": "Post an interactive radio control panel",
           "slash": "/music panel",
-          "prefix": "!music panel",
+          "prefix": "!music pan",
           "access": "Available subject to command permissions"
         },
         {
           "name": "twentyfour7",
           "description": "Keep the radio running 24/7 (auto-rejoin)",
           "slash": "/music twentyfour7",
-          "prefix": "!music twentyfour7",
+          "prefix": "!music t",
           "access": "Available subject to command permissions"
         },
         {
           "name": "leave",
           "description": "Leave the voice channel and clear playback",
           "slash": "/music leave",
-          "prefix": "!music leave",
+          "prefix": "!music l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "status",
           "description": "Show music and Lavalink connection status",
           "slash": "/music status",
-          "prefix": "!music status",
+          "prefix": "!music statu",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "ai",
-      "description": "AI assistant commands. AI is currently disabled pending provider compliance review.",
+      "description": "AI assistant: ask, chat channel, settings",
       "commands": [
         {
           "name": "ask",
           "description": "Chat with Uranium AI",
           "slash": "/ai ask",
-          "prefix": "!ai ask",
+          "prefix": "!ai a",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channel",
           "description": "Set a channel where the AI answers every message",
           "slash": "/ai channel",
-          "prefix": "!ai channel",
+          "prefix": "!ai c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "toggle",
           "description": "Turn the AI on or off in this server",
           "slash": "/ai toggle",
-          "prefix": "!ai toggle",
+          "prefix": "!ai t",
           "access": "Available subject to command permissions"
         },
         {
           "name": "status",
           "description": "Show AI status and usage today",
           "slash": "/ai status",
-          "prefix": "!ai status",
+          "prefix": "!ai s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "reset",
           "description": "Make the AI forget this chat",
           "slash": "/ai reset",
-          "prefix": "!ai reset",
+          "prefix": "!ai r",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "premium",
-      "description": "Premium features and owner-only bot controls.",
+      "description": "Owner-managed Premium access and server customization",
       "commands": [
         {
           "name": "noprefix",
           "description": "Owner only: use commands without any prefix",
           "slash": "/premium noprefix",
-          "prefix": "!premium noprefix",
+          "prefix": "!np",
           "access": "Owner only"
         },
         {
           "name": "servers",
           "description": "Owner only: list all servers the bot is in",
           "slash": "/premium servers",
-          "prefix": "!premium servers",
+          "prefix": "!servers",
           "access": "Owner only"
         },
         {
           "name": "server-info",
           "description": "Owner only: details of a server by ID",
           "slash": "/premium server-info",
-          "prefix": "!premium server-info",
+          "prefix": "!sinfo",
           "access": "Owner only"
         },
         {
           "name": "leave",
           "description": "Owner only: make the bot leave a server",
           "slash": "/premium leave",
-          "prefix": "!premium leave",
+          "prefix": "!leave",
           "access": "Owner only"
         },
         {
           "name": "gban",
           "description": "Owner only: ban a user in every server",
           "slash": "/premium gban",
-          "prefix": "!premium gban",
+          "prefix": "!gban",
           "access": "Owner only"
         },
         {
           "name": "ungban",
           "description": "Owner only: unban a user in every server",
           "slash": "/premium ungban",
-          "prefix": "!premium ungban",
+          "prefix": "!ungban",
           "access": "Owner only"
         },
         {
           "name": "blacklist",
           "description": "Owner only: block a user from using the bot",
           "slash": "/premium blacklist",
-          "prefix": "!premium blacklist",
+          "prefix": "!blk",
           "access": "Owner only"
         },
         {
           "name": "unblacklist",
           "description": "Owner only: allow a blocked user again",
           "slash": "/premium unblacklist",
-          "prefix": "!premium unblacklist",
+          "prefix": "!ublk",
           "access": "Owner only"
         },
         {
           "name": "status",
           "description": "Owner only: change what the bot is doing",
           "slash": "/premium status",
-          "prefix": "!premium status",
+          "prefix": "!botstatus",
           "access": "Owner only"
         },
         {
           "name": "bot-avatar",
           "description": "Premium: change Uranium's avatar in this server only",
           "slash": "/premium bot-avatar",
-          "prefix": "!premium bot-avatar",
-          "access": "Premium access"
+          "prefix": "!botav",
+          "access": "Premium"
+        },
+        {
+          "name": "bot-banner",
+          "description": "Premium: change Uranium's banner in this server only",
+          "slash": "/premium bot-banner",
+          "prefix": "!vip bot-b",
+          "access": "Premium"
         },
         {
           "name": "restart",
           "description": "Owner only: restart the bot",
           "slash": "/premium restart",
-          "prefix": "!premium restart",
+          "prefix": "!restart",
           "access": "Owner only"
         },
         {
           "name": "live-stats",
           "description": "Owner only: live animated bot statistics",
           "slash": "/premium live-stats",
-          "prefix": "!premium live-stats",
+          "prefix": "!lstats",
           "access": "Owner only"
         },
         {
           "name": "emoji-add",
           "description": "Premium: add an emoji to this server",
           "slash": "/premium emoji-add",
-          "prefix": "!premium emoji-add",
-          "access": "ManageGuildExpressions"
+          "prefix": "!eadd",
+          "access": "Premium"
         },
         {
           "name": "embed-builder",
           "description": "Premium: build and send a custom embed with buttons",
           "slash": "/premium embed-builder",
-          "prefix": "!premium embed-builder",
-          "access": "Premium access"
+          "prefix": "!eb",
+          "access": "Premium"
         },
         {
           "name": "poll",
           "description": "Premium: live poll with buttons",
           "slash": "/premium poll",
-          "prefix": "!premium poll",
-          "access": "Premium access"
+          "prefix": "!poll",
+          "access": "Premium"
         },
         {
           "name": "giveaway",
           "description": "Premium: giveaway with an enter button",
           "slash": "/premium giveaway",
-          "prefix": "!premium giveaway",
-          "access": "Premium access"
+          "prefix": "!gw",
+          "access": "Premium"
         },
         {
           "name": "role-panel",
           "description": "Premium: button panel to pick roles",
           "slash": "/premium role-panel",
-          "prefix": "!premium role-panel",
-          "access": "Premium access"
+          "prefix": "!rpanel",
+          "access": "Premium"
         },
         {
           "name": "ticket-panel",
           "description": "Premium: support ticket panel with a button",
           "slash": "/premium ticket-panel",
-          "prefix": "!premium ticket-panel",
-          "access": "Premium access"
+          "prefix": "!tpanel",
+          "access": "Premium"
         },
         {
           "name": "backup",
           "description": "Premium: download this server layout as a file",
           "slash": "/premium backup",
-          "prefix": "!premium backup",
-          "access": "Premium access"
+          "prefix": "!backup",
+          "access": "Premium"
         },
         {
           "name": "export-cases",
           "description": "Premium: download cases, warnings and notes as a file",
           "slash": "/premium export-cases",
-          "prefix": "!premium export-cases",
-          "access": "Premium access"
+          "prefix": "!xcases",
+          "access": "Premium"
         },
         {
           "name": "lockdown-timer",
           "description": "Premium: lock a channel and unlock it automatically",
           "slash": "/premium lockdown-timer",
-          "prefix": "!premium lockdown-timer",
-          "access": "Premium access"
+          "prefix": "!ltimer",
+          "access": "Premium"
         },
         {
           "name": "history",
           "description": "Premium: full moderation history of a user",
           "slash": "/premium history",
-          "prefix": "!premium history",
-          "access": "Premium access"
+          "prefix": "!hist",
+          "access": "Premium"
         },
         {
           "name": "leaderboard",
           "description": "Premium: top moderators by actions",
           "slash": "/premium leaderboard",
-          "prefix": "!premium leaderboard",
-          "access": "Premium access"
+          "prefix": "!lb",
+          "access": "Premium"
         },
         {
           "name": "snipe",
           "description": "Premium + Manage Messages: see the last deleted message here",
           "slash": "/premium snipe",
-          "prefix": "!premium snipe",
-          "access": "Premium access"
-        },
-        {
-          "name": "bot-banner",
-          "description": "Premium: change Uranium's banner in this server only",
-          "slash": "/premium bot-banner",
-          "prefix": "!premium bot-banner",
-          "access": "Premium access"
+          "prefix": "!snipe",
+          "access": "Premium"
         }
       ]
     },
     {
       "name": "license",
-      "description": "Server Premium access and server-specific bot profile.",
+      "description": "Owner-managed server Premium licenses and branding",
       "commands": [
         {
           "name": "grant",
           "description": "Owner: grant Premium access to a member in this server",
           "slash": "/license grant",
-          "prefix": "!license grant",
-          "access": "Bot owner only"
+          "prefix": "!pgrant",
+          "access": "Owner only"
         },
         {
           "name": "revoke",
           "description": "Owner: revoke Premium access from a member in this server",
           "slash": "/license revoke",
-          "prefix": "!license revoke",
-          "access": "Bot owner only"
+          "prefix": "!prevoke",
+          "access": "Owner only"
         },
         {
           "name": "access",
           "description": "Check Premium access in this server",
           "slash": "/license access",
-          "prefix": "!license access",
+          "prefix": "!paccess",
           "access": "Available subject to command permissions"
         },
         {
           "name": "profile",
           "description": "Customize Uranium branding for this server",
           "slash": "/license profile",
-          "prefix": "!license profile",
-          "access": "Server Premium"
+          "prefix": "!brand",
+          "access": "Premium"
         }
       ]
     },
     {
       "name": "utility",
-      "description": "Calculators, text tools, timestamps and server counts.",
+      "description": "25 practical utility and text tools",
       "commands": [
         {
           "name": "calculate",
           "description": "Evaluate a basic arithmetic expression",
           "slash": "/utility calculate",
-          "prefix": "!utility calculate",
+          "prefix": "!utility ca",
           "access": "Available subject to command permissions"
         },
         {
           "name": "random-number",
           "description": "Generate a random integer",
           "slash": "/utility random-number",
-          "prefix": "!utility random-number",
+          "prefix": "!utility ra",
           "access": "Available subject to command permissions"
         },
         {
           "name": "choose",
           "description": "Choose one item from a list",
           "slash": "/utility choose",
-          "prefix": "!utility choose",
+          "prefix": "!utility cho",
           "access": "Available subject to command permissions"
         },
         {
           "name": "coinflip",
           "description": "Flip a coin",
           "slash": "/utility coinflip",
-          "prefix": "!utility coinflip",
+          "prefix": "!utility coi",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dice-roll",
           "description": "Roll dice",
           "slash": "/utility dice-roll",
-          "prefix": "!utility dice-roll",
+          "prefix": "!utility d",
           "access": "Available subject to command permissions"
         },
         {
           "name": "reverse-text",
           "description": "Reverse text",
           "slash": "/utility reverse-text",
-          "prefix": "!utility reverse-text",
+          "prefix": "!utility re",
           "access": "Available subject to command permissions"
         },
         {
           "name": "uppercase",
           "description": "Convert text to uppercase",
           "slash": "/utility uppercase",
-          "prefix": "!utility uppercase",
+          "prefix": "!utility u",
           "access": "Available subject to command permissions"
         },
         {
           "name": "lowercase",
           "description": "Convert text to lowercase",
           "slash": "/utility lowercase",
-          "prefix": "!utility lowercase",
+          "prefix": "!utility l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "title-case",
           "description": "Convert text to title case",
           "slash": "/utility title-case",
-          "prefix": "!utility title-case",
+          "prefix": "!utility tit",
           "access": "Available subject to command permissions"
         },
         {
           "name": "word-count",
           "description": "Count words and characters",
           "slash": "/utility word-count",
-          "prefix": "!utility word-count",
+          "prefix": "!utility w",
           "access": "Available subject to command permissions"
         },
         {
           "name": "timestamp",
           "description": "Format a Unix timestamp",
           "slash": "/utility timestamp",
-          "prefix": "!utility timestamp",
+          "prefix": "!utility tim",
           "access": "Available subject to command permissions"
         },
         {
           "name": "snowflake-time",
           "description": "Find creation time of a Discord ID",
           "slash": "/utility snowflake-time",
-          "prefix": "!utility snowflake-time",
+          "prefix": "!utility sn",
           "access": "Available subject to command permissions"
         },
         {
           "name": "server-age",
           "description": "Show how old this server is",
           "slash": "/utility server-age",
-          "prefix": "!utility server-age",
+          "prefix": "!utility server-a",
           "access": "Available subject to command permissions"
         },
         {
           "name": "member-joined",
           "description": "Show when a member joined",
           "slash": "/utility member-joined",
-          "prefix": "!utility member-joined",
+          "prefix": "!utility member-j",
           "access": "Available subject to command permissions"
         },
         {
           "name": "member-created",
           "description": "Show when a Discord account was created",
           "slash": "/utility member-created",
-          "prefix": "!utility member-created",
+          "prefix": "!utility member-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channel-count",
           "description": "Count channels by type",
           "slash": "/utility channel-count",
-          "prefix": "!utility channel-count",
+          "prefix": "!utility channel-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "role-count",
           "description": "Count server roles",
           "slash": "/utility role-count",
-          "prefix": "!utility role-count",
+          "prefix": "!utility ro",
           "access": "Available subject to command permissions"
         },
         {
           "name": "emoji-count",
           "description": "Count custom server emojis",
           "slash": "/utility emoji-count",
-          "prefix": "!utility emoji-count",
+          "prefix": "!utility e",
           "access": "Available subject to command permissions"
         },
         {
           "name": "boost-info",
           "description": "Show server boost details",
           "slash": "/utility boost-info",
-          "prefix": "!utility boost-info",
+          "prefix": "!utility b",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channel-topic",
           "description": "Show this channel topic",
           "slash": "/utility channel-topic",
-          "prefix": "!utility channel-topic",
+          "prefix": "!utility channel-t",
           "access": "Available subject to command permissions"
         },
         {
           "name": "color-info",
           "description": "Show details for a hex color",
           "slash": "/utility color-info",
-          "prefix": "!utility color-info",
+          "prefix": "!utility col",
           "access": "Available subject to command permissions"
         },
         {
           "name": "avatar-link",
           "description": "Get a member avatar link",
           "slash": "/utility avatar-link",
-          "prefix": "!utility avatar-link",
+          "prefix": "!utility a",
           "access": "Available subject to command permissions"
         },
         {
           "name": "server-icon-link",
           "description": "Get this server icon link",
           "slash": "/utility server-icon-link",
-          "prefix": "!utility server-icon-link",
+          "prefix": "!utility server-i",
           "access": "Available subject to command permissions"
         },
         {
           "name": "server-banner-link",
           "description": "Get this server banner link",
           "slash": "/utility server-banner-link",
-          "prefix": "!utility server-banner-link",
+          "prefix": "!utility server-b",
           "access": "Available subject to command permissions"
         },
         {
           "name": "member-status",
           "description": "Show a member status summary",
           "slash": "/utility member-status",
-          "prefix": "!utility member-status",
+          "prefix": "!utility member-s",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "community",
-      "description": "Welcome, rules, suggestions, starboard, FAQs and reputation.",
+      "description": "25 community, welcome and engagement tools",
       "commands": [
         {
           "name": "welcome-channel",
           "description": "Set the welcome channel",
           "slash": "/community welcome-channel",
-          "prefix": "!community welcome-channel",
+          "prefix": "!community welcome-ch",
           "access": "Available subject to command permissions"
         },
         {
           "name": "welcome-message",
           "description": "Set the welcome message",
           "slash": "/community welcome-message",
-          "prefix": "!community welcome-message",
+          "prefix": "!community welcome-m",
           "access": "Available subject to command permissions"
         },
         {
           "name": "welcome-config",
           "description": "View welcome settings",
           "slash": "/community welcome-config",
-          "prefix": "!community welcome-config",
+          "prefix": "!community welcome-co",
           "access": "Available subject to command permissions"
         },
         {
           "name": "welcome-test",
           "description": "Send a welcome preview",
           "slash": "/community welcome-test",
-          "prefix": "!community welcome-test",
+          "prefix": "!community welcome-t",
           "access": "Available subject to command permissions"
         },
         {
           "name": "goodbye-channel",
           "description": "Set the goodbye channel",
           "slash": "/community goodbye-channel",
-          "prefix": "!community goodbye-channel",
+          "prefix": "!community goodbye-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "goodbye-message",
           "description": "Set the goodbye message",
           "slash": "/community goodbye-message",
-          "prefix": "!community goodbye-message",
+          "prefix": "!community goodbye-m",
           "access": "Available subject to command permissions"
         },
         {
           "name": "goodbye-test",
           "description": "Preview the goodbye message",
           "slash": "/community goodbye-test",
-          "prefix": "!community goodbye-test",
+          "prefix": "!community goodbye-t",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rules-set",
           "description": "Save the server rules",
           "slash": "/community rules-set",
-          "prefix": "!community rules-set",
+          "prefix": "!community rules-",
           "access": "Available subject to command permissions"
         },
         {
@@ -2056,7 +2057,7 @@
           "name": "intro-channel",
           "description": "Set the introductions channel",
           "slash": "/community intro-channel",
-          "prefix": "!community intro-channel",
+          "prefix": "!community intro-",
           "access": "Available subject to command permissions"
         },
         {
@@ -2070,7 +2071,7 @@
           "name": "suggestion-channel",
           "description": "Set the suggestions channel",
           "slash": "/community suggestion-channel",
-          "prefix": "!community suggestion-channel",
+          "prefix": "!community suggesti",
           "access": "Available subject to command permissions"
         },
         {
@@ -2084,21 +2085,21 @@
           "name": "starboard-channel",
           "description": "Set the starboard channel",
           "slash": "/community starboard-channel",
-          "prefix": "!community starboard-channel",
+          "prefix": "!community starboard-ch",
           "access": "Available subject to command permissions"
         },
         {
           "name": "starboard-config",
           "description": "Show starboard configuration",
           "slash": "/community starboard-config",
-          "prefix": "!community starboard-config",
+          "prefix": "!community starboard-co",
           "access": "Available subject to command permissions"
         },
         {
           "name": "faq-set",
           "description": "Save a frequently asked question",
           "slash": "/community faq-set",
-          "prefix": "!community faq-set",
+          "prefix": "!community faq-s",
           "access": "Available subject to command permissions"
         },
         {
@@ -2112,459 +2113,494 @@
           "name": "faq-list",
           "description": "List saved FAQ questions",
           "slash": "/community faq-list",
-          "prefix": "!community faq-list",
+          "prefix": "!community faq-l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "birthday-set",
           "description": "Save your birthday month and day",
           "slash": "/community birthday-set",
-          "prefix": "!community birthday-set",
+          "prefix": "!community birthday-s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "birthday-check",
           "description": "Check a member birthday",
           "slash": "/community birthday-check",
-          "prefix": "!community birthday-check",
+          "prefix": "!community birthday-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "birthday-list",
           "description": "List saved birthdays",
           "slash": "/community birthday-list",
-          "prefix": "!community birthday-list",
+          "prefix": "!community birthday-l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rep-give",
           "description": "Give a member one reputation point",
           "slash": "/community rep-give",
-          "prefix": "!community rep-give",
+          "prefix": "!community rep-g",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rep-check",
           "description": "Check reputation points",
           "slash": "/community rep-check",
-          "prefix": "!community rep-check",
+          "prefix": "!community rep-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rep-top",
           "description": "Show the reputation leaderboard",
           "slash": "/community rep-top",
-          "prefix": "!community rep-top",
+          "prefix": "!community rep-t",
           "access": "Available subject to command permissions"
         },
         {
           "name": "community-config",
           "description": "Show community feature settings",
           "slash": "/community community-config",
-          "prefix": "!community community-config",
+          "prefix": "!community c",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "fun",
-      "description": "Non-wagering community mini-games and text utilities.",
+      "description": "25 light-hearted games and chat commands",
       "commands": [
         {
           "name": "joke",
           "description": "Tell a random joke",
           "slash": "/fun joke",
-          "prefix": "!fun joke",
+          "prefix": "!fun j",
           "access": "Available subject to command permissions"
         },
         {
           "name": "fact",
           "description": "Share a random fact",
           "slash": "/fun fact",
-          "prefix": "!fun fact",
+          "prefix": "!fun fa",
           "access": "Available subject to command permissions"
         },
         {
           "name": "compliment",
           "description": "Send a positive message",
           "slash": "/fun compliment",
-          "prefix": "!fun compliment",
+          "prefix": "!fun com",
           "access": "Available subject to command permissions"
         },
         {
           "name": "truth",
           "description": "Get a safe truth prompt",
           "slash": "/fun truth",
-          "prefix": "!fun truth",
+          "prefix": "!fun t",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dare",
           "description": "Get a harmless dare",
           "slash": "/fun dare",
-          "prefix": "!fun dare",
+          "prefix": "!fun da",
           "access": "Available subject to command permissions"
         },
         {
           "name": "eight-ball",
           "description": "Ask the magic eight ball",
           "slash": "/fun eight-ball",
-          "prefix": "!fun eight-ball",
+          "prefix": "!fun ei",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rps",
           "description": "Play rock paper scissors",
           "slash": "/fun rps",
-          "prefix": "!fun rps",
+          "prefix": "!fun rp",
           "access": "Available subject to command permissions"
         },
         {
           "name": "rate",
           "description": "Rate something out of 10",
           "slash": "/fun rate",
-          "prefix": "!fun rate",
+          "prefix": "!fun rat",
           "access": "Available subject to command permissions"
         },
         {
           "name": "percent",
           "description": "Generate a random percentage",
           "slash": "/fun percent",
-          "prefix": "!fun percent",
+          "prefix": "!fun p",
           "access": "Available subject to command permissions"
         },
         {
           "name": "would-you-rather",
           "description": "Get a would-you-rather question",
           "slash": "/fun would-you-rather",
-          "prefix": "!fun would-you-rather",
+          "prefix": "!fun wou",
           "access": "Available subject to command permissions"
         },
         {
           "name": "random-color",
           "description": "Generate a random hex color",
           "slash": "/fun random-color",
-          "prefix": "!fun random-color",
+          "prefix": "!fun ran",
           "access": "Available subject to command permissions"
         },
         {
           "name": "mock-text",
           "description": "Convert text to alternating case",
           "slash": "/fun mock-text",
-          "prefix": "!fun mock-text",
+          "prefix": "!fun mo",
           "access": "Available subject to command permissions"
         },
         {
           "name": "clap-text",
           "description": "Add claps between words",
           "slash": "/fun clap-text",
-          "prefix": "!fun clap-text",
+          "prefix": "!fun cl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "emoji-vibe",
           "description": "Get a random emoji vibe",
           "slash": "/fun emoji-vibe",
-          "prefix": "!fun emoji-vibe",
+          "prefix": "!fun emoji-v",
           "access": "Available subject to command permissions"
         },
         {
           "name": "fortune",
           "description": "Get a positive fortune",
           "slash": "/fun fortune",
-          "prefix": "!fun fortune",
+          "prefix": "!fun fo",
           "access": "Available subject to command permissions"
         },
         {
           "name": "number-guess",
           "description": "Start or play a number guessing game",
           "slash": "/fun number-guess",
-          "prefix": "!fun number-guess",
+          "prefix": "!fun n",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dice-duel",
           "description": "Roll a dice against Uranium",
           "slash": "/fun dice-duel",
-          "prefix": "!fun dice-duel",
+          "prefix": "!fun di",
           "access": "Available subject to command permissions"
         },
         {
           "name": "coin-streak",
           "description": "Try for a heads streak",
           "slash": "/fun coin-streak",
-          "prefix": "!fun coin-streak",
+          "prefix": "!fun coi",
           "access": "Available subject to command permissions"
         },
         {
           "name": "word-shuffle",
           "description": "Shuffle the letters in a word",
           "slash": "/fun word-shuffle",
-          "prefix": "!fun word-shuffle",
+          "prefix": "!fun wor",
           "access": "Available subject to command permissions"
         },
         {
           "name": "initials",
           "description": "Create initials from a phrase",
           "slash": "/fun initials",
-          "prefix": "!fun initials",
+          "prefix": "!fun i",
           "access": "Available subject to command permissions"
         },
         {
           "name": "countdown-vibe",
           "description": "Get a random countdown",
           "slash": "/fun countdown-vibe",
-          "prefix": "!fun countdown-vibe",
+          "prefix": "!fun cou",
           "access": "Available subject to command permissions"
         },
         {
           "name": "mini-trivia",
           "description": "Get a quick trivia question",
           "slash": "/fun mini-trivia",
-          "prefix": "!fun mini-trivia",
+          "prefix": "!fun mi",
           "access": "Available subject to command permissions"
         },
         {
           "name": "quote",
           "description": "Get an original motivational quote",
           "slash": "/fun quote",
-          "prefix": "!fun quote",
+          "prefix": "!fun q",
           "access": "Available subject to command permissions"
         },
         {
           "name": "emoji-decode",
           "description": "Explain common emoji symbols",
           "slash": "/fun emoji-decode",
-          "prefix": "!fun emoji-decode",
+          "prefix": "!fun emoji-d",
           "access": "Available subject to command permissions"
         },
         {
           "name": "chat-challenge",
           "description": "Get a friendly community chat prompt",
           "slash": "/fun chat-challenge",
-          "prefix": "!fun chat-challenge",
+          "prefix": "!fun ch",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "servertools",
-      "description": "Threads, events and channel utilities.",
+      "description": "25 thread, event and channel administration tools",
       "commands": [
         {
           "name": "thread-create",
           "description": "Create a thread from this channel",
           "slash": "/servertools thread-create",
-          "prefix": "!servertools thread-create",
+          "prefix": "!servertools thread-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-archive",
           "description": "Archive the current thread",
           "slash": "/servertools thread-archive",
-          "prefix": "!servertools thread-archive",
+          "prefix": "!servertools thread-ar",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-unarchive",
           "description": "Unarchive the current thread",
           "slash": "/servertools thread-unarchive",
-          "prefix": "!servertools thread-unarchive",
+          "prefix": "!servertools thread-una",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-lock",
           "description": "Lock the current thread",
           "slash": "/servertools thread-lock",
-          "prefix": "!servertools thread-lock",
+          "prefix": "!servertools thread-lo",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-unlock",
           "description": "Unlock the current thread",
           "slash": "/servertools thread-unlock",
-          "prefix": "!servertools thread-unlock",
+          "prefix": "!servertools thread-unl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-rename",
           "description": "Rename the current thread",
           "slash": "/servertools thread-rename",
-          "prefix": "!servertools thread-rename",
+          "prefix": "!servertools thread-ren",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-add-member",
           "description": "Add a member to the current thread",
           "slash": "/servertools thread-add-member",
-          "prefix": "!servertools thread-add-member",
+          "prefix": "!servertools thread-ad",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-remove-member",
           "description": "Remove a member from the current thread",
           "slash": "/servertools thread-remove-member",
-          "prefix": "!servertools thread-remove-member",
+          "prefix": "!servertools thread-rem",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-join",
           "description": "Join the current thread",
           "slash": "/servertools thread-join",
-          "prefix": "!servertools thread-join",
+          "prefix": "!servertools thread-j",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-leave",
           "description": "Leave the current thread",
           "slash": "/servertools thread-leave",
-          "prefix": "!servertools thread-leave",
+          "prefix": "!servertools thread-le",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-delete",
           "description": "Delete the current thread",
           "slash": "/servertools thread-delete",
-          "prefix": "!servertools thread-delete",
+          "prefix": "!servertools thread-d",
           "access": "Available subject to command permissions"
         },
         {
           "name": "thread-list",
           "description": "List active threads in this channel",
           "slash": "/servertools thread-list",
-          "prefix": "!servertools thread-list",
+          "prefix": "!servertools thread-li",
           "access": "Available subject to command permissions"
         },
         {
           "name": "event-create",
           "description": "Create an external scheduled event",
           "slash": "/servertools event-create",
-          "prefix": "!servertools event-create",
+          "prefix": "!servertools event-cr",
           "access": "Available subject to command permissions"
         },
         {
           "name": "event-list",
           "description": "List upcoming scheduled events",
           "slash": "/servertools event-list",
-          "prefix": "!servertools event-list",
+          "prefix": "!servertools event-l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "event-info",
           "description": "Show scheduled event details",
           "slash": "/servertools event-info",
-          "prefix": "!servertools event-info",
+          "prefix": "!servertools event-i",
           "access": "Available subject to command permissions"
         },
         {
           "name": "event-cancel",
           "description": "Cancel a scheduled event",
           "slash": "/servertools event-cancel",
-          "prefix": "!servertools event-cancel",
+          "prefix": "!servertools event-ca",
           "access": "Available subject to command permissions"
         },
         {
           "name": "event-complete",
           "description": "Mark a scheduled event completed",
           "slash": "/servertools event-complete",
-          "prefix": "!servertools event-complete",
+          "prefix": "!servertools event-co",
           "access": "Available subject to command permissions"
         },
         {
           "name": "event-delete",
           "description": "Delete a scheduled event",
           "slash": "/servertools event-delete",
-          "prefix": "!servertools event-delete",
+          "prefix": "!servertools event-d",
           "access": "Available subject to command permissions"
         },
         {
           "name": "server-description",
           "description": "Set the server description",
           "slash": "/servertools server-description",
-          "prefix": "!servertools server-description",
+          "prefix": "!servertools s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channel-topic-set",
           "description": "Set this channel topic",
           "slash": "/servertools channel-topic-set",
-          "prefix": "!servertools channel-topic-set",
+          "prefix": "!servertools channel-topic-s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channel-topic-clear",
           "description": "Clear this channel topic",
           "slash": "/servertools channel-topic-clear",
-          "prefix": "!servertools channel-topic-clear",
+          "prefix": "!servertools channel-topic-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channel-slowmode-set",
           "description": "Set this channel slowmode",
           "slash": "/servertools channel-slowmode-set",
-          "prefix": "!servertools channel-slowmode-set",
+          "prefix": "!servertools channel-slowmode-s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channel-slowmode-clear",
           "description": "Clear this channel slowmode",
           "slash": "/servertools channel-slowmode-clear",
-          "prefix": "!servertools channel-slowmode-clear",
+          "prefix": "!servertools channel-slowmode-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channel-announce",
           "description": "Post an announcement to a channel",
           "slash": "/servertools channel-announce",
-          "prefix": "!servertools channel-announce",
+          "prefix": "!servertools channel-a",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channel-poll",
           "description": "Create a simple yes/no poll",
           "slash": "/servertools channel-poll",
-          "prefix": "!servertools channel-poll",
+          "prefix": "!servertools channel-p",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "support",
-      "description": "Collect user ratings and feedback, and report Uranium issues.",
+      "description": "Tickets, feedback and user reports",
       "commands": [
         {
           "name": "report",
           "description": "Privately report a Uranium issue or policy concern",
           "slash": "/support report",
-          "prefix": "!support report",
+          "prefix": "!report",
           "access": "Available subject to command permissions"
         },
         {
           "name": "feedback",
           "description": "Rate Uranium from 1 to 5 stars and leave optional feedback",
           "slash": "/support feedback",
-          "prefix": "!feedback",
-          "access": "Available to all users; feedback is delivered privately to the bot team"
+          "prefix": "!fb",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "ticket-setup",
+          "description": "Configure the free ticket panel and log channel",
+          "slash": "/support ticket-setup",
+          "prefix": "!support ticket-s",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "ticket-category-add",
+          "description": "Add or update a ticket category, staff role and welcome message",
+          "slash": "/support ticket-category-add",
+          "prefix": "!support ticket-category-a",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "ticket-category-remove",
+          "description": "Remove a ticket category without deleting open tickets",
+          "slash": "/support ticket-category-remove",
+          "prefix": "!support ticket-category-r",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "ticket-panel",
+          "description": "Publish or update the interactive ticket dropdown panel",
+          "slash": "/support ticket-panel",
+          "prefix": "!support ticket-p",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "ticket-list",
+          "description": "View configured ticket categories and staff roles",
+          "slash": "/support ticket-list",
+          "prefix": "!support ticket-l",
+          "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "template",
-      "description": "Create polished Discord server layouts with roles, channels and interactive panels.",
+      "description": "Create interactive server layouts",
       "commands": [
-        {
-          "name": "support",
-          "description": "Build a complete Uranium support server with channels, roles and interactive panels",
-          "slash": "/template support",
-          "prefix": "!template support",
-          "access": "Requires Manage Server; bot needs Manage Channels and Manage Roles"
-        },
         {
           "name": "refresh",
           "description": "Post or update the FAQ, rules, guides and starter messages in every support template text channel",
           "slash": "/template refresh",
-          "prefix": "!template refresh",
-          "access": "Requires Manage Server; updates existing support template channels without duplicating them"
+          "prefix": "!tpl r",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "support",
+          "description": "Build a complete Uranium support server with channels, roles and interactive panels",
+          "slash": "/template support",
+          "prefix": "!tpl s",
+          "access": "Available subject to command permissions"
         }
       ]
     },
@@ -2576,8 +2612,8 @@
           "name": "trust",
           "description": "Manage the server security whitelist and delegated Extra Owners",
           "slash": "/security trust",
-          "prefix": "!security trust",
-          "access": "Available to the server owner or delegated Extra Owners"
+          "prefix": "!sec t",
+          "access": "Available subject to command permissions"
         },
         {
           "name": "fortress",
@@ -2590,162 +2626,162 @@
           "name": "scan",
           "description": "Scan roles and channel overrides for sensitive permissions",
           "slash": "/security scan",
-          "prefix": "!security scan",
-          "access": "Available to server managers; no Premium required."
+          "prefix": "!sec sc",
+          "access": "Available subject to command permissions"
         },
         {
           "name": "audit",
           "description": "Premium: review recent server audit-log activity",
           "slash": "/security audit",
-          "prefix": "!security audit",
-          "access": "Premium access required"
+          "prefix": "!sec audit",
+          "access": "Premium"
         },
         {
           "name": "invites",
           "description": "Premium: inspect active server invites and usage limits",
           "slash": "/security invites",
-          "prefix": "!security invites",
-          "access": "Premium access required"
+          "prefix": "!sec invites",
+          "access": "Premium"
         },
         {
           "name": "webhooks",
           "description": "Premium: inventory server webhooks without exposing tokens",
           "slash": "/security webhooks",
-          "prefix": "!security webhooks",
-          "access": "Premium access required"
+          "prefix": "!sec webhooks",
+          "access": "Premium"
         },
         {
           "name": "baseline",
           "description": "Premium: save a role and channel configuration baseline",
           "slash": "/security baseline",
-          "prefix": "!security baseline",
-          "access": "Premium access required"
+          "prefix": "!sec baseline",
+          "access": "Premium"
         },
         {
           "name": "drift",
           "description": "Premium: compare current roles and channels against the saved baseline",
           "slash": "/security drift",
-          "prefix": "!security drift",
-          "access": "Premium access required"
+          "prefix": "!sec d",
+          "access": "Premium"
         },
         {
           "name": "status",
           "description": "Premium: show the server security configuration at a glance",
           "slash": "/security status",
-          "prefix": "!security status",
-          "access": "Premium access required"
+          "prefix": "!sec st",
+          "access": "Premium"
         },
         {
           "name": "verification",
           "description": "Premium: set the server verification level",
           "slash": "/security verification",
-          "prefix": "!security verification",
-          "access": "Premium access required"
+          "prefix": "!sec v",
+          "access": "Premium"
         },
         {
           "name": "lockdown",
           "description": "Premium: lock this text channel and save its previous permission",
           "slash": "/security lockdown",
-          "prefix": "!security lockdown",
-          "access": "Premium access required"
+          "prefix": "!sec l",
+          "access": "Premium"
         },
         {
           "name": "unlockdown",
           "description": "Premium: restore the channel permission saved by Uranium",
           "slash": "/security unlockdown",
-          "prefix": "!security unlockdown",
-          "access": "Premium access required"
+          "prefix": "!sec u",
+          "access": "Premium"
         },
         {
           "name": "slowmode",
           "description": "Premium: set slowmode in this channel",
           "slash": "/security slowmode",
-          "prefix": "!security slowmode",
-          "access": "Premium access required"
+          "prefix": "!sec sl",
+          "access": "Premium"
         },
         {
           "name": "role-audit",
           "description": "Premium: list roles with sensitive permissions",
           "slash": "/security role-audit",
-          "prefix": "!security role-audit",
-          "access": "Premium access required"
+          "prefix": "!sec ro",
+          "access": "Premium"
         },
         {
           "name": "admin-audit",
           "description": "Premium: list every role with Administrator permission",
           "slash": "/security admin-audit",
-          "prefix": "!security admin-audit",
-          "access": "Premium access required"
+          "prefix": "!sec ad",
+          "access": "Premium"
         },
         {
           "name": "channel-audit",
           "description": "Premium: inspect explicit sensitive @everyone channel grants",
           "slash": "/security channel-audit",
-          "prefix": "!security channel-audit",
-          "access": "Premium access required"
+          "prefix": "!sec c",
+          "access": "Premium"
         },
         {
           "name": "bot-audit",
           "description": "Premium: review cached bot accounts and their effective permissions",
           "slash": "/security bot-audit",
-          "prefix": "!security bot-audit",
-          "access": "Premium access required"
+          "prefix": "!sec bo",
+          "access": "Premium"
         },
         {
           "name": "audit-user",
           "description": "Premium: filter audit-log entries by an optional user",
           "slash": "/security audit-user",
-          "prefix": "!security audit-user",
-          "access": "Premium access required"
+          "prefix": "!sec audit-",
+          "access": "Premium"
         },
         {
           "name": "invite-audit",
           "description": "Premium: review active invites, creators, limits and expiry",
           "slash": "/security invite-audit",
-          "prefix": "!security invite-audit",
-          "access": "Premium access required"
+          "prefix": "!sec invite-",
+          "access": "Premium"
         },
         {
           "name": "webhook-audit",
           "description": "Premium: review webhook names, channels and owners without tokens",
           "slash": "/security webhook-audit",
-          "prefix": "!security webhook-audit",
-          "access": "Premium access required"
+          "prefix": "!sec webhook-",
+          "access": "Premium"
         },
         {
           "name": "baseline-clear",
           "description": "Premium: remove the saved security comparison snapshot",
           "slash": "/security baseline-clear",
-          "prefix": "!security baseline-clear",
-          "access": "Premium access required"
+          "prefix": "!sec baseline-",
+          "access": "Premium"
         },
         {
           "name": "report",
           "description": "Run the 100-point server security audit",
           "slash": "/security report",
-          "prefix": "!security report",
-          "access": "Available to server managers; no Premium required."
+          "prefix": "!sec re",
+          "access": "Available subject to command permissions"
         },
         {
           "name": "modlog-check",
           "description": "Premium: check whether Uranium can access the configured moderation log",
           "slash": "/security modlog-check",
-          "prefix": "!security modlog-check",
-          "access": "Premium access required"
+          "prefix": "!sec m",
+          "access": "Premium"
         },
         {
           "name": "permission-check",
           "description": "Premium: inspect sensitive permissions for a member in this channel",
           "slash": "/security permission-check",
-          "prefix": "!security permission-check",
-          "access": "Premium access required"
+          "prefix": "!sec p",
+          "access": "Premium"
         },
         {
           "name": "alert-test",
           "description": "Premium: send a test notice to the configured moderation log",
           "slash": "/security alert-test",
-          "prefix": "!security alert-test",
-          "access": "Premium access required"
+          "prefix": "!sec al",
+          "access": "Premium"
         }
       ]
     },
@@ -2764,48 +2800,48 @@
           "name": "list-emojis",
           "description": "Owner only: view every Uranium application emoji",
           "slash": "/application list-emojis",
-          "prefix": "!appemojis",
+          "prefix": "!aemojis",
           "access": "Owner only"
         }
       ]
     },
     {
       "name": "stats",
-      "description": "Server statistics, activity tracking and AFK tools.",
+      "description": "Server statistics, activity tracking and AFK tools",
       "commands": [
         {
           "name": "overview",
           "description": "Show server statistics overview",
           "slash": "/stats overview",
-          "prefix": "!stt overview",
+          "prefix": "!st",
           "access": "Available subject to command permissions"
         },
         {
           "name": "members",
           "description": "Show member and bot counts",
           "slash": "/stats members",
-          "prefix": "!stt members",
+          "prefix": "!stt mem",
           "access": "Available subject to command permissions"
         },
         {
           "name": "growth",
           "description": "Show joins and leaves for the last 7 days",
           "slash": "/stats growth",
-          "prefix": "!stt growth",
+          "prefix": "!growth",
           "access": "Available subject to command permissions"
         },
         {
           "name": "messages",
           "description": "Show messages tracked today",
           "slash": "/stats messages",
-          "prefix": "!stt messages",
+          "prefix": "!stt mes",
           "access": "Available subject to command permissions"
         },
         {
           "name": "voice",
           "description": "Show voice activity tracked today",
           "slash": "/stats voice",
-          "prefix": "!stt voice",
+          "prefix": "!stt v",
           "access": "Available subject to command permissions"
         },
         {
@@ -2819,98 +2855,98 @@
           "name": "top-messages",
           "description": "Show top message contributors",
           "slash": "/stats top-messages",
-          "prefix": "!stt top-messages",
+          "prefix": "!topmsg",
           "access": "Available subject to command permissions"
         },
         {
           "name": "top-voice",
           "description": "Show top voice contributors",
           "slash": "/stats top-voice",
-          "prefix": "!stt top-voice",
+          "prefix": "!topvc",
           "access": "Available subject to command permissions"
         },
         {
           "name": "daily",
           "description": "Show today statistics",
           "slash": "/stats daily",
-          "prefix": "!stt daily",
+          "prefix": "!stt d",
           "access": "Available subject to command permissions"
         },
         {
           "name": "weekly",
           "description": "Show last 7 days statistics",
           "slash": "/stats weekly",
-          "prefix": "!stt weekly",
+          "prefix": "!stt w",
           "access": "Available subject to command permissions"
         },
         {
           "name": "monthly",
           "description": "Show last 30 days statistics",
           "slash": "/stats monthly",
-          "prefix": "!stt monthly",
+          "prefix": "!stt mo",
           "access": "Available subject to command permissions"
         },
         {
           "name": "roles",
           "description": "Show role count and largest roles",
           "slash": "/stats roles",
-          "prefix": "!stt roles",
+          "prefix": "!stt r",
           "access": "Available subject to command permissions"
         },
         {
           "name": "channels",
           "description": "Show channel counts by type",
           "slash": "/stats channels",
-          "prefix": "!stt channels",
+          "prefix": "!stt ch",
           "access": "Available subject to command permissions"
         },
         {
           "name": "emojis",
           "description": "Show emoji and sticker counts",
           "slash": "/stats emojis",
-          "prefix": "!stt emojis",
+          "prefix": "!stt e",
           "access": "Available subject to command permissions"
         },
         {
           "name": "boosts",
           "description": "Show boost count and level",
           "slash": "/stats boosts",
-          "prefix": "!stt boosts",
+          "prefix": "!stt b",
           "access": "Available subject to command permissions"
         },
         {
           "name": "counter-setup",
           "description": "Create member, bot and boost counters",
           "slash": "/stats counter-setup",
-          "prefix": "!stt counter-setup",
+          "prefix": "!stt counter-s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "counter-off",
           "description": "Remove statistics counter channels",
           "slash": "/stats counter-off",
-          "prefix": "!stt counter-off",
+          "prefix": "!stt counter-o",
           "access": "Available subject to command permissions"
         },
         {
           "name": "config",
           "description": "Show statistics configuration",
           "slash": "/stats config",
-          "prefix": "!stt config",
+          "prefix": "!stt con",
           "access": "Available subject to command permissions"
         },
         {
           "name": "afk",
           "description": "Set AFK status and choose scope and DM alerts",
           "slash": "/stats afk",
-          "prefix": "!stt afk",
+          "prefix": "!afk",
           "access": "Available subject to command permissions"
         },
         {
           "name": "afk-clear",
           "description": "Clear your AFK status",
           "slash": "/stats afk-clear",
-          "prefix": "!stt afk-clear",
+          "prefix": "!afkoff",
           "access": "Available subject to command permissions"
         }
       ]
@@ -2923,175 +2959,175 @@
           "name": "remind",
           "description": "Schedule a personal DM reminder",
           "slash": "/reminders remind",
-          "prefix": "!remind",
+          "prefix": "!rem remind",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-list",
           "description": "List your pending reminders",
           "slash": "/reminders remind-list",
-          "prefix": "!remind-list",
+          "prefix": "!rem remind-l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-cancel",
           "description": "Cancel one of your reminders",
           "slash": "/reminders remind-cancel",
-          "prefix": "!remind-cancel",
+          "prefix": "!rem remind-ca",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-clear",
           "description": "Cancel all your pending reminders",
           "slash": "/reminders remind-clear",
-          "prefix": "!remind-clear",
+          "prefix": "!rem remind-cl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-snooze",
           "description": "Move one reminder to a later time",
           "slash": "/reminders remind-snooze",
-          "prefix": "!remind-snooze",
+          "prefix": "!rem remind-sn",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-server",
           "description": "Schedule a public server notice",
           "slash": "/reminders remind-server",
-          "prefix": "!remind-server",
+          "prefix": "!rem remind-server",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-server-list",
           "description": "List scheduled server notices",
           "slash": "/reminders remind-server-list",
-          "prefix": "!remind-server-list",
+          "prefix": "!rem remind-server-l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-server-cancel",
           "description": "Cancel a scheduled server notice",
           "slash": "/reminders remind-server-cancel",
-          "prefix": "!remind-server-cancel",
+          "prefix": "!rem remind-server-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-default",
           "description": "Set your default reminder delay",
           "slash": "/reminders remind-default",
-          "prefix": "!remind-default",
+          "prefix": "!rem remind-de",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-template-set",
           "description": "Set the server reminder message template",
           "slash": "/reminders remind-template-set",
-          "prefix": "!remind-template-set",
+          "prefix": "!rem remind-template-se",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-template-clear",
           "description": "Reset the reminder message template",
           "slash": "/reminders remind-template-clear",
-          "prefix": "!remind-template-clear",
+          "prefix": "!rem remind-template-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-template-show",
           "description": "Show the active reminder template",
           "slash": "/reminders remind-template-show",
-          "prefix": "!remind-template-show",
+          "prefix": "!rem remind-template-sh",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-count",
           "description": "Count your pending reminders",
           "slash": "/reminders remind-count",
-          "prefix": "!remind-count",
+          "prefix": "!rem remind-cou",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-next",
           "description": "Show your next reminder",
           "slash": "/reminders remind-next",
-          "prefix": "!remind-next",
+          "prefix": "!rem remind-n",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-history",
           "description": "View recently delivered reminders",
           "slash": "/reminders remind-history",
-          "prefix": "!remind-history",
+          "prefix": "!rem remind-h",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-config",
           "description": "View reminder settings",
           "slash": "/reminders remind-config",
-          "prefix": "!remind-config",
+          "prefix": "!rem remind-con",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-channel-set",
           "description": "Set the public reminder destination",
           "slash": "/reminders remind-channel-set",
-          "prefix": "!remind-channel-set",
+          "prefix": "!rem remind-channel-s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-channel-clear",
           "description": "Use the command channel for server notices",
           "slash": "/reminders remind-channel-clear",
-          "prefix": "!remind-channel-clear",
+          "prefix": "!rem remind-channel-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-enable",
           "description": "Enable reminders in this server",
           "slash": "/reminders remind-enable",
-          "prefix": "!remind-enable",
+          "prefix": "!rem remind-en",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-disable",
           "description": "Disable new reminders in this server",
           "slash": "/reminders remind-disable",
-          "prefix": "!remind-disable",
+          "prefix": "!rem remind-di",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-test",
           "description": "Send yourself a reminder delivery test",
           "slash": "/reminders remind-test",
-          "prefix": "!remind-test",
+          "prefix": "!rem remind-tes",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-export",
           "description": "Export your pending reminder list",
           "slash": "/reminders remind-export",
-          "prefix": "!remind-export",
+          "prefix": "!rem remind-ex",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-purge",
           "description": "Clear delivered reminder history",
           "slash": "/reminders remind-purge",
-          "prefix": "!remind-purge",
+          "prefix": "!rem remind-p",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-max",
           "description": "Set the maximum pending reminders per member",
           "slash": "/reminders remind-max",
-          "prefix": "!remind-max",
+          "prefix": "!rem remind-m",
           "access": "Available subject to command permissions"
         },
         {
           "name": "remind-usage",
           "description": "Show reminder command usage",
           "slash": "/reminders remind-usage",
-          "prefix": "!remind-usage",
+          "prefix": "!rem remind-u",
           "access": "Available subject to command permissions"
         }
       ]
@@ -3104,175 +3140,175 @@
           "name": "directory-add",
           "description": "Add a resource to the server directory",
           "slash": "/directory directory-add",
-          "prefix": "!directory-add",
+          "prefix": "!dir directory-a",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-edit",
           "description": "Edit an existing directory entry",
           "slash": "/directory directory-edit",
-          "prefix": "!directory-edit",
+          "prefix": "!dir directory-ed",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-remove",
           "description": "Remove a directory entry",
           "slash": "/directory directory-remove",
-          "prefix": "!directory-remove",
+          "prefix": "!dir directory-rem",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-get",
           "description": "View one directory entry",
           "slash": "/directory directory-get",
-          "prefix": "!directory-get",
+          "prefix": "!dir directory-g",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-list",
           "description": "List directory resources",
           "slash": "/directory directory-list",
-          "prefix": "!directory-list",
+          "prefix": "!dir directory-lis",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-search",
           "description": "Search names, descriptions and tags",
           "slash": "/directory directory-search",
-          "prefix": "!directory-search",
+          "prefix": "!dir directory-s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-tag",
           "description": "Add a tag to a resource",
           "slash": "/directory directory-tag",
-          "prefix": "!directory-tag",
+          "prefix": "!dir directory-tag",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-untag",
           "description": "Remove a tag from a resource",
           "slash": "/directory directory-untag",
-          "prefix": "!directory-untag",
+          "prefix": "!dir directory-unt",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-tags",
           "description": "List every tag in the directory",
           "slash": "/directory directory-tags",
-          "prefix": "!directory-tags",
+          "prefix": "!dir directory-tags",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-category-add",
           "description": "Create a directory category",
           "slash": "/directory directory-category-add",
-          "prefix": "!directory-category-add",
+          "prefix": "!dir directory-category-a",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-category-remove",
           "description": "Remove a directory category",
           "slash": "/directory directory-category-remove",
-          "prefix": "!directory-category-remove",
+          "prefix": "!dir directory-category-r",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-category-list",
           "description": "List directory categories",
           "slash": "/directory directory-category-list",
-          "prefix": "!directory-category-list",
+          "prefix": "!dir directory-category-l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-pin",
           "description": "Pin a resource to the top",
           "slash": "/directory directory-pin",
-          "prefix": "!directory-pin",
+          "prefix": "!dir directory-pin",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-unpin",
           "description": "Unpin a directory resource",
           "slash": "/directory directory-unpin",
-          "prefix": "!directory-unpin",
+          "prefix": "!dir directory-unp",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-pinned",
           "description": "Show pinned directory resources",
           "slash": "/directory directory-pinned",
-          "prefix": "!directory-pinned",
+          "prefix": "!dir directory-pinn",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-mine",
           "description": "Show resources you submitted",
           "slash": "/directory directory-mine",
-          "prefix": "!directory-mine",
+          "prefix": "!dir directory-m",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-recent",
           "description": "Show recently added resources",
           "slash": "/directory directory-recent",
-          "prefix": "!directory-recent",
+          "prefix": "!dir directory-rec",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-count",
           "description": "Count directory resources",
           "slash": "/directory directory-count",
-          "prefix": "!directory-count",
+          "prefix": "!dir directory-cou",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-export",
           "description": "Export directory entries as text",
           "slash": "/directory directory-export",
-          "prefix": "!directory-export",
+          "prefix": "!dir directory-ex",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-import",
           "description": "Import resources from pipe-separated lines",
           "slash": "/directory directory-import",
-          "prefix": "!directory-import",
+          "prefix": "!dir directory-i",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-clear",
           "description": "Remove every directory entry",
           "slash": "/directory directory-clear",
-          "prefix": "!directory-clear",
+          "prefix": "!dir directory-cl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-config",
           "description": "Show directory configuration",
           "slash": "/directory directory-config",
-          "prefix": "!directory-config",
+          "prefix": "!dir directory-con",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-link",
           "description": "Show a resource link by its exact name",
           "slash": "/directory directory-link",
-          "prefix": "!directory-link",
+          "prefix": "!dir directory-lin",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-verify",
           "description": "Check whether a resource has a valid HTTPS address",
           "slash": "/directory directory-verify",
-          "prefix": "!directory-verify",
+          "prefix": "!dir directory-v",
           "access": "Available subject to command permissions"
         },
         {
           "name": "directory-help",
           "description": "Show directory command examples",
           "slash": "/directory directory-help",
-          "prefix": "!directory-help",
+          "prefix": "!dir directory-h",
           "access": "Available subject to command permissions"
         }
       ]
@@ -3285,175 +3321,175 @@
           "name": "engage-profile",
           "description": "Show your engagement profile",
           "slash": "/engagement engage-profile",
-          "prefix": "!engage-profile",
+          "prefix": "!eng engage-p",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-rank",
           "description": "Show your position on the XP leaderboard",
           "slash": "/engagement engage-rank",
-          "prefix": "!engage-rank",
+          "prefix": "!eng engage-ran",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-top",
           "description": "Show the top XP members",
           "slash": "/engagement engage-top",
-          "prefix": "!engage-top",
+          "prefix": "!eng engage-t",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-config",
           "description": "View engagement system settings",
           "slash": "/engagement engage-config",
-          "prefix": "!engage-config",
+          "prefix": "!eng engage-con",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-enable",
           "description": "Enable XP and level tracking",
           "slash": "/engagement engage-enable",
-          "prefix": "!engage-enable",
+          "prefix": "!eng engage-e",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-disable",
           "description": "Disable XP and level tracking",
           "slash": "/engagement engage-disable",
-          "prefix": "!engage-disable",
+          "prefix": "!eng engage-di",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-rate",
           "description": "Set the XP multiplier",
           "slash": "/engagement engage-rate",
-          "prefix": "!engage-rate",
+          "prefix": "!eng engage-rat",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-cooldown",
           "description": "Set the message XP cooldown",
           "slash": "/engagement engage-cooldown",
-          "prefix": "!engage-cooldown",
+          "prefix": "!eng engage-coo",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-grant",
           "description": "Grant XP to a member",
           "slash": "/engagement engage-grant",
-          "prefix": "!engage-grant",
+          "prefix": "!eng engage-g",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-remove",
           "description": "Remove XP from a member",
           "slash": "/engagement engage-remove",
-          "prefix": "!engage-remove",
+          "prefix": "!eng engage-rem",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-reset",
           "description": "Reset one member engagement profile",
           "slash": "/engagement engage-reset",
-          "prefix": "!engage-reset",
+          "prefix": "!eng engage-reset",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-reset-all",
           "description": "Reset all engagement profiles",
           "slash": "/engagement engage-reset-all",
-          "prefix": "!engage-reset-all",
+          "prefix": "!eng engage-reset-",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-level",
           "description": "Check a member level and next milestone",
           "slash": "/engagement engage-level",
-          "prefix": "!engage-level",
+          "prefix": "!eng engage-l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-rewards",
           "description": "Show level reward overview",
           "slash": "/engagement engage-rewards",
-          "prefix": "!engage-rewards",
+          "prefix": "!eng engage-rewards",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-reward-add",
           "description": "Add a role reward for a level",
           "slash": "/engagement engage-reward-add",
-          "prefix": "!engage-reward-add",
+          "prefix": "!eng engage-reward-a",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-reward-remove",
           "description": "Remove a level reward",
           "slash": "/engagement engage-reward-remove",
-          "prefix": "!engage-reward-remove",
+          "prefix": "!eng engage-reward-r",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-reward-list",
           "description": "List configured reward roles",
           "slash": "/engagement engage-reward-list",
-          "prefix": "!engage-reward-list",
+          "prefix": "!eng engage-reward-l",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-reward-sync",
           "description": "Apply the highest earned reward role",
           "slash": "/engagement engage-reward-sync",
-          "prefix": "!engage-reward-sync",
+          "prefix": "!eng engage-reward-s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-streak",
           "description": "Show your daily activity streak",
           "slash": "/engagement engage-streak",
-          "prefix": "!engage-streak",
+          "prefix": "!eng engage-s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-daily",
           "description": "Claim your daily XP bonus",
           "slash": "/engagement engage-daily",
-          "prefix": "!engage-daily",
+          "prefix": "!eng engage-da",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-weekly",
           "description": "Claim your weekly XP bonus",
           "slash": "/engagement engage-weekly",
-          "prefix": "!engage-weekly",
+          "prefix": "!eng engage-w",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-activity",
           "description": "Show server engagement totals",
           "slash": "/engagement engage-activity",
-          "prefix": "!engage-activity",
+          "prefix": "!eng engage-activi",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-active",
           "description": "List members active in the last 24 hours",
           "slash": "/engagement engage-active",
-          "prefix": "!engage-active",
+          "prefix": "!eng engage-active",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-ignore-channel",
           "description": "Exclude a channel from XP tracking",
           "slash": "/engagement engage-ignore-channel",
-          "prefix": "!engage-ignore-channel",
+          "prefix": "!eng engage-i",
           "access": "Available subject to command permissions"
         },
         {
           "name": "engage-unignore-channel",
           "description": "Restore XP tracking in a channel",
           "slash": "/engagement engage-unignore-channel",
-          "prefix": "!engage-unignore-channel",
+          "prefix": "!eng engage-u",
           "access": "Available subject to command permissions"
         }
       ]
@@ -3466,294 +3502,294 @@
           "name": "dev-base64-encode",
           "description": "Encode text as Base64",
           "slash": "/devtools dev-base64-encode",
-          "prefix": "!dev-base64-encode",
+          "prefix": "!dev dev-base64-e",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-base64-decode",
           "description": "Decode a Base64 string",
           "slash": "/devtools dev-base64-decode",
-          "prefix": "!dev-base64-decode",
+          "prefix": "!dev dev-base64-d",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-url-encode",
           "description": "Percent-encode text for URLs",
           "slash": "/devtools dev-url-encode",
-          "prefix": "!dev-url-encode",
+          "prefix": "!dev dev-url-e",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-url-decode",
           "description": "Decode percent-encoded URL text",
           "slash": "/devtools dev-url-decode",
-          "prefix": "!dev-url-decode",
+          "prefix": "!dev dev-url-d",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-json-format",
           "description": "Format JSON with indentation",
           "slash": "/devtools dev-json-format",
-          "prefix": "!dev-json-format",
+          "prefix": "!dev dev-json-f",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-json-minify",
           "description": "Minify JSON into one line",
           "slash": "/devtools dev-json-minify",
-          "prefix": "!dev-json-minify",
+          "prefix": "!dev dev-json-m",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-json-check",
           "description": "Validate JSON syntax",
           "slash": "/devtools dev-json-check",
-          "prefix": "!dev-json-check",
+          "prefix": "!dev dev-json-c",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-sha256",
           "description": "Create a SHA-256 text digest",
           "slash": "/devtools dev-sha256",
-          "prefix": "!dev-sha256",
+          "prefix": "!dev dev-sh",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-uuid",
           "description": "Generate a random UUID",
           "slash": "/devtools dev-uuid",
-          "prefix": "!dev-uuid",
+          "prefix": "!dev dev-uu",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-slug",
           "description": "Convert text into a URL-friendly slug",
           "slash": "/devtools dev-slug",
-          "prefix": "!dev-slug",
+          "prefix": "!dev dev-sl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-md-escape",
           "description": "Escape Markdown formatting characters",
           "slash": "/devtools dev-md-escape",
-          "prefix": "!dev-md-escape",
+          "prefix": "!dev dev-md",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-clean-mentions",
           "description": "Neutralize mass-mention text",
           "slash": "/devtools dev-clean-mentions",
-          "prefix": "!dev-clean-mentions",
+          "prefix": "!dev dev-cl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-char-count",
           "description": "Count characters and show frequent symbols",
           "slash": "/devtools dev-char-count",
-          "prefix": "!dev-char-count",
+          "prefix": "!dev dev-ch",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-line-sort",
           "description": "Sort text lines alphabetically",
           "slash": "/devtools dev-line-sort",
-          "prefix": "!dev-line-sort",
+          "prefix": "!dev dev-line-s",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-line-unique",
           "description": "Remove duplicate lines",
           "slash": "/devtools dev-line-unique",
-          "prefix": "!dev-line-unique",
+          "prefix": "!dev dev-line-u",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-trim-lines",
           "description": "Trim whitespace from every line",
           "slash": "/devtools dev-trim-lines",
-          "prefix": "!dev-trim-lines",
+          "prefix": "!dev dev-t",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-wrap",
           "description": "Wrap text to a chosen line width",
           "slash": "/devtools dev-wrap",
-          "prefix": "!dev-wrap",
+          "prefix": "!dev dev-w",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-byte-count",
           "description": "Count UTF-8 bytes",
           "slash": "/devtools dev-byte-count",
-          "prefix": "!dev-byte-count",
+          "prefix": "!dev dev-by",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-utf8-hex",
           "description": "Convert text to UTF-8 hexadecimal",
           "slash": "/devtools dev-utf8-hex",
-          "prefix": "!dev-utf8-hex",
+          "prefix": "!dev dev-ut",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-binary-encode",
           "description": "Convert text to binary bytes",
           "slash": "/devtools dev-binary-encode",
-          "prefix": "!dev-binary-encode",
+          "prefix": "!dev dev-binary-e",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-binary-decode",
           "description": "Decode binary bytes into text",
           "slash": "/devtools dev-binary-decode",
-          "prefix": "!dev-binary-decode",
+          "prefix": "!dev dev-binary-d",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-morse-encode",
           "description": "Encode letters and digits as Morse code",
           "slash": "/devtools dev-morse-encode",
-          "prefix": "!dev-morse-encode",
+          "prefix": "!dev dev-morse-e",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-morse-decode",
           "description": "Decode Morse code into text",
           "slash": "/devtools dev-morse-decode",
-          "prefix": "!dev-morse-decode",
+          "prefix": "!dev dev-morse-d",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-palindrome",
           "description": "Check whether text is a palindrome",
           "slash": "/devtools dev-palindrome",
-          "prefix": "!dev-palindrome",
+          "prefix": "!dev dev-p",
           "access": "Available subject to command permissions"
         },
         {
           "name": "dev-acronym",
           "description": "Create an acronym from a phrase",
           "slash": "/devtools dev-acronym",
-          "prefix": "!dev-acronym",
+          "prefix": "!dev dev-a",
           "access": "Available subject to command permissions"
         }
       ]
     },
     {
       "name": "antinuke",
-      "description": "Configurable Anti-Nuke protection, server backups, chat export, whitelist and trusted Extra Owners.",
+      "description": "Per-feature Anti-Nuke, server backups, chat export, whitelist and Extra Owner controls.",
       "commands": [
         {
           "name": "panel",
           "description": "Open the interactive Anti-Nuke control panel",
           "slash": "/antinuke panel",
           "prefix": "!antinuke",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "access": "Available subject to command permissions"
         },
         {
           "name": "config",
           "description": "Enable, disable or inspect the Anti-Nuke matrix",
           "slash": "/antinuke config",
           "prefix": "!anconfig",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "access": "Available subject to command permissions"
         },
         {
           "name": "wl-add",
           "description": "Add a user or role to the Anti-Nuke whitelist",
           "slash": "/antinuke wl-add",
           "prefix": "!wladd",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "access": "Available subject to command permissions"
         },
         {
           "name": "wl-remove",
           "description": "Remove a user or role from the Anti-Nuke whitelist",
           "slash": "/antinuke wl-remove",
           "prefix": "!wlremove",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "access": "Available subject to command permissions"
         },
         {
           "name": "wl-list",
           "description": "List Anti-Nuke whitelist entries",
           "slash": "/antinuke wl-list",
           "prefix": "!wllist",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "access": "Available subject to command permissions"
         },
         {
           "name": "extraowner-add",
           "description": "Grant a trusted member Extra Owner access",
           "slash": "/antinuke extraowner-add",
           "prefix": "!extraowneradd",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "access": "Available subject to command permissions"
         },
         {
           "name": "extraowner-remove",
           "description": "Remove Extra Owner access",
           "slash": "/antinuke extraowner-remove",
           "prefix": "!extraownerremove",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "access": "Available subject to command permissions"
         },
         {
           "name": "extraowner-list",
           "description": "List Extra Owners",
           "slash": "/antinuke extraowner-list",
           "prefix": "!extraownerlist",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "access": "Available subject to command permissions"
         },
         {
           "name": "backup-on",
           "description": "Create initial backup and enable automatic recovery",
           "slash": "/antinuke backup-on",
           "prefix": "!antinuke backup-on",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "access": "Available subject to command permissions"
         },
         {
           "name": "backup-off",
           "description": "Pause automatic snapshots and recovery",
           "slash": "/antinuke backup-off",
-          "prefix": "!antinuke backup-off",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "prefix": "!antinuke backup-of",
+          "access": "Available subject to command permissions"
         },
         {
           "name": "backup-save",
           "description": "Create a manual server structure backup",
           "slash": "/antinuke backup-save",
-          "prefix": "!antinuke backup-save",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "prefix": "!antinuke backup-sa",
+          "access": "Available subject to command permissions"
         },
         {
           "name": "backup-restore",
           "description": "Recreate missing roles and channels from latest backup",
           "slash": "/antinuke backup-restore",
-          "prefix": "!antinuke backup-restore",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "prefix": "!antinuke backup-r",
+          "access": "Available subject to command permissions"
         },
         {
           "name": "backup-status",
           "description": "Show backup and chat archive status",
           "slash": "/antinuke backup-status",
-          "prefix": "!antinuke backup-status",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "prefix": "!antinuke backup-st",
+          "access": "Available subject to command permissions"
         },
         {
           "name": "backup-chat-on",
           "description": "Enable visible, limited chat archiving",
           "slash": "/antinuke backup-chat-on",
           "prefix": "!antinuke backup-chat-on",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "access": "Available subject to command permissions"
         },
         {
           "name": "backup-chat-off",
           "description": "Disable chat archiving and clear stored messages",
           "slash": "/antinuke backup-chat-off",
-          "prefix": "!antinuke backup-chat-off",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "prefix": "!antinuke backup-chat-of",
+          "access": "Available subject to command permissions"
         },
         {
           "name": "backup-chat-export",
           "description": "Export archived messages as JSON",
           "slash": "/antinuke backup-chat-export",
-          "prefix": "!antinuke backup-chat-export",
-          "access": "Server owner, Extra Owner, or Manage Server"
+          "prefix": "!antinuke backup-chat-e",
+          "access": "Available subject to command permissions"
         }
       ]
     }
