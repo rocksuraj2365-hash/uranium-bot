@@ -31,7 +31,10 @@ module.exports = {
       await music.play(c.g, ch.id, station);
       return m('Now playing radio', `${E('play')} **${station.name}**\nin **${ch.name}**`, { fields: [['Tip', 'Use `/music twentyfour7` to keep radio running 24/7.']] });
     }),
-    C('skip', 'Skip the current Lavalink track', [], null, async (c) => { await lavalink.skip(c.g.id); return m('Skipped', 'Moving to the next track.'); }),
+    C('skip', 'Skip the current Lavalink track', [], null, async (c) => {
+      if (!lavalink.state(c.g.id)) throw new UserError('Nothing is playing through Lavalink.', 'Start a song with /music play query:<song name>.');
+      await lavalink.skip(c.g.id); return m('Skipped', 'Moving to the next track.');
+    }),
     C('queue', 'Show the Lavalink music queue', [], null, async (c) => {
       const current = lavalink.state(c.g.id), items = lavalink.queue(c.g.id);
       if (!current && !items.length) throw new UserError('The Lavalink queue is empty.', 'Play a song with /music play query:<song name>.');
