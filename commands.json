@@ -1,8 +1,8 @@
 {
   "version": 2,
   "generatedFrom": "commands/*.js at server startup",
-  "generatedAt": "2026-12-30T07:14:51.663Z",
-  "total": 519,
+  "generatedAt": "2026-12-30T10:28:17.642Z",
+  "total": 539,
   "categories": [
     {
       "name": "member",
@@ -1126,7 +1126,7 @@
           "name": "mention-spam",
           "description": "Block messages with too many mentions",
           "slash": "/automod mention-spam",
-          "prefix": "!ms",
+          "prefix": "!mspam",
           "access": "Available subject to command permissions"
         },
         {
@@ -3789,6 +3789,152 @@
           "description": "Export archived messages as JSON",
           "slash": "/antinuke backup-chat-export",
           "prefix": "!antinuke backup-chat-e",
+          "access": "Available subject to command permissions"
+        }
+      ]
+    },
+    {
+      "name": "modshift",
+      "description": "Moderator duty shifts, schedules, handover briefings, coverage maps, escalation, on-call, burnout guard and decision logs.",
+      "commands": [
+        {
+          "name": "panel",
+          "description": "Open the ModShift control center dashboard",
+          "slash": "/modshift panel",
+          "prefix": "!ms",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "duty",
+          "description": "Go on/off duty or show who is on duty now",
+          "slash": "/modshift duty",
+          "prefix": "!duty",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "schedule",
+          "description": "Set, clear or list weekly availability slots",
+          "slash": "/modshift schedule",
+          "prefix": "!ms sc",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "handover",
+          "description": "Build a shift handover briefing card",
+          "slash": "/modshift handover",
+          "prefix": "!msh",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "coverage",
+          "description": "Show the weekly coverage map and detect gaps",
+          "slash": "/modshift coverage",
+          "prefix": "!coverage",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "escalate",
+          "description": "Manage escalation rules and run overdue-case escalation",
+          "slash": "/modshift escalate",
+          "prefix": "!ms e",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "sos",
+          "description": "SOS / second opinion: ping on-call and senior mods with context",
+          "slash": "/modshift sos",
+          "prefix": "!sos",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "break",
+          "description": "Turn break mode on/off or check your burnout status",
+          "slash": "/modshift break",
+          "prefix": "!modbreak",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "report",
+          "description": "Generate the weekly moderator report",
+          "slash": "/modshift report",
+          "prefix": "!modreport",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "decisions",
+          "description": "Log, search and review moderator decision notes",
+          "slash": "/modshift decisions",
+          "prefix": "!ms de",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "settings",
+          "description": "View or change ModShift toggles and thresholds",
+          "slash": "/modshift settings",
+          "prefix": "!ms sett",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "setup",
+          "description": "Configure ModShift roles, channels, timezone and role sync",
+          "slash": "/modshift setup",
+          "prefix": "!ms setu",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "on-call",
+          "description": "Manage the on-call moderator rotation",
+          "slash": "/modshift on-call",
+          "prefix": "!oncall",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "load",
+          "description": "Admin team load report with burnout warnings",
+          "slash": "/modshift load",
+          "prefix": "!modload",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "status",
+          "description": "Quick ModShift health overview",
+          "slash": "/modshift status",
+          "prefix": "!ms st",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "swap",
+          "description": "Request a shift swap with another moderator",
+          "slash": "/modshift swap",
+          "prefix": "!ms sw",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "roster",
+          "description": "List moderators, duty state, schedules and on-call",
+          "slash": "/modshift roster",
+          "prefix": "!ms ro",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "watchlist",
+          "description": "Manage the handover watchlist of repeat users",
+          "slash": "/modshift watchlist",
+          "prefix": "!ms w",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "assign",
+          "description": "Assign a case to an available on-duty moderator",
+          "slash": "/modshift assign",
+          "prefix": "!ms a",
+          "access": "Available subject to command permissions"
+        },
+        {
+          "name": "help",
+          "description": "Show the ModShift command guide",
+          "slash": "/modshift help",
+          "prefix": "!modhelp",
           "access": "Available subject to command permissions"
         }
       ]

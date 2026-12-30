@@ -124,8 +124,8 @@ assert.equal(typeof statsCommands.inspectAfkMessage, 'function');
 const catalog = require('../commands.json');
 assert.equal(addedCats.reduce((n, cat) => n + cat.commands.length, 0), 100, 'Four new categories must add exactly 100 commands');
 assert.equal(addedCats.every(cat => cat.commands.length === 25), true, 'Every new category must contain 25 commands');
-assert.equal(catalog.total, 519, 'Published catalog total must match the implemented command set');
-assert.equal(catalog.categories.length, 26, 'Every command category must be published');
+assert.equal(catalog.total, 539, 'Published catalog total must match the implemented command set');
+assert.equal(catalog.categories.length, 27, 'Every command category must be published');
 for (const entry of catalog.categories) {
   const source = require('../commands/' + entry.name);
   assert.ok(source.commands.length <= 25, entry.name + ' exceeds Discord subcommand limit');
@@ -282,8 +282,8 @@ for (const category of allCommandCategories) {
     routedCommandCount += 1;
   }
 }
-assert.equal(routedCommandCount, 519, 'Every one of the 519 registered commands must have a working full prefix route');
-console.log('All 519 full-name and available short-category prefix routes passed.');
+assert.equal(routedCommandCount, 539, 'Every one of the 539 registered commands must have a working full prefix route');
+console.log('All 539 full-name and available short-category prefix routes passed.');
 
 // Prefix and no-prefix messages share the same command parser after the prefix gate.
 for (const category of allCommandCategories) {
@@ -299,7 +299,7 @@ const helpSource = require('node:fs').readFileSync(require.resolve('../lib/help'
 assert.match(helpSource, /const passes = \(d\) => !d\.owner/, 'Owner-only commands must be excluded from category and search results');
 assert.ok(!helpSource.includes("{ id: 'owner', label: 'Owner' }"), 'Public help filters must not expose an Owner command filter');
 assert.match(helpSource, /if \(d\.owner\) continue;/, 'Owner-only commands must be excluded from help search results');
-for (const category of ['reminders', 'directory', 'engagement', 'devtools', 'antinuke']) {
+for (const category of ['reminders', 'directory', 'engagement', 'devtools', 'antinuke', 'modshift']) {
   assert.ok(helpSource.includes(category), 'Interactive help must include the ' + category + ' category');
 }
 for (const page of ['guide', 'moderation', 'protection', 'permissions', 'premium-guide']) {
@@ -308,7 +308,7 @@ for (const page of ['guide', 'moderation', 'protection', 'permissions', 'premium
 for (const label of ['**Slash**', '**Prefix**', '**No-prefix**', 'Prev page', 'Next page', 'Back to list', 'Find a Uranium command']) {
   assert.ok(helpSource.includes(label), 'Help panel missing interactive command detail: ' + label);
 }
-console.log('All 519 commands expose slash, prefix and no-prefix usage in the interactive help panel.');
+console.log('All 539 commands expose slash, prefix and no-prefix usage in the interactive help panel.');
 
 // Gateway startup must accept shardReady while the full client guild cache hydrates.
 async function testGatewayReadyFallback() {
@@ -396,3 +396,92 @@ for (const [alias,name] of [['antinuke','panel'],['wladd','wl-add'],['wlremove',
   assert.equal(hit.def.name,name);
 }
 console.log('Anti-Nuke command and shortcut checks passed.');
+
+
+// ModShift moderator duty/handover/coverage engine, routes and catalog.
+{
+  const modshift = require('../commands/modshift');
+  const engine = require('../lib/modshift');
+  assert.equal(modshift.commands.length, 20, 'ModShift must register 20 commands');
+  assert.ok(modshift.commands.length <= 25, 'ModShift must stay within the 25 subcommand limit');
+  assert.equal(new Set(modshift.commands.map(x => x.name)).size, modshift.commands.length, 'ModShift command names must be unique');
+  for (const def of modshift.commands) assert.equal(typeof def.run, 'function', 'ModShift command must have an executable handler: ' + def.name);
+  for (const name of ['panel','duty','schedule','handover','coverage','escalate','sos','break','report','decisions','settings','setup','on-call','load','status','swap','roster','watchlist','assign','help']) {
+    assert.ok(modshift.commands.some(x => x.name === name), 'Missing ModShift command: ' + name);
+  }
+  for (const name of ['defaultState','ensureState','parseSlot','slotCovers','addSlot','clearSlots','setDuty','onDutyNow','isOnBreak','startBreak','endBreak','findCoverageGaps','coverageSummary','pendingCases','addEscalationRule','dueEscalations','rotateOnCall','setOnCall','trackHandled','burnoutStatus','teamLoad','addDecision','searchDecisions','similarDecisions','handoverBriefing','weeklyReport','settingSnapshot','applySetting']) {
+    assert.equal(typeof engine[name], 'function', 'ModShift engine missing helper: ' + name);
+  }
+  const modEntry = catalog.categories.find(x => x.name === 'modshift');
+  assert.ok(modEntry, 'Catalog must include the modshift category');
+  assert.equal(modEntry.commands.length, 20, 'Catalog must publish all 20 ModShift commands');
+  assert.equal(prefix.CAT_SHORT.modshift, 'ms', 'ModShift category short form must be ms');
+  for (const def of modshift.commands) {
+    const full = prefix.resolve(prefix.tokenize('modshift ' + def.name));
+    assert.ok(full && full.cat.name === 'modshift' && full.def === def, 'ModShift full route missing: ' + def.name);
+    const compact = prefix.shortOf('modshift', def.name);
+    const compactHit = prefix.resolve(prefix.tokenize(compact));
+    assert.ok(compactHit && compactHit.def === def, 'ModShift short route missing: ' + compact);
+  }
+  for (const [alias, name] of [['modshift','panel'],['ms','panel'],['msh','handover'],['duty','duty'],['handover','handover'],['coverage','coverage'],['sos','sos'],['modbreak','break'],['modreport','report']]) {
+    const hit = prefix.resolve(prefix.tokenize(alias));
+    assert.ok(hit, 'ModShift alias must resolve: ' + alias);
+    assert.equal(hit.cat.name, 'modshift');
+    assert.equal(hit.def.name, name, 'ModShift alias ' + alias + ' should point to ' + name);
+  }
+  assert.equal(prefix.resolve(prefix.tokenize('ms duty')).def.name, 'duty', 'ms category short form must route to duty');
+  assert.equal(prefix.resolve(prefix.tokenize('msh')).def.name, 'handover');
+  // Engine pure checks
+  const st = engine.defaultState();
+  const slots = engine.parseSlot('mon-fri 09:00-17:00');
+  assert.equal(slots.length, 5, 'Weekday slot expands to five days');
+  assert.ok(engine.slotCovers({ day: 1, start: 540, end: 1020 }, 1, 600), 'Slot covers 10:00 Monday');
+  assert.ok(!engine.slotCovers({ day: 1, start: 540, end: 1020 }, 1, 1020), 'Slot end is exclusive');
+  assert.ok(engine.slotCovers({ day: 5, start: 1320, end: 120 }, 6, 60), 'Overnight slot covers next day');
+  engine.addSlot(st, '111111111111111111', 'daily 00:00-24:00', 'UTC');
+  assert.equal(engine.findCoverageGaps(st).length, 0, '24/7 slot must leave no coverage gaps');
+  engine.clearSlots(st, '111111111111111111');
+  assert.equal(engine.findCoverageGaps(st).length, 7, 'Empty schedule has seven daily gaps');
+  engine.addSlot(st, '222222222222222222', 'mon 18:00-22:00', 'UTC');
+  const now = Date.UTC(2026, 11, 28, 19, 0, 0); // Monday 19:00 UTC
+  engine.setDuty(st, '222222222222222222', true, {}, now);
+  assert.equal(engine.onDutyNow(st, now).length, 1, 'Duty state lists moderator on duty');
+  assert.equal(engine.scheduledNow(st, now).length, 1, 'Schedule lists moderator available now');
+  assert.equal(engine.isOnBreak(st, '222222222222222222', now), false);
+  engine.startBreak(st, '222222222222222222', { reason: 'test' }, now);
+  assert.equal(engine.isOnBreak(st, '222222222222222222', now), true);
+  engine.endBreak(st, '222222222222222222');
+  assert.equal(engine.isOnBreak(st, '222222222222222222', now), false);
+  const rule = engine.addEscalationRule(st, { afterMinutes: 30, role: 'senior' });
+  const oldCase = { id: 1, type: 'warn', userId: '333333333333333333', modId: '222222222222222222', at: now - 90 * 60000, reason: 'spam raid' };
+  assert.equal(engine.pendingCases([oldCase], now).length, 1, 'Recent unresolved case is pending');
+  const due = engine.dueEscalations(st, [oldCase], now);
+  assert.equal(due.length, 1, 'Overdue pending case escalates');
+  assert.equal(due[0].rule.id, rule.id);
+  engine.markEscalated(st, 1, rule, now);
+  assert.equal(engine.dueEscalations(st, [oldCase], now + 1000).length, 0, 'Escalation is not repeated immediately');
+  engine.setOnCall(st, '222222222222222222', '333333333333333333', now);
+  st.onCall.rotation = ['222222222222222222', '333333333333333333'];
+  st.onCall.nextRotationAt = now;
+  const rotated = engine.rotateOnCall(st, now + 1000);
+  assert.equal(rotated.rotated, true, 'On-call rotation advances when due');
+  assert.equal(rotated.primary, '333333333333333333');
+  const track = engine.trackHandled(st, '222222222222222222', 'case', now);
+  assert.equal(track.counts.handled, 1);
+  assert.equal(engine.burnoutStatus(st, '222222222222222222', now).handled, 1);
+  assert.ok(engine.teamLoad(st, now).length >= 1);
+  const dec = engine.addDecision(st, { caseId: 1, userId: '222222222222222222', note: 'Spam raid coordinated, banned lead account', tags: 'spam raid' }, now);
+  assert.equal(engine.searchDecisions(st, 'coordinated').length, 1);
+  assert.equal(engine.similarDecisions(st, { type: 'warn', reason: 'spam raid' }, 3)[0].id, dec.id);
+  const brief = engine.handoverBriefing(st, [oldCase], {}, now + 1000);
+  assert.equal(brief.pending.length, 1);
+  const report = engine.weeklyReport(st, [oldCase], now + 1000, 7);
+  assert.equal(report.totalCases, 1);
+  assert.equal(report.mods[0].cases, 1);
+  assert.equal(engine.settingSnapshot(st).timezone, 'UTC');
+  engine.applySetting(st, 'timezone', 'Asia/Kolkata');
+  assert.equal(engine.settingSnapshot(st).timezone, 'Asia/Kolkata');
+  assert.throws(() => engine.applySetting(st, 'timezone', 'Mars/Olympus'), /Unknown timezone/);
+  assert.throws(() => engine.parseSlot('not a slot'), /slot/i);
+  console.log('ModShift command, alias, catalog and engine checks passed.');
+}

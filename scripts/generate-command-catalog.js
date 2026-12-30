@@ -7,7 +7,7 @@ const categoryNames = [
   'member', 'message', 'channel', 'role', 'voice', 'server', 'automod',
   'info', 'music', 'ai', 'premium', 'license', 'utility', 'community',
   'fun', 'servertools', 'support', 'template', 'security', 'application',
-  'stats', 'reminders', 'directory', 'engagement', 'devtools', 'antinuke'
+  'stats', 'reminders', 'directory', 'engagement', 'devtools', 'antinuke', 'modshift'
 ];
 const categories = categoryNames.map((name) => require('../commands/' + name));
 for (const cat of categories) cat.map = new Map(cat.commands.map((c) => [c.name, c]));
