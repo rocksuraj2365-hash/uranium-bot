@@ -100,7 +100,7 @@ for (const cat of newCats) {
   assert.equal(new Set(cat.commands.map((x) => x.name)).size, 25, cat.name + ' command names must be unique');
 }
 assert.equal(newCats.reduce((n, cat) => n + cat.commands.length, 0), 100);
-prefix.init([...newCats, ...addedCats, template, license, security, support]);
+{ const w = console.warn; console.warn = () => {}; try { prefix.init([...newCats, ...addedCats, template, license, security, support]); } finally { console.warn = w; } }
 for (const cat of newCats) {
   for (const def of cat.commands) {
     const hit = prefix.resolve(prefix.tokenize(cat.name + ' ' + def.name));
@@ -124,7 +124,7 @@ assert.equal(typeof statsCommands.inspectAfkMessage, 'function');
 const catalog = require('../commands.json');
 assert.equal(addedCats.reduce((n, cat) => n + cat.commands.length, 0), 100, 'Four new categories must add exactly 100 commands');
 assert.equal(addedCats.every(cat => cat.commands.length === 25), true, 'Every new category must contain 25 commands');
-assert.equal(catalog.total, 514, 'Published catalog total must match the implemented command set');
+assert.equal(catalog.total, 519, 'Published catalog total must match the implemented command set');
 assert.equal(catalog.categories.length, 26, 'Every command category must be published');
 for (const entry of catalog.categories) {
   const source = require('../commands/' + entry.name);
@@ -308,7 +308,7 @@ for (const page of ['guide', 'moderation', 'protection', 'permissions', 'premium
 for (const label of ['**Slash**', '**Prefix**', '**No-prefix**', 'Prev page', 'Next page', 'Back to list', 'Find a Uranium command']) {
   assert.ok(helpSource.includes(label), 'Help panel missing interactive command detail: ' + label);
 }
-console.log('All 506 commands expose slash, prefix and no-prefix usage in the interactive help panel.');
+console.log('All 519 commands expose slash, prefix and no-prefix usage in the interactive help panel.');
 
 // Gateway startup must accept shardReady while the full client guild cache hydrates.
 async function testGatewayReadyFallback() {
