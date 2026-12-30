@@ -1,7 +1,7 @@
 {
   "version": 2,
   "generatedFrom": "commands/*.js at server startup",
-  "generatedAt": "2026-12-30T10:28:17.642Z",
+  "generatedAt": "2026-12-30T10:29:56.919Z",
   "total": 539,
   "categories": [
     {
@@ -3795,7 +3795,7 @@
     },
     {
       "name": "modshift",
-      "description": "Moderator duty shifts, schedules, handover briefings, coverage maps, escalation, on-call, burnout guard and decision logs.",
+      "description": "Moderator duty shifts, handover, coverage, escalation, on-call, burnout guard and decision logs.",
       "commands": [
         {
           "name": "panel",

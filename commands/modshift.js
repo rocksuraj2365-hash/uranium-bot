@@ -717,7 +717,7 @@ async function onButton(i) {
 
 module.exports = {
   name: 'modshift',
-  description: 'Moderator duty shifts, schedules, handover briefings, coverage maps, escalation, on-call, burnout guard and decision logs.',
+  description: 'Moderator duty shifts, handover, coverage, escalation, on-call, burnout guard and decision logs.',
   commands,
   onButton,
 };
