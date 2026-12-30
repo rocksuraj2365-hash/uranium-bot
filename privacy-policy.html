@@ -118,14 +118,14 @@
 <div class="table-wrap"><table><thead><tr><th>Service</th><th>Role in the code</th></tr></thead><tbody>
 <tr><td>Discord</td><td>Bot and dashboard platform; OAuth login, profile and server-list API calls, reports, and in-Discord actions</td></tr>
 <tr><td>Google Gemini API</td><td>AI provider referenced by the code. AI is disabled by default; if an eligible operator enables it after reviewing age and data-use terms, prompts and relevant context are sent to Google's API.</td></tr>
-<tr><td>Render</td><td>Hosting described in the project's deployment files: one web service for this site and one background worker for the bot</td></tr>
+<tr><td>Altare</td><td>Cloud hosting for this website and the Uranium bot service</td></tr>
 <tr><td>SomaFM and Radio Paradise</td><td>Public audio streams listed in the music feature; a server member may also supply a direct audio-stream link</td></tr>
 <tr><td>GIPHY</td><td>Provides an externally hosted decorative animated GIF on the public command-library page. Loading the image makes a request to GIPHY; its own privacy practices apply.</td></tr>
 </tbody></table></div>
 <p>Each provider handles data under its own terms and policies. Uranium does not sell Discord API data or use it for advertising. External media providers may receive normal request metadata such as an IP address and browser information when their content is loaded.</p></section>
 
 <section class="doc-section"><h2>8. Security &mdash; what the code does, and what it does not promise</h2><ul>
-<li>Secrets such as the Discord client secret, bot token, session secret and Gemini API key are read from environment variables. The project README instructs that secrets go in the hosting environment settings, never in GitHub. No secret values are included in these public pages.</li>
+<li>Secrets such as the Discord client secret, bot token, session secret and AI provider key are read from environment variables. The project README instructs that secrets go in the hosting environment settings, never in GitHub. No secret values are included in these public pages.</li>
 <li>Dashboard sessions use the cookie settings described in section 4, OAuth login uses a random state value that is checked on return, and dashboard APIs require a logged-in session.</li>
 <li>Commands check the Discord permissions of the user running them and, where a command defines one, of the bot as well.</li>
 <li><strong>No other security guarantee is made.</strong> The code does not claim encryption of the JSON data file, a persistent or hardened session store, independent audits or certifications. The operator is responsible for securing the host, the data file and all environment secrets. <em>Any stronger security statement needs owner confirmation and must be true of the live deployment first.</em></li>

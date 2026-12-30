@@ -41,6 +41,10 @@ function coverageGrid(blocks, tz) {
   }
   return rows.join('\n') + '\n-# Hours 00–23 · timezone ' + tz;
 }
+function progressBar(percent) {
+  const filled = Math.max(0, Math.min(10, Math.round((Number(percent) || 0) / 10)));
+  return '▰'.repeat(filled) + '▱'.repeat(10 - filled);
+}
 function panelCard(c) {
   const st = stateOf(c);
   const cases = db.g(c.g.id).cases || [];
@@ -51,26 +55,39 @@ function panelCard(c) {
   const pending = M.pendingCases(cases);
   const cov = M.coverageSummary(st);
   const oc = st.onCall;
-  const body = [
+  const header = [
     '# ' + E('load') + ' ModShift Control Center',
-    '-# ' + E('lightning') + ' Moderator duty · handover · coverage · escalation',
-    '',
-    '**' + E('sword') + ' On duty now:** ' + (onDuty.length ? onDuty.map((x) => mention(x.id)).join(', ') : 'nobody'),
-    '**' + E('schedule') + ' Scheduled now:** ' + (scheduled.length ? scheduled.map((x) => mention(x.id)).join(', ') : 'nobody'),
-    '**' + E('alertani') + ' Pending cases:** ' + pending.length + ' · **Escalations due:** ' + due.length,
-    '**' + E('stats') + ' Weekly coverage:** ' + cov.percent + '% · **Gaps:** ' + gaps.length,
-    '**' + E('crown3') + ' On-call:** ' + mention(oc.primary) + (oc.secondary ? ' · backup ' + mention(oc.secondary) : ''),
-    '**' + E('hp') + ' Burnout guard:** ' + (st.settings.burnoutGuard ? 'ON' : 'OFF') + ' · limit ' + st.burnout.limit + ' / shift',
-    '-# Use the buttons below or run /modshift help',
+    '-# ' + E('lightning') + ' Moderator duty · handover · coverage · escalation · ' + (st.enabled === false ? 'PAUSED' : 'ACTIVE'),
+  ].join('\n');
+  const body = [
+    '**' + E('sword') + ' On duty now** · ' + (onDuty.length ? onDuty.map((x) => mention(x.id)).join(', ') : 'nobody'),
+    '**' + E('schedule') + ' Scheduled now** · ' + (scheduled.length ? scheduled.map((x) => mention(x.id)).join(', ') : 'nobody'),
+    '**' + E('alertani') + ' Pending cases** · ' + pending.length + '   **Escalations due** · ' + due.length,
+    '**' + E('crown3') + ' On-call** · ' + mention(oc.primary) + (oc.secondary ? ' · backup ' + mention(oc.secondary) : ''),
+    '**' + E('hp') + ' Burnout guard** · ' + (st.settings.burnoutGuard ? 'ON' : 'OFF') + ' · limit ' + st.burnout.limit + ' / shift',
+  ].join('\n');
+  const coverage = [
+    '## ' + E('stats') + ' Weekly coverage · ' + cov.percent + '%',
+    '`' + progressBar(cov.percent) + '` **' + cov.covered + '/' + cov.total + ' hours** · ' + (gaps.length ? E('alertani') + ' **' + gaps.length + ' gap(s)**' : E('check') + ' no gaps'),
+    '-# Timezone ' + st.timezone + ' · use /modshift coverage for the full weekly map',
   ].join('\n');
   return cv2.message([
+    cv2.text(header),
+    cv2.separator(),
     cv2.text(body),
+    cv2.separator(),
+    cv2.text(coverage),
     cv2.separator(),
     cv2.row([
       cv2.button('modshift:handover', 'Handover', 1, E('hyper')),
       cv2.button('modshift:duty', 'Duty status', 2, E('sword')),
+      cv2.button('modshift:coverage', 'Coverage', 1, E('stats')),
+      cv2.button('modshift:schedule', 'Schedule', 2, E('schedule')),
+    ]),
+    cv2.row([
       cv2.button('modshift:sos', 'SOS', 4, E('alertani')),
       cv2.button('modshift:refresh', 'Refresh', 2, E('load')),
+      cv2.button('modshift:help', 'Help', 2, E('help')),
     ]),
   ], 0x5b8cff);
 }
@@ -687,14 +704,64 @@ async function onButton(i) {
       const st = M.ensureState(db.g(i.guildId));
       const brief = M.handoverBriefing(st, db.g(i.guildId).cases || {});
       st.lastHandoverAt = Date.now(); save();
-      const payload = cv2.ephemeralMessage([cv2.text('# ' + E('hyper') + ' Handover briefing\n' + (brief.pending.length ? 'Pending cases: ' + brief.pending.slice(0, 8).map((x) => '#' + x.id).join(', ') : 'No pending cases.') + '\nRecent actions: ' + brief.recentActions.length + ' · Watchlist: ' + brief.watchlist.length + ' · Coverage: ' + brief.covered + '% · Gaps: ' + brief.gaps.length + '\nOn-call: ' + mention(brief.onCall.primary))]);
+      const payload = cv2.ephemeralMessage([
+        cv2.text('# ' + E('hyper') + ' Handover briefing\n-# ' + mention(brief.onCall.primary) + ' on-call · coverage ' + brief.covered + '%'),
+        cv2.separator(),
+        cv2.text([
+          '**Pending cases** · ' + (brief.pending.length ? brief.pending.slice(0, 8).map((x) => '#' + x.id).join(', ') : 'none'),
+          '**Recent actions** · ' + brief.recentActions.length + '   **Watchlist** · ' + brief.watchlist.length,
+          '**Coverage gaps** · ' + brief.gaps.length,
+        ].join('\n')),
+      ], 0x5b8cff);
       await i.reply(payload);
       return;
     }
     if (action === 'duty') {
       const st = M.ensureState(db.g(i.guildId));
       const on = M.onDutyNow(st);
-      const payload = cv2.ephemeralMessage([cv2.text('# ' + E('sword') + ' On duty now\n' + (on.length ? on.map((x) => mention(x.id)).join(', ') : 'Nobody is on duty right now.'))]);
+      const sched = M.scheduledNow(st);
+      const payload = cv2.ephemeralMessage([
+        cv2.text('# ' + E('sword') + ' Duty status\n-# ' + st.timezone),
+        cv2.separator(),
+        cv2.text('**On duty now**\n' + (on.length ? on.map((x) => mention(x.id) + (x.until ? ' · until ' + fmtTs(x.until) : '')).join('\n') : 'Nobody is on duty right now.') + '\n\n**Scheduled now**\n' + (sched.length ? sched.map((x) => mention(x.id) + ' · ' + M.formatSlot(x.slot)).join('\n') : 'No active schedule slots.')),
+      ], 0x5b8cff);
+      await i.reply(payload);
+      return;
+    }
+    if (action === 'coverage') {
+      const st = M.ensureState(db.g(i.guildId));
+      const cov = M.coverageSummary(st);
+      const gapText = cov.gaps.length ? cov.gaps.slice(0, 8).map((g) => E('alertani') + ' ' + g.label).join('\n') : E('check') + ' No coverage gaps detected.';
+      const payload = cv2.ephemeralMessage([
+        cv2.text('# ' + E('stats') + ' Weekly coverage\n-# ' + progressBar(cov.percent) + ' **' + cov.percent + '%** · ' + cov.covered + '/' + cov.total + ' hours'),
+        cv2.separator(),
+        cv2.text(coverageGrid(cov.blocks, st.timezone)),
+        cv2.separator(),
+        cv2.text('**Gaps**\n' + gapText),
+      ], 0x5b8cff);
+      await i.reply(payload);
+      return;
+    }
+    if (action === 'schedule') {
+      const st = M.ensureState(db.g(i.guildId));
+      const entries = Object.entries(st.slots || {}).filter(([, list]) => list?.length);
+      const text = entries.length
+        ? entries.slice(0, 10).map(([id, list]) => '**' + mention(id) + '** · ' + list.map((slot) => M.formatSlot(slot)).join(', ')).join('\n')
+        : 'No schedules yet. Use `/modshift schedule action:set slot:"mon 18:00-22:00"`.';
+      const payload = cv2.ephemeralMessage([
+        cv2.text('# ' + E('schedule') + ' Weekly schedules\n-# ' + entries.length + ' moderator(s) with availability'),
+        cv2.separator(),
+        cv2.text(text),
+      ], 0x5b8cff);
+      await i.reply(payload);
+      return;
+    }
+    if (action === 'help') {
+      const payload = cv2.ephemeralMessage([
+        cv2.text('# ' + E('help') + ' ModShift quick guide'),
+        cv2.separator(),
+        cv2.text('**Duty** · `/modshift duty action:on duration:4h`\n**Schedule** · `/modshift schedule action:set slot:"mon-fri 09:00-17:00"`\n**Handover** · `/modshift handover`\n**Coverage** · `/modshift coverage`\n**SOS** · `/modshift sos reason:"..."`\n**Break** · `/modshift break action:on duration:30m`\n**Report** · `/modshift report`'),
+      ], 0x5b8cff);
       await i.reply(payload);
       return;
     }

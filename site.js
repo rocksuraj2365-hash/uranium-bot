@@ -1,5 +1,5 @@
 /* Uranium Public Site v3 — shared interactions (vanilla JS, no dependencies)
-   Works on the Express server and on the static surge.sh mirror.
+   Works on the Express server and degrades gracefully when opened as a local file.
    Every network call is wrapped so a missing backend never breaks the page. */
 (function () {
   'use strict';
@@ -187,7 +187,7 @@
       if (text) text.textContent = label;
       if (sub && detail) sub.textContent = detail;
     }
-    if (location.protocol === 'file:') { set('offline', 'Static preview', 'no backend'); return; }
+    if (location.protocol === 'file:') { set('offline', 'Local preview', 'no backend'); return; }
     var timer = setTimeout(function () { set('offline', 'Offline', 'status timeout'); }, 6000);
     fetch('/health', { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })

@@ -4,7 +4,7 @@
   "private": true,
   "main": "server.js",
   "engines": {
-    "node": "26.x"
+    "node": ">=24"
   },
   "scripts": {
     "start": "node server.js",

@@ -55,7 +55,7 @@ Uranium Brain currently uses retrieval over a curated knowledge corpus. It is no
 trained foundation model and does not include model weights or general neural inference.
 Answer quality is limited to its indexed knowledge; unsupported questions should be
 identified rather than fabricated. The adapter does not support tool calling, so AI
-cannot run moderation commands, access GitHub/Render, browse the web, or perform owner
+cannot run moderation commands, access external hosting or developer services, browse the web, or perform owner
 developer actions. Users can still use normal Uranium commands separately, subject to
 Discord permissions.
 

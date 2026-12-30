@@ -3,6 +3,8 @@ const session = require('express-session');
 const crypto = require('crypto');
 const path = require('path');
 const PostgresSessionStore = require('./lib/postgres-session-store');
+const SqliteSessionStore = require('./lib/sqlite-session-store');
+const { loadSessionSecret } = require('./lib/session-secret');
 
 const { DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, SESSION_SECRET, PUBLIC_BASE_URL } = process.env;
 const BASE = (PUBLIC_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -45,11 +47,23 @@ const sessionDatabaseUrl = process.env.SESSION_DATABASE_URL || process.env.DATAB
 const sessionSql = sessionDatabaseUrl
   ? require('postgres')(sessionDatabaseUrl, { max: 2, idle_timeout: 20, connect_timeout: 12, prepare: false, ssl: 'require', connection: { application_name: 'uranium-dashboard-sessions' } })
   : null;
-const sessionStore = sessionSql ? new PostgresSessionStore(sessionSql) : null;
+let sessionStore = null;
+let sessionStoreError = '';
+if (sessionSql) sessionStore = new PostgresSessionStore(sessionSql);
+else {
+  try {
+    const sqliteStore = new SqliteSessionStore();
+    sqliteStore.init();
+    sessionStore = sqliteStore;
+  } catch (error) {
+    sessionStoreError = error.message;
+  }
+}
+const sessionSecret = loadSessionSecret();
 
 app.use(
   session({
-    secret: SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
+    secret: sessionSecret.secret,
     ...(sessionStore ? { store: sessionStore } : {}),
     resave: false,
     saveUninitialized: false,
@@ -57,7 +71,7 @@ app.use(
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
-      secure: BASE.startsWith('https') || String(process.env.RENDER_EXTERNAL_URL || '').startsWith('https://'),
+      secure: 'auto',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     },
   })
@@ -241,13 +255,16 @@ app.use((err, req, res, next) => {
 
 const port = process.env.PORT || 3000;
 async function start() {
-  if (sessionStore) {
+  if (sessionSql) {
     await sessionStore.init();
     console.log('[web] Persistent PostgreSQL session store enabled.');
+  } else if (sessionStore) {
+    console.log('[web] Persistent SQLite session store enabled: ' + sessionStore.file);
   } else {
-    console.warn('[web] DATABASE_URL missing: dashboard sessions use temporary in-memory storage and reset on restart.');
+    console.log('[web] Local SQLite session store unavailable' + (sessionStoreError ? ' (' + sessionStoreError + ')' : '') + '; using in-memory sessions.');
   }
-  if (!SESSION_SECRET) console.warn('[web] SESSION_SECRET missing: sessions will be invalidated whenever this process restarts.');
+  if (sessionSecret.source === 'file') console.log('[web] Persistent local session signing key enabled.');
+  else if (sessionSecret.source === 'ephemeral') console.log('[web] Ephemeral session signing key in use for this process.');
   app.listen(port, () => console.log('Uranium web running on port ' + port));
 }
 start().catch(error => { console.error('[web] Startup failed:', error.message); process.exit(1); });

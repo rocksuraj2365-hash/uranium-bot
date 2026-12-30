@@ -2,9 +2,9 @@
 
 This folder defines the separate Lavalink v4 audio service used by the bot.
 
-## Render service
+## Deployment
 
-The root `render.yaml` adds a Docker web service named `uranium-lavalink`. It uses this Dockerfile and listens on Render's `SERVER_PORT` (10000). Render assigns the public HTTPS/WSS hostname.
+Deploy this folder as a Docker service on your hosting provider (for example Altare). It uses the included Dockerfile, listens on `SERVER_PORT` (default `10000`), and exposes a public HTTPS/WSS hostname.
 
 Set these private variables on the Lavalink service:
 
@@ -30,4 +30,4 @@ The existing SomaFM/Radio Paradise radio player remains available independently.
 
 ## Hosting note
 
-The blueprint uses Render Free to avoid silently choosing a paid plan. Free services can sleep and have limited memory, so they are not a dependable always-on music backend. A paid always-on instance may be needed for reliable 24/7 playback.
+Lavalink is optional and disabled unless `LAVALINK_HOST` and `LAVALINK_PASSWORD` are configured on the bot service. The built-in radio player remains available without it. For reliable 24/7 playback, run the node on an always-on instance with enough memory.

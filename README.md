@@ -16,7 +16,7 @@
 - 🌐 **Web Dashboard** — Discord OAuth2 login, server picker, command library, live server controls and admin stats.
 - 🎵 **Music** — built-in 24/7 radio via `@discordjs/voice` with optional Lavalink v4 backend.
 - 🧠 **Uranium AI** — privacy-first assistant with short per-user memory and Hinglish normalization.
-- 💾 **Persistence** — JSON storage with atomic writes and optional Supabase/PostgreSQL sync.
+- 💾 **Persistence** — zero-config local SQLite storage (sessions + bot state) with automatic JSON migration and optional PostgreSQL sync.
 - ⚙️ **Developer tools** — owner-only, allowlisted repo/file/deploy tools with staged confirmation and secret redaction.
 
 ---
@@ -69,7 +69,9 @@ lib/emojis.js       Application emoji indexing and icon mapping
 lib/modshift.js     ModShift engine
 lib/fortress.js     Anti-raid and AutoMod protection
 lib/antinuke-ui.js  Anti-Nuke control panel
-lib/db.js           JSON + optional PostgreSQL persistence
+lib/db.js           Local SQLite state storage + optional PostgreSQL sync
+lib/sqlite-session-store.js  Zero-config SQLite dashboard session store
+lib/postgres-session-store.js  Optional PostgreSQL dashboard session store
 uranium-ai/         Local Uranium Brain service
 *.html / dash.js    Website, docs and dashboard
 scripts/            Smoke tests and command catalog generator
@@ -79,7 +81,7 @@ scripts/            Smoke tests and command catalog generator
 
 ## 🚀 Running Locally
 
-**Requirements:** Node.js 26+, npm.
+**Requirements:** Node.js 24+ or 26+, npm.
 
 ```bash
 npm install
@@ -116,7 +118,7 @@ Runtime secrets and deployment settings are kept private in your host's environm
 npm test
 ```
 
-Covers database write queue, session store, Components V2 payloads, command catalog and subcommand limits, 539 command routes, prefix shortcuts, Anti-Nuke checks, gateway startup, shared CV2 renderer, AutoMod limits, missing-argument prompts, AI core and AI owner tools.
+Covers database write queue, SQLite/PostgreSQL session stores, local SQLite state persistence, Components V2 payloads, command catalog and subcommand limits, 539 command routes, prefix shortcuts, Anti-Nuke checks, gateway startup, shared CV2 renderer, AutoMod limits, missing-argument prompts, AI core and AI owner tools.
 
 ---
 

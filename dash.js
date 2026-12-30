@@ -7,8 +7,8 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* Static mirrors (e.g. uranium.surge.sh) have no backend: run in clearly-labelled preview mode. */
-  const STATIC_PREVIEW = /(^|\.)surge\.sh$/i.test(location.hostname) || location.protocol === 'file:';
+  /* Local file previews have no backend: run in clearly-labelled preview mode. */
+  const STATIC_PREVIEW = location.protocol === 'file:';
   const LIVE_DASHBOARD = '/dashboard';
 
   const ROUTES = {
@@ -208,7 +208,7 @@
     if (name === 'settings') {
       if (STATIC_PREVIEW) {
         const st = $('#settingsStatus');
-        if (st) st.textContent = 'Preview mode — server settings are read-only on the static mirror. Open the live dashboard to load and save them.';
+        if (st) st.textContent = 'Preview mode — server settings are read-only. Open the live dashboard to load and save them.';
         return;
       }
       if (state.selectedGuildId) {
@@ -386,7 +386,7 @@
       const empty = document.createElement('div');
       empty.className = 'empty-state';
       empty.textContent = STATIC_PREVIEW
-        ? 'Static preview — the live server list needs Discord sign-in on the live dashboard.'
+        ? 'Preview mode — the live server list needs Discord sign-in on the live dashboard.'
         : (state.filter === 'manageable' ? 'No manageable servers match your search.' : 'No servers match your search.');
       box.append(empty);
     } else {
@@ -427,10 +427,10 @@
     if (STATIC_PREVIEW) {
       const side = $('#botStatus'); const text = $('#botStatusText'); const stat = $('#statBot'); const chip = $('#statBotChip'); const botLine = $('#settingsBotLine');
       if (side) { side.classList.add('offline'); }
-      if (text) text.textContent = 'Static preview';
+      if (text) text.textContent = 'Preview mode';
       if (stat) stat.textContent = 'Preview';
-      if (chip) { chip.textContent = 'Static'; chip.className = 'stat-chip'; }
-      if (botLine) botLine.textContent = 'Static mirror — bot status is shown on the live dashboard.';
+      if (chip) { chip.textContent = 'Preview'; chip.className = 'stat-chip'; }
+      if (botLine) botLine.textContent = 'Preview mode — bot status is shown on the live dashboard.';
       state.botOnline = null;
       return;
     }
@@ -629,7 +629,7 @@
 
   async function loadControl(guildId) {
     if (STATIC_PREVIEW) {
-      setSettingsStatus('Preview mode — server settings are read-only on the static mirror. Open the live dashboard to load and save them.', 'err');
+      setSettingsStatus('Preview mode — server settings are read-only. Open the live dashboard to load and save them.', 'err');
       return;
     }
     const guild = state.guilds.find((g) => g.id === guildId);
@@ -1088,7 +1088,7 @@
         if (link) link.href = LIVE_DASHBOARD;
       }
       const sessionUserLine = $('#sessionUserLine');
-      if (sessionUserLine) sessionUserLine.textContent = 'Static preview — sign in on the live dashboard for your Discord profile.';
+      if (sessionUserLine) sessionUserLine.textContent = 'Preview mode — sign in on the live dashboard for your Discord profile.';
       const sessionGuildLine = $('#sessionGuildLine');
       if (sessionGuildLine) sessionGuildLine.textContent = 'Preview mode · live server list needs the Discord login.';
     }

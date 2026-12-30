@@ -873,7 +873,7 @@ table.data td strong { color: var(--text); font-weight: 600; }
   #fx { opacity: 0.45; }
 }
 
-/* Static-mirror notice (surge.sh preview) */
+/* Local preview notice */
 .static-banner { position: relative; z-index: 40; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 10px 16px; font-size: 13px; line-height: 1.4; text-align: center; color: #f4f1ff; background: linear-gradient(90deg, rgba(139,92,246,.35), rgba(34,211,238,.28)); border-bottom: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(12px); }
 .static-banner[hidden] { display: none; }
 .static-banner b { color: var(--lime, #c6ff3d); font-weight: 700; }

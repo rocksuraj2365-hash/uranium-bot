@@ -485,8 +485,8 @@ const onReady = async () => {
   console.log(`✅ Uranium online as ${client.user.tag}`);
   const st = G().config.status; const T = { playing: ActivityType.Playing, watching: ActivityType.Watching, listening: ActivityType.Listening, competing: ActivityType.Competing };
   client.user.setActivity(st ? st.text : '/help • !help', { type: st ? T[st.type] : ActivityType.Watching });
-  if (process.env.ENABLE_GUILD_MEMBERS_INTENT !== 'true') console.warn('⚠️ Welcome/goodbye automation needs the Server Members Intent enabled in Discord Developer Portal and ENABLE_GUILD_MEMBERS_INTENT=true.');
-  if (!contentIntent) console.warn('⚠️ Message Content Intent is OFF: prefix commands only work after @mentioning the bot. Turn it on in the Developer Portal → Bot.');
+  if (process.env.ENABLE_GUILD_MEMBERS_INTENT !== 'true') console.log('[config] Server Members Intent is off; welcome/goodbye automation stays paused until ENABLE_GUILD_MEMBERS_INTENT=true.');
+  if (!contentIntent) console.log('[config] Message Content Intent is off; prefix commands use @mention until it is enabled in the Developer Portal.');
   loadOwners(); emojis.ensure(client); music.startWatch(client); serverBackup.start(client);
   try {
     const rest = new REST({ version: '10' }).setToken(DISCORD_BOT_TOKEN);
@@ -652,7 +652,7 @@ async function loginAndWaitUntilReady(cl, timeoutMs = 45000) {
     } catch (e) {
       const status = e?.status || e?.statusCode || null;
       console.error('[gateway] Discord REST preflight failed:', { status, code: e?.code || null, message: String(e?.message || e) });
-      if (status === 401 || status === 403) console.error('[gateway] Discord rejected the configured bot credentials or access. Check the Render secret in the dashboard; do not paste it into chat.');
+      if (status === 401 || status === 403) console.error('[gateway] Discord rejected the configured bot credentials or access. Check the deployment environment secrets; do not paste credentials into chat.');
     }
   })();
   while (true) {
@@ -664,7 +664,7 @@ async function loginAndWaitUntilReady(cl, timeoutMs = 45000) {
     } catch (e) {
       const message = String(e?.message || e);
       if (withContent && /disallowed intents/i.test(message)) {
-        console.warn('⚠️ Message Content Intent is not enabled in the Developer Portal. Retrying without it...');
+        console.log('[gateway] Message Content Intent is disabled; retrying with mention-only prefix support.');
         try { cl.destroy(); } catch { /* ignore */ }
         if (client === cl) client = null;
         started = false;

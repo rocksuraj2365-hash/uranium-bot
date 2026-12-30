@@ -22,7 +22,7 @@ module.exports = {
         const result = await lavalink.play(c.g, ch.id, query);
         return m(result.queued > 1 ? 'Added to queue' : 'Now playing', `**[${result.track.info?.title || 'Unknown track'}](${result.track.info?.uri || 'https://lavalink.dev'})**\nby **${result.track.info?.author || 'Unknown artist'}**\nConnected in **${ch.name}**`, { fields: [['Queue', `${result.queued} track(s) added • ${Math.max(0, result.queued - 1)} waiting`], ['Tip', 'Use `/music skip` and `/music queue` to control playback.']] });
       }
-      if (c.s('query')) throw new UserError('Lavalink is not configured yet.', 'The owner must add the Lavalink connection variables to Render. Radio stations still work.');
+      if (c.s('query')) throw new UserError('Lavalink is not configured yet.', 'The owner must add the Lavalink connection variables to the deployment environment. Radio stations still work.');
       let st = c.s('station') ? music.byKey(c.s('station')) : null;
       let station = st ? { name: st[1], url: st[2] } : null;
       if (!station && c.s('url')) { if (!/^https?:\/\//i.test(c.s('url'))) throw new UserError('That is not a link', 'Use a direct audio stream link starting with https://'); station = { name: 'Custom stream', url: c.s('url') }; }
