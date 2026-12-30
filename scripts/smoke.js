@@ -485,3 +485,50 @@ console.log('Anti-Nuke command and shortcut checks passed.');
   assert.throws(() => engine.parseSlot('not a slot'), /slot/i);
   console.log('ModShift command, alias, catalog and engine checks passed.');
 }
+
+// Local Discord simulator executes real command handlers and returns CV2 payload sequences.
+async function testSimulator() {
+  const simulator = require('../lib/simulator');
+  const cv2Flag = 1 << 15;
+  const assertCv2 = (result, label) => {
+    assert.ok(result && Array.isArray(result.frames) && result.frames.length > 0, label + ': simulator must return at least one frame');
+    assert.ok(result.final, label + ': simulator must return a final payload');
+    assert.equal(result.final.flags, cv2Flag, label + ': final payload must set the Components V2 flag');
+    assert.deepEqual(result.final.embeds, [], label + ': CV2 payload must not include legacy embeds');
+    assert.equal(result.final.components[0].type, 17, label + ': CV2 payload must use a container');
+    assert.ok(result.final.components[0].components.some((part) => part.type === 10 && part.content), label + ': CV2 payload must include a Text Display');
+  };
+
+  const ping = await simulator.runSimulator('!ping');
+  assertCv2(ping, 'ping');
+  assert.equal(ping.error, null);
+  assert.ok(ping.frames.length >= 2, 'ping should capture loading frames plus the final result');
+  assert.match(ping.final.components[0].components[0].content, /Pong/i, 'ping must show the real Pong result');
+
+  const help = await simulator.runSimulator('!help');
+  assertCv2(help, 'help');
+  assert.equal(help.error, null);
+  assert.ok(JSON.stringify(help.final).includes('CONTROL CENTER'), 'help must render the real help panel');
+
+  const dutyPrompt = await simulator.runSimulator('!ms duty');
+  assertCv2(dutyPrompt, 'ms duty prompt');
+  assert.equal(dutyPrompt.awaitingPrompt, true, 'missing required ms duty action must show the prompt card');
+  assert.ok(JSON.stringify(dutyPrompt.final).includes('One more detail needed'), 'prompt card must ask for the missing detail');
+
+  const duty = await simulator.runSimulator('!ms duty', { answer: 'status' });
+  assertCv2(duty, 'ms duty status');
+  assert.equal(duty.error, null);
+  assert.ok(JSON.stringify(duty.final).includes('ModShift'), 'ms duty status must render a ModShift card');
+
+  const serverinfo = await simulator.runSimulator('!serverinfo');
+  assertCv2(serverinfo, 'serverinfo');
+  assert.ok(JSON.stringify(serverinfo.final).includes('Uranium Demo Server'), 'serverinfo must use the mock guild');
+
+  const unknown = await simulator.runSimulator('!definitely-not-a-command');
+  assertCv2(unknown, 'unknown command');
+  assert.equal(unknown.error, 'unknown_command');
+  assert.ok(JSON.stringify(unknown.final).includes('Unknown command'), 'unknown command must return a friendly error card');
+
+  console.log('Simulator command execution, CV2 payload and prompt checks passed.');
+}
+testSimulator().catch((error) => { console.error(error); process.exitCode = 1; });

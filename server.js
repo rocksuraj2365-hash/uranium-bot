@@ -107,6 +107,8 @@ const pages = {
   '/privacy-policy': 'privacy-policy.html',
   '/verify-user': 'verify-user.html',
   '/interactions': 'interactions.html',
+  '/simulator': 'simulator.html',
+  '/simulator.js': 'simulator.js',
 };
 for (const [route, file] of Object.entries(pages)) {
   app.get(route, (req, res) => {
@@ -120,6 +122,35 @@ for (const [route, file] of Object.entries(pages)) {
 }
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
+let simulatorModule = null;
+function getSimulator() {
+  if (!simulatorModule) simulatorModule = require('./lib/simulator');
+  return simulatorModule;
+}
+
+app.get('/api/simulator/meta', rateLimit({ windowMs: 60000, max: 60 }), (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(getSimulator().meta());
+});
+
+app.post('/api/simulator/run', rateLimit({ windowMs: 60000, max: 40 }), async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return res.status(400).json({ error: 'Request body must be a JSON object.' });
+  if (typeof body.input !== 'string' || !body.input.trim()) return res.status(400).json({ error: 'Provide a command in the input field.' });
+  if (body.input.length > 400) return res.status(400).json({ error: 'Command input is too long (max 400 characters).' });
+  if (body.answer !== undefined && (typeof body.answer !== 'string' || body.answer.length > 300)) return res.status(400).json({ error: 'The answer must be a short text value.' });
+  try {
+    const sim = getSimulator();
+    const result = await sim.runSimulator(body.input, { answer: body.answer, timeoutMs: 9000 });
+    return res.json(result);
+  } catch (error) {
+    console.error('[simulator] run failed:', error?.message || 'Unknown error');
+    const card = getSimulator().errorCard('Simulator error', 'The simulator could not run that command right now.', 'Try again with a shorter command such as `!ping`.');
+    return res.json({ ok: false, input: body.input.slice(0, 400), frames: [{ kind: 'create', at: 0, payload: card }], final: card, awaitingPrompt: false, promptInput: null, error: 'simulator_error', durationMs: 0 });
+  }
+});
 
 app.get('/invite', (req, res) => {
   if (!DISCORD_CLIENT_ID) return res.status(500).send('DISCORD_CLIENT_ID not set');
