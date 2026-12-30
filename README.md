@@ -1,101 +1,123 @@
-# Uranium
+# ☢️ Uranium
 
-Uranium is a Discord bot with an Express website and Discord OAuth2 dashboard.
+**Uranium** is a premium, Components V2–native Discord moderation, security, community and operations bot with its own web dashboard. Built with `discord.js` v14 and Express, it ships **539 commands across 27 command groups** with an animated CV2 interface and 200+ custom application emojis.
 
-## Render services
+> Everything is permission-checked, server-scoped and privacy-first.
 
-- `uranium-bot`: runs `node bot.js`, registers slash commands, handles prefix commands, DMs, AI, and owner-only developer tools. Its small HTTP health endpoint is served on Render's `PORT`.
-- `uranium-web`: runs `node server.js`, serves the website, legal pages, Discord OAuth2 login, and dashboard APIs.
+---
 
-Both services are configured as Render Web Services. Keep their environment variables separate.
+## ✨ Highlights
 
-## Environment variables
+- 🎨 **Ultra-animated Components V2 UI** — every command renders through one shared CV2 renderer with multi-frame loading, staged checklist, live progress bar, rotating tips and premium result cards.
+- 🧩 **200+ custom application emojis** — animated icons for categories, actions, loaders and badges.
+- 🛡️ **Moderation & Security** — warnings, timeouts, kicks, bans, purges, AutoMod, anti-raid **Fortress**, Anti-Nuke with 20+ toggles, TOTP-protected owner sessions and a 100-point security audit.
+- 🕒 **ModShift — Moderator Operations OS** — shifts, on-duty tracking, timezone coverage gaps, handover briefings, escalation/on-call rotation, burnout guard, decision log and weekly mod reports.
+- 🎫 **Tickets & Support** — ticket panels, claim/close/reopen flows and a full support-server template builder.
+- 🌐 **Web Dashboard** — Discord OAuth2 login, server picker, command library, live server controls and admin stats.
+- 🎵 **Music** — built-in 24/7 radio via `@discordjs/voice` with optional Lavalink v4 backend.
+- 🧠 **Uranium AI** — privacy-first assistant with short per-user memory and Hinglish normalization.
+- 💾 **Persistence** — JSON storage with atomic writes and optional Supabase/PostgreSQL sync.
+- ⚙️ **Developer tools** — owner-only, allowlisted repo/file/deploy tools with staged confirmation and secret redaction.
 
-### uranium-bot
-- `DISCORD_BOT_TOKEN`
-- `DISCORD_CLIENT_ID`
-- `GEMINI_API_KEY`
-- `AI_MODEL` (defaults to `gemini-3.8-flash`)
-- `AI_FALLBACK_MODELS` (defaults to `gemini-3.6-flash,gemini-2.5-flash`)
-- `OWNER_IDS`
-- `OWNER_TOTP_SECRET`
-- `GITHUB_TOKEN` (fine-grained PAT; grant only Contents read/write and Metadata read on the two allowlisted Uranium repositories)
-- `RENDER_API_KEY`
+---
 
-### uranium-web
-- `DISCORD_CLIENT_ID`
-- `DISCORD_CLIENT_SECRET`
-- `SESSION_SECRET`
-- `PUBLIC_BASE_URL`
-- `BOT_CONTROL_URL` (set to `https://uranium-bot.onrender.com`)
-- `DASHBOARD_API_SECRET` (same random secret as the bot service)
+## 🧭 Command Groups (27)
 
-Never commit secrets or paste them into Discord or chat. Add them privately in the matching Render service.
+| Group | What it covers |
+|---|---|
+| `member` · `message` · `channel` · `role` · `voice` | Core moderation and server management |
+| `server` · `servertools` · `automod` | Server setup, AutoMod and utilities |
+| `security` · `antinuke` | Fortress, Anti-Nuke and security audits |
+| `modshift` | Moderator shifts, handover, coverage, escalation, burnout guard |
+| `support` · `ticket` · `template` | Tickets and support workflows |
+| `community` · `engagement` · `fun` | Polls, giveaways, events and games |
+| `info` · `stats` · `utility` · `directory` | Information and everyday tools |
+| `music` · `ai` | Radio, Lavalink playback and AI assistant |
+| `premium` · `license` · `reminders` | Licensing and reminders |
+| `application` · `devtools` | Application emojis and owner-only developer tools |
 
-## Owner DM controls
+Every command works as a slash command, a prefix command and with short aliases/short forms. Use `/help` or `!help` for the live, interactive command menu.
 
-- `!owner status`
-- `!owner unlock 123456` (6-digit authenticator code; session lasts 15 minutes)
-- `!owner lock`
-- `!dev confirm 123456` (confirms a staged file write or deployment)
+---
 
-Only the configured owner ID receives developer tools. File writes and deployments require a separate, short-lived confirmation. There is no arbitrary shell execution.
+## 🕒 ModShift
 
-## Discord setup
+Built for large communities where moderation is a team operation, not a single action:
 
-Enable Message Content Intent in the Discord Developer Portal if you want prefix commands and automatic AI replies in a configured server chat channel. Slash commands do not require that intent.
+- `/modshift panel` — interactive control panel
+- `/modshift duty` — who is on duty right now
+- `/modshift schedule` — weekly availability slots with timezone awareness
+- `/modshift handover` — shift handover briefing
+- `/modshift coverage` — weekly coverage map and gap detection
+- `/modshift escalate` · `/modshift sos` — escalation and second opinion
+- `/modshift break` — burnout guard / break mode
+- `/modshift report` · `/modshift load` — mod team analytics
+- `/modshift decisions` — decision log for consistent enforcement
+- Prefix shortcut: `!ms` (plus aliases such as `!duty`, `!handover`, `!coverage`, `!sos`, `!modreport`)
 
-Set the OAuth redirect URI in the Discord Developer Portal to:
+---
 
-`<PUBLIC_BASE_URL>/auth/callback`
+## 🏗️ Architecture
 
-## Notes
+```
+bot.js              Discord gateway, command pipeline, scheduler, control API
+server.js           Express website, OAuth2 login and dashboard APIs
+commands/*.js       27 command groups (539 commands)
+lib/ui2.js          Shared animated Components V2 renderer
+lib/cv2.js          Raw Components V2 payload builders
+lib/emojis.js       Application emoji indexing and icon mapping
+lib/modshift.js     ModShift engine
+lib/fortress.js     Anti-raid and AutoMod protection
+lib/antinuke-ui.js  Anti-Nuke control panel
+lib/db.js           JSON + optional PostgreSQL persistence
+uranium-ai/         Local Uranium Brain service
+*.html / dash.js    Website, docs and dashboard
+scripts/            Smoke tests and command catalog generator
+```
 
-- The website currently uses Express MemoryStore for sessions. Sessions are temporary and will be lost on restart; a persistent PostgreSQL/Redis session store still needs to be provisioned and configured before relying on long-lived production sessions.
-- Bot JSON writes now use atomic replacement and flush on SIGTERM/SIGINT. This reduces partial writes and shutdown loss, but it does not change Render Free's ephemeral-filesystem limitation.
-- Dashboard controls are served through a session-protected web proxy and a bot API protected by `DASHBOARD_API_SECRET`. Set that same secret privately on both Render services before enabling controls.
-- Render Free services can sleep when idle.
+---
 
-## Server Premium access
+## 🚀 Running Locally
 
-Only the bot owner listed in `OWNER_IDS` can grant or revoke Premium access. Grants are scoped to the current Discord server and saved in that server's database record.
+**Requirements:** Node.js 26+, npm.
 
-- `!premium add @member` — grant Premium access in this server (bot owner only).
-- `!premium remove @member` — revoke Premium access (bot owner only).
-- `!premium check [@member]` — check a member's Premium status.
-- Slash equivalents remain `/license grant`, `/license revoke`, and `/license access`.
-- `/license profile` or `!brand` — set Uranium's actual per-server nickname, avatar, banner, and bio, plus the branded embed color.
-- Profile shortcut: `!premium profile` or `!brand`. The `!lic profile` alias remains available.
+```bash
+npm install
+npm start        # web dashboard (server.js)
+npm run bot      # Discord bot (bot.js)
+npm test         # full smoke test suite
+```
 
-Discord supports a bot's own guild-member profile fields separately per server. The command uses Discord's current-member endpoint, so the avatar, banner, bio, and nickname apply only to the server where the command is run. Image links must be direct HTTPS links from Discord's CDN, and images must be 8 MB or smaller. The existing owner-only bot avatar command remains a separate global account setting.
+Runtime secrets and deployment settings are kept private in your host's environment/secret manager — never committed to the repository.
 
-## Prefix customization (free for every server)
+---
 
-Changing Uranium's prefix is not a Premium feature. A server member with Manage Server permission can use `!prefix ?` (or another 1-3 character prefix) or change it in the dashboard. No Premium grant is required.
+## 🔐 Privacy & Safety
 
-## Important: database persistence on Render Free
+- No hardcoded credentials, personal profiles or private service identifiers in source.
+- Destructive actions require Discord permissions and confirmation flows.
+- Owner-only tools are allowlisted, path-safe and redact secrets from output.
+- Sessions are stored server-side; the bot keeps only short-lived, per-user AI memory.
+- See the website pages: **Privacy Policy**, **Terms of Service** and **Support**.
 
-The current bot database is stored in `data/db.json`. Render Free web services use an ephemeral filesystem: local files are lost when the service redeploys, restarts, or spins down. That means server settings, moderation records, and Premium grants stored in this file are not safe for long-term production use. Move this data to a persistent datastore before relying on paid Premium licenses.
+---
 
-## 100 additional prefix commands
+## 📚 Documentation
 
-The bot adds four slash-command groups, each with 25 working commands:
+- `docs/AI_CORE.md` — AI architecture and safety model
+- `lavalink/README.md` — optional music backend
+- Website: docs, command directory, guides and FAQ pages
 
-- `utility`: calculator, text tools, timestamps, Discord ID dates, server/member information, color details and more.
-- `community`: welcome/goodbye setup, rules, introductions, suggestions, FAQs, birthdays and reputation.
-- `fun`: games, trivia, prompts, randomizers and chat challenges.
-- `servertools`: thread controls, scheduled events, channel topics, slowmode, announcements and polls.
+---
 
-Use either the category form (for example, `!utility calculate "(12 + 8) * 3"`, `!community rules`, `!fun rps rock`, `!servertools thread-list`) or the direct command name when it is unique (for example, `!joke`, `!coinflip`, `!server-age`). Category shortcuts are `!ut`, `!cm`, `!fn`, and `!st`. The slash equivalents are grouped under `/utility`, `/community`, `/fun`, and `/servertools`.
+## 🧪 Tests
 
-Welcome and goodbye messages use `{user}`, `{username}`, `{server}`, and `{memberCount}`. To enable automatic join/leave events, turn on **Server Members Intent** in the Discord Developer Portal and set `ENABLE_GUILD_MEMBERS_INTENT=true` on the bot's Render service. This is optional; the commands work without it.
+```bash
+npm test
+```
 
-## Lavalink music backend
+Covers database write queue, session store, Components V2 payloads, command catalog and subcommand limits, 539 command routes, prefix shortcuts, Anti-Nuke checks, gateway startup, shared CV2 renderer, AutoMod limits, missing-argument prompts, AI core and AI owner tools.
 
-The bot can use an optional Lavalink v4 audio node for track search and playback while retaining the built-in 24/7 radio stations. The Render blueprint includes a separate Docker service named `uranium-lavalink`.
+---
 
-Configure the Lavalink service with a private `LAVALINK_SERVER_PASSWORD`. Configure the bot service with `LAVALINK_HOST` (hostname only), `LAVALINK_PORT=443`, `LAVALINK_PASSWORD` (the exact same password), and `LAVALINK_SECURE=true`. Optional provider credentials are documented in [lavalink/README.md](lavalink/README.md).
-
-Use `/music play query:<song or supported link>`, `/music skip`, and `/music queue`. The existing `/music play station:<station>` and 24/7 radio controls remain available. Spotify and Apple Music links are handled by LavaSrc source matching; this does not provide direct Spotify/Apple Music audio streams or bypass DRM. Some providers may require their own API credentials.
-
-The Render Free Lavalink service is for setup/testing only: free instances can sleep and have limited memory, so continuous 24/7 music is not guaranteed.
+<p align="center"><b>☢️ Uranium — moderation, security and community operations, done properly.</b></p>

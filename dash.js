@@ -9,7 +9,7 @@
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Static mirrors (e.g. uranium.surge.sh) have no backend: run in clearly-labelled preview mode. */
   const STATIC_PREVIEW = /(^|\.)surge\.sh$/i.test(location.hostname) || location.protocol === 'file:';
-  const LIVE_DASHBOARD = 'https://uranium-web-production.up.railway.app/dashboard';
+  const LIVE_DASHBOARD = '/dashboard';
 
   const ROUTES = {
     overview: { label: 'Overview', icon: '◈' },

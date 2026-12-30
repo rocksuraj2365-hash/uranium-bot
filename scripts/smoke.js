@@ -39,13 +39,13 @@ let keepAliveInterval = 0;
 let keepAliveTimer = null;
 let keepAliveCleared = false;
 const stopKeepAlive = startRenderKeepAlive({
-  baseUrl: 'https://uranium-bot.onrender.com',
+  baseUrl: 'https://bot.example.com',
   fetchImpl: (url) => { keepAliveUrl = url; return Promise.resolve({ ok: true, status: 200 }); },
   schedule: (callback, delay) => { keepAliveTimer = callback; keepAliveInterval = delay; return { unref() {} }; },
   cancel: () => { keepAliveCleared = true; },
   logger: { info() {}, warn() {} },
 });
-assert.equal(keepAliveUrl, 'https://uranium-bot.onrender.com/health');
+assert.equal(keepAliveUrl, 'https://bot.example.com/health');
 assert.equal(keepAliveInterval, DEFAULT_INTERVAL_MS);
 assert.equal(typeof keepAliveTimer, 'function');
 stopKeepAlive();

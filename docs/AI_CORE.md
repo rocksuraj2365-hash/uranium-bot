@@ -28,14 +28,14 @@ until those checks are complete.
 
 Configure the bot service:
 - `AI_PROVIDER=local`
-- `AI_LOCAL_BASE_URL=https://uranium-ai-cc7f.onrender.com`
+- `AI_LOCAL_BASE_URL=https://your-ai-host.example.com`
 - `AI_LOCAL_MODEL=uranium-brain` (display/configuration label; Brain retrieval does not load model weights)
 - `AI_LOCAL_API_KEY=` (must exactly match `AGENT_API_KEY` on the Uranium AI service)
 - `AI_MEMORY_TTL_MS=1800000`
 - `AI_MEMORY_MESSAGES=8`
 
 Configure the Brain service with a non-empty `AGENT_API_KEY`. The bot's
-`AI_LOCAL_API_KEY` must match it. Keep both values in Render's secret environment
+`AI_LOCAL_API_KEY` must match it. Keep both values in your host's secret environment
 settings only. Never put API keys in Discord, source files, logs or prompts.
 
 ## Safety model

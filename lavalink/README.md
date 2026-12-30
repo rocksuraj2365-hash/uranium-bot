@@ -15,7 +15,7 @@ Set these private variables on the Lavalink service:
 
 Set the matching bot-service variables:
 
-- `LAVALINK_HOST`: hostname only, for example `uranium-lavalink.onrender.com` (no scheme).
+- `LAVALINK_HOST`: hostname only, for example `your-lavalink-host.example.com` (no scheme).
 - `LAVALINK_PORT`: `443`.
 - `LAVALINK_PASSWORD`: exactly the same value as `LAVALINK_SERVER_PASSWORD`.
 - `LAVALINK_SECURE`: `true`.
