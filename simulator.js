@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
   const messagesEl = $('#messages');
   const form = $('#composer');
   const input = $('#commandInput');
@@ -447,6 +448,23 @@
   }
 
   form.addEventListener('submit', (event) => { event.preventDefault(); sendCommand(input.value); });
+
+  /* ---------- Mobile channel drawer ---------- */
+  const shell = document.querySelector('.sim-shell');
+  const openDrawerBtn = $('#openDrawer');
+  const closeDrawerBtn = $('#closeDrawer');
+  const drawerOverlay = $('#drawerOverlay');
+  function setDrawer(open) {
+    if (!shell) return;
+    shell.classList.toggle('drawer-open', open);
+    if (openDrawerBtn) openDrawerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) closeDrawerBtn?.focus?.({ preventScroll: true });
+  }
+  if (openDrawerBtn) openDrawerBtn.addEventListener('click', () => setDrawer(!shell.classList.contains('drawer-open')));
+  if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', () => { setDrawer(false); openDrawerBtn?.focus?.({ preventScroll: true }); });
+  if (drawerOverlay) drawerOverlay.addEventListener('click', () => setDrawer(false));
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && shell?.classList.contains('drawer-open')) setDrawer(false); });
+  $$('.sidebar [data-fill]').forEach((el) => el.addEventListener('click', () => setDrawer(false)));
   document.querySelectorAll('[data-fill]').forEach((el) => {
     el.addEventListener('click', () => sendCommand(el.getAttribute('data-fill')));
   });

@@ -59,10 +59,10 @@
     </section>
     <section class="section" style="padding-top:22px">
       <div class="container">
-        <div class="premium-status reveal" role="status" id="payModeBanner"><span>Checking payment status…</span></div>
+        <div class="premium-status" role="status" id="payModeBanner"><span>Checking payment status…</span></div>
 
         <section aria-label="Premium plans">
-          <div class="plan-grid" id="planGrid" aria-live="polite"></div>
+          <div class="plan-grid" id="planGrid" aria-live="polite"><p class="small muted">Loading plans…</p></div>
         </section>
 
         <section id="checkout" class="checkout-wrap" hidden aria-live="polite">
@@ -78,7 +78,7 @@
 
             <div id="checkoutLogin" class="checkout-step" hidden>
               <p>Log in with Discord to create an order and receive your access instantly after verification.</p>
-              <a class="btn btn-primary" href="/login">Login with Discord</a>
+              <a class="btn btn-primary" href="/login?next=%2Fpremium">Login with Discord</a>
             </div>
 
             <div id="checkoutBody" hidden>

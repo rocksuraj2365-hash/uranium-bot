@@ -30,6 +30,8 @@ const store = require('../lib/payment-store');
     }
     const adminPage = await fetch(base + '/admin', { redirect: 'manual' });
     assert.ok([301, 302, 303, 307, 403].includes(adminPage.status), '/admin must require login (got ' + adminPage.status + ')');
+    const sess = await (await fetch(base + '/api/session')).json();
+    assert.strictEqual(sess.user, null, 'logged-out session must return user:null without 401');
     const cfg = await (await fetch(base + '/api/payment/config')).json();
     assert.strictEqual(cfg.upi.id, 'smoke@upi'); assert.strictEqual(cfg.upi.configured, true);
     assert.strictEqual(cfg.gateway_enabled, true); assert.strictEqual(cfg.plans.length, 4);

@@ -166,10 +166,15 @@ app.get('/invite', (req, res) => {
   res.redirect('https://discord.com/oauth2/authorize?' + p);
 });
 
+function safeNext(value) {
+  const v = String(value || '');
+  return /^\/(?!\/)[A-Za-z0-9_\-./?=&%]*$/.test(v) && v.length <= 120 ? v : '';
+}
 app.get('/login', (req, res) => {
   if (!DISCORD_CLIENT_ID) return res.status(500).send('DISCORD_CLIENT_ID not set');
   const state = crypto.randomBytes(16).toString('hex');
   req.session.oauthState = state;
+  req.session.returnTo = safeNext(req.query.next);
   const p = new URLSearchParams({
     client_id: DISCORD_CLIENT_ID,
     response_type: 'code',
@@ -215,10 +220,12 @@ app.get('/auth/callback', async (req, res) => {
     }));
     // Rotate the session ID after authentication to prevent session fixation.
     await new Promise((resolve, reject) => req.session.regenerate(error => error ? reject(error) : resolve()));
+    const returnTo = safeNext(req.session.returnTo);
     req.session.user = safeUser;
     req.session.guilds = safeGuilds;
+    delete req.session.returnTo;
     await new Promise((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
-    res.redirect('/dashboard');
+    res.redirect(returnTo || '/dashboard');
   } catch (err) {
     console.error(err);
     res.status(500).send('Login failed. Please try again.');
@@ -231,6 +238,7 @@ function requireAuth(req, res, next) {
 }
 
 app.get('/api/me', requireAuth, (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json(req.session.user); });
+app.get('/api/session', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json({ user: req.session.user || null }); });
 function requireAdmin(req, res, next) {
   if (!req.session.user) return res.status(401).json({ error: 'Not logged in' });
   const admins = new Set((process.env.ADMIN_DISCORD_IDS || process.env.OWNER_IDS || '').split(/[\s,]+/).filter(Boolean));
@@ -265,7 +273,7 @@ function publicOrder(o) {
   return {
     id: o.id, user_id: o.userId, plan: o.plan, plan_name: plan?.name || o.plan, amount_inr: o.amountInr, status: o.status, utr: o.utr,
     provider: o.provider, created_at: o.createdAt, verified_at: o.verifiedAt, granted: o.granted,
-    guild_id: o.guildId, expires_at: o.expiresAt || null, note: o.note || null,
+    guild_id: o.guildId, expires_at: (o.verifiedAt && plan && plan.days) ? o.verifiedAt + plan.days * 86400000 : null, note: o.note || null,
   };
 }
 function safeEqualStr(a, b) {
