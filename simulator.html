@@ -35,8 +35,9 @@
     .sim-badge { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; background: rgba(240,178,50,.15); color: var(--yellow); border: 1px solid rgba(240,178,50,.35); border-radius: 6px; padding: 3px 6px; white-space: nowrap; }
     .channels { flex: 1; overflow-y: auto; padding: 12px 8px; }
     .ch-group { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; padding: 8px 8px 4px; display: flex; justify-content: space-between; }
-    .ch { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 6px; color: var(--muted); cursor: pointer; font-weight: 500; text-decoration: none; }
+    .ch { display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 8px; border-radius: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; font-weight: 500; text-align: left; text-decoration: none; }
     .ch:hover { background: var(--bg-4); color: var(--text); }
+    .ch:focus-visible { outline: 2px solid var(--blurple); outline-offset: 1px; }
     .ch.active { background: var(--bg-4); color: var(--text-strong); }
     .ch .hash { font-size: 19px; color: #80848e; line-height: 1; }
     .side-links { padding: 12px; border-top: 1px solid #232428; display: grid; gap: 8px; }
@@ -225,11 +226,11 @@
         <div class="ch-group">Voice Channels</div>
         <span class="ch" style="cursor:default"><span class="hash">🔊</span> General Voice</span>
         <div class="ch-group" style="margin-top:10px">Try these</div>
-        <span class="ch" data-fill="!ping" style="cursor:pointer"><span class="hash">›</span> !ping</span>
-        <span class="ch" data-fill="!help" style="cursor:pointer"><span class="hash">›</span> !help</span>
-        <span class="ch" data-fill="!ms duty status" style="cursor:pointer"><span class="hash">›</span> !ms duty status</span>
-        <span class="ch" data-fill="!serverinfo" style="cursor:pointer"><span class="hash">›</span> !serverinfo</span>
-        <span class="ch" data-fill="!ban @Nova spamming" style="cursor:pointer"><span class="hash">›</span> !ban @Nova spamming</span>
+        <button class="ch" type="button" data-fill="!ping"><span class="hash">›</span> !ping</button>
+        <button class="ch" type="button" data-fill="!help"><span class="hash">›</span> !help</button>
+        <button class="ch" type="button" data-fill="!ms duty status"><span class="hash">›</span> !ms duty status</button>
+        <button class="ch" type="button" data-fill="!serverinfo"><span class="hash">›</span> !serverinfo</button>
+        <button class="ch" type="button" data-fill="!ban @Nova spamming"><span class="hash">›</span> !ban @Nova spamming</button>
       </nav>
       <div class="side-links">
         <a href="/commands">← Browse all 539 commands</a>

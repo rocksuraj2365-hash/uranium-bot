@@ -245,10 +245,13 @@
   async function loadProfile() {
     if (STATIC_PREVIEW) return;
     try {
-      const me = await fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' });
-      if (me.status === 401 || me.status === 403) { location.href = '/login'; return; }
-      if (!me.ok) throw new Error('Could not load your Discord profile.');
-      state.user = await me.json();
+      // Check the public session endpoint first so logged-out visitors are sent to
+      // login without triggering a noisy 401 from /api/me in the console.
+      const sessionRes = await fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' });
+      if (!sessionRes.ok) throw new Error('Could not check your login session.');
+      const sessionData = await sessionRes.json().catch(() => ({}));
+      if (!sessionData.user) { location.href = '/login?next=%2Fdashboard'; return; }
+      state.user = sessionData.user;
       applyProfile();
     } catch (err) {
       toast(err.message || 'Could not load your profile.', 'err');
@@ -652,7 +655,7 @@
   function populateSelects() {
     const channels = (state.controlChannels || []).map((ch) => ({ id: ch.id, label: (ch.type === 2 ? '🔊 ' : '# ') + ch.name }));
     const roles = (state.controlRoles || []).map((r) => ({ id: r.id, label: '@' + r.name }));
-    $$('#settingsForm select[data-ch="text"], #settingAIChannel, #settingModlog').forEach((el) => {
+    $$('#settingsForm select[data-ch]').forEach((el) => {
       const current = el.value;
       const isRole = el.dataset.ch === 'role';
       const placeholder = el.querySelector('option')?.textContent || (isRole ? 'Not set' : 'Disabled');

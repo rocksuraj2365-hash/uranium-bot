@@ -118,7 +118,7 @@
     span.textContent = emoji.name || '';
     return span;
   }
-  function handleButton(component) {
+  function handleButton(component, sourceEl) {
     const customId = String(component.custom_id || '');
     if (Number(component.style) === 5) {
       const href = safeUrl(component.url);
@@ -127,7 +127,7 @@
       return;
     }
     if (customId.startsWith('dismiss:')) {
-      const msg = document.querySelector('.msg.is-bot:last-of-type');
+      const msg = (sourceEl && sourceEl.closest && sourceEl.closest('.msg')) || document.querySelector('.msg.is-bot:last-of-type');
       if (msg) { msg.style.transition = 'opacity .18s'; msg.style.opacity = '0'; setTimeout(() => msg.remove(), 180); }
       toast('Result dismissed.');
       return;
@@ -150,7 +150,7 @@
       btn.appendChild(span);
     }
     if (!component.label && !component.emoji) btn.textContent = 'Button';
-    btn.addEventListener('click', () => handleButton(component));
+    btn.addEventListener('click', () => handleButton(component, btn));
     return btn;
   }
   function renderComponent(component) {

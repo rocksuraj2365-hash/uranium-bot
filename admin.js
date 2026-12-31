@@ -12,7 +12,7 @@
   async function api(url, opts) {
     const r = await fetch(url, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opts || {}));
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || ('Request failed (' + r.status + ')'));
+    if (!r.ok) { const e = new Error(d.error || ('Request failed (' + r.status + ')')); e.status = r.status; throw e; }
     return d;
   }
   function bump(id, value) { const el = $(id); if (!el) return; if (el.textContent !== String(value)) { el.textContent = value; el.closest('.stat')?.classList.remove('pulse'); void el.offsetWidth; el.closest('.stat')?.classList.add('pulse'); } }
@@ -127,7 +127,10 @@
   async function refreshAll() {
     if (state.busy) return; state.busy = true;
     try { await Promise.all([loadStats(), loadPayments()]); await loadActivity(); showError(''); }
-    catch (e) { showError(e.message); }
+    catch (e) {
+      showError(e.message);
+      if (e.status === 401 || e.status === 403) { clearInterval(state.timer); state.timer = null; }
+    }
     finally { state.busy = false; $('refresh').disabled = false; }
   }
   async function boot() {
@@ -137,7 +140,10 @@
       if (!me.ok) throw new Error('Login expired. Sign in again.');
       const u = await me.json(); $('welcome').textContent = 'Signed in as ' + (u.username || 'owner') + ' • ' + u.id;
       await refreshAll();
-    } catch (e) { showError(e.message); }
+    } catch (e) {
+      showError(e.message);
+      if (e.status === 401 || e.status === 403) { clearInterval(state.timer); state.timer = null; return; }
+    }
     finally { $('refresh').disabled = false; }
     clearInterval(state.timer); state.timer = setInterval(() => { if (!document.hidden) refreshAll(); }, 8000);
   }

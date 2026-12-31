@@ -1,13 +1,14 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const PAGE_SIZE = 30;
-  const state = { categories: [], page: 0, category: 'all', query: '' };
+  const state = { categories: [], page: 0, category: 'all', query: '', failed: false };
   const icons = { member:'👤', message:'💬', channel:'📺', role:'🏷️', voice:'🔊', server:'🏰', automod:'🛡️', info:'ℹ️', music:'🎵', ai:'🤖', premium:'💎', license:'🔑', utility:'🧮', community:'🌐', fun:'🎮', servertools:'🧰', support:'📨', template:'🧩', security:'🛡️', application:'📝', stats:'📊', reminders:'⏰', directory:'🗂️', engagement:'📈', devtools:'🛠️', antinuke:'🚨', modshift:'🕒' };
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   function allCommands() {
     return state.categories.flatMap(category => category.commands.map(command => ({ ...command, category: category.name, categoryDescription: category.description })));
   }
   function render() {
+    if (state.failed) return;
     const grid = $('publicCommandGrid');
     const query = state.query.trim().toLowerCase();
     const filtered = allCommands().filter(command =>
@@ -55,8 +56,11 @@
       $('publicCommandSummary').textContent = (data.total || allCommands().length) + ' commands across ' + state.categories.length + ' categories • generated from the current command source files';
       render();
     } catch (error) {
+      state.failed = true;
       $('publicCommandSummary').textContent = error.message || 'Could not load commands.';
       $('publicCommandGrid').innerHTML = '<div class="empty-state">The command catalog is temporarily unavailable. Please refresh the page.</div>';
+      ['publicCommandSearch', 'publicCommandCategory', 'publicCommandPrev', 'publicCommandNext'].forEach(id => { const el = $(id); if (el) el.disabled = true; });
+      const count = $('publicCommandCount'); if (count) count.textContent = 'Unavailable';
     }
   }
   $('publicCommandSearch').addEventListener('input', event => { state.query = event.target.value; state.page = 0; render(); });
