@@ -263,7 +263,7 @@ function originOk(req) {
 function publicOrder(o) {
   const plan = payments.getPlan(o.plan);
   return {
-    id: o.id, plan: o.plan, plan_name: plan?.name || o.plan, amount_inr: o.amountInr, status: o.status, utr: o.utr,
+    id: o.id, user_id: o.userId, plan: o.plan, plan_name: plan?.name || o.plan, amount_inr: o.amountInr, status: o.status, utr: o.utr,
     provider: o.provider, created_at: o.createdAt, verified_at: o.verifiedAt, granted: o.granted,
     guild_id: o.guildId, expires_at: o.expiresAt || null, note: o.note || null,
   };
@@ -479,6 +479,66 @@ app.post('/api/admin/payments/:id/:action', requireAdminOrSecret, async (req, re
     return res.json({ ok: true, order: publicOrder(updated) });
   } catch (error) { console.error('[payments] admin action failed:', error.message); res.status(500).json({ error: 'Action failed.' }); }
 });
+/* ================= Owner admin console (flags, broadcast, activity) ================= */
+async function forwardOwner(req, res, pathSuffix, method = 'GET', body = null) {
+  const base = String(process.env.BOT_CONTROL_URL || '').replace(/\/$/, '');
+  const secret = process.env.DASHBOARD_API_SECRET;
+  if (!base || !secret) return res.status(503).json({ error: 'Bot connection is not configured.' });
+  try {
+    const r = await fetch(base + pathSuffix, {
+      method, headers: { 'x-dashboard-secret': secret, 'x-owner-user-id': req.session.user.id, ...(body ? { 'content-type': 'application/json' } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(method === 'POST' && pathSuffix === '/owner/broadcast' ? 120000 : 20000),
+    });
+    const data = await r.json().catch(() => ({ error: 'The bot returned an unreadable response.' }));
+    return res.status(r.status).json(data);
+  } catch (error) {
+    return res.status(502).json({ error: error.name === 'TimeoutError' || error.name === 'AbortError' ? 'The bot took too long to respond.' : 'Could not connect to the bot service.' });
+  }
+}
+app.get('/api/admin/flags', requireAdmin, (req, res) => forwardOwner(req, res, '/owner/flags', 'GET'));
+app.put('/api/admin/flags', requireAdmin, (req, res) => {
+  if (!originOk(req)) return res.status(403).json({ error: 'Request origin check failed.' });
+  const b = req.body && typeof req.body === 'object' ? req.body : {};
+  const body = {};
+  for (const k of ['maintenance', 'musicEnabled']) if (b[k] !== undefined) body[k] = b[k];
+  if (b.maintenanceMessage !== undefined) body.maintenanceMessage = String(b.maintenanceMessage).slice(0, 300);
+  return forwardOwner(req, res, '/owner/flags', 'POST', body);
+});
+app.post('/api/admin/broadcast', requireAdmin, (req, res) => {
+  if (!originOk(req)) return res.status(403).json({ error: 'Request origin check failed.' });
+  const b = req.body && typeof req.body === 'object' ? req.body : {};
+  const message = String(b.message || '').trim();
+  if (!message || message.length > 1500) return res.status(400).json({ error: 'Message must be 1 to 1500 characters.' });
+  if (b.guildId && !/^\d{17,20}$/.test(String(b.guildId))) return res.status(400).json({ error: 'Invalid server ID.' });
+  return forwardOwner(req, res, '/owner/broadcast', 'POST', { message, guildId: b.guildId ? String(b.guildId) : null });
+});
+app.post('/api/admin/guilds/:guildId/leave', requireAdmin, (req, res) => {
+  if (!originOk(req)) return res.status(403).json({ error: 'Request origin check failed.' });
+  if (!/^\d{17,20}$/.test(req.params.guildId)) return res.status(400).json({ error: 'Invalid server ID.' });
+  return forwardOwner(req, res, '/owner/guild/' + req.params.guildId + '/leave', 'POST', {});
+});
+app.get('/api/admin/activity', requireAdmin, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  let activity = [];
+  try {
+    const base = String(process.env.BOT_CONTROL_URL || '').replace(/\/$/, '');
+    const secret = process.env.DASHBOARD_API_SECRET;
+    if (base && secret) {
+      const r = await fetch(base + '/owner/activity', { headers: { 'x-dashboard-secret': secret, 'x-owner-user-id': req.session.user.id }, signal: AbortSignal.timeout(12000) });
+      if (r.ok) { const d = await r.json(); if (Array.isArray(d.activity)) activity = d.activity; }
+    }
+  } catch { /* bot offline: fall back to payment activity */ }
+  try {
+    const orders = await paymentStore.allOrders(30);
+    for (const o of orders) {
+      if (o.status === 'pending') continue;
+      activity.push({ at: o.verifiedAt || o.createdAt, type: 'payment', text: 'Order ' + o.id + ' · ' + o.plan + ' · ₹' + o.amountInr + ' · ' + o.status + (o.utr ? ' · UTR ' + o.utr : ''), by: o.verifiedBy || o.userId });
+    }
+  } catch { /* ignore */ }
+  activity.sort((a, b) => (b.at || 0) - (a.at || 0));
+  res.json({ activity: activity.slice(0, 80), flags: await (async () => { try { const base = String(process.env.BOT_CONTROL_URL || '').replace(/\/$/, ''); const secret = process.env.DASHBOARD_API_SECRET; const r = await fetch(base + '/owner/flags', { headers: { 'x-dashboard-secret': secret, 'x-owner-user-id': req.session.user.id }, signal: AbortSignal.timeout(8000) }); if (r.ok) return (await r.json()).flags; } catch { /* ignore */ } return null; })() });
+});
+
 app.get('/api/internal/entitlements', (req, res) => {
   if (!secretHeaderOk(req)) return res.status(401).json({ error: 'Unauthorized' });
   paymentStore.allActiveEntitlements().then((list) => res.json({ entitlements: list.map((e) => ({ userId: e.userId, guildId: e.guildId, plan: e.plan, grants: e.grants, expiresAt: e.expiresAt })) })).catch(() => res.status(500).json({ error: 'Could not load entitlements.' }));

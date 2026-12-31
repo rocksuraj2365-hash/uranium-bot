@@ -24,6 +24,7 @@ const waitForGatewayReady = require('./lib/gateway-ready');
 const { startRenderKeepAlive } = require('./lib/render-keepalive');
 const automod = require('./lib/automod');
 const guildSettings = require('./lib/guild-settings');
+const invite = require('./lib/invite');
 const { UserError, permName } = require('./lib/util');
 
 const { DISCORD_BOT_TOKEN, DISCORD_CLIENT_ID, DEV_GUILD_ID, PORT } = process.env;
@@ -52,6 +53,21 @@ function allowApiRequest(req, res, limit = 45) {
   if (bucket.count > limit) { sendJson(res, 429, { error: 'Too many requests. Wait a minute and retry.' }); return false; }
   return true;
 }
+function collectActivity() {
+  const out = [];
+  try {
+    const g = G();
+    if (client) for (const guild of client.guilds.cache.values()) {
+      const rec = db.g(guild.id);
+      for (const a of (rec.settingsAudit || []).slice(-10)) out.push({ at: a.at, type: 'settings', guildId: guild.id, guild: guild.name, text: 'Settings updated (' + (a.changed || []).slice(0, 6).join(', ') + ')', by: a.by || 'dashboard' });
+    }
+    if (g.activity && Array.isArray(g.activity)) out.push(...g.activity.slice(-80));
+  } catch (e) { console.error('[owner] activity collect failed:', e.message); }
+  return out.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 60);
+}
+function logActivity(entry) {
+  try { const g = G(); g.activity ||= []; g.activity.push({ at: Date.now(), ...entry }); g.activity = g.activity.slice(-200); db.save(); } catch { /* ignore */ }
+}
 if (PORT) http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (req.method === 'GET' && url.pathname === '/health') return sendJson(res, 200, { status: 'ok', ready: started });
@@ -72,7 +88,10 @@ if (PORT) http.createServer(async (req, res) => {
       caseCount: servers.reduce((sum, g) => sum + g.caseCount, 0),
       warnCount: servers.reduce((sum, g) => sum + g.warnCount, 0),
       databaseGuildRecords: servers.length, pingMs: client.ws.ping >= 0 ? client.ws.ping : null,
-      uptimeSeconds: process.uptime(), memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024), servers
+      uptimeSeconds: process.uptime(), memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024), servers,
+      botUser: { id: client.user?.id || null, tag: client.user?.tag || null, avatar: client.user?.displayAvatarURL?.({ extension: 'png', size: 128 }) || null },
+      flags: G().config.flags || { maintenance: false, maintenanceMessage: '', musicEnabled: true },
+      storage: { mode: process.env.DATABASE_URL ? 'postgres' : 'sqlite' },
     });
   }
   if (req.method === 'POST' && url.pathname === '/control/entitlement') {
@@ -96,6 +115,71 @@ if (PORT) http.createServer(async (req, res) => {
     db.save();
     console.log('[payments] Entitlement ' + (active ? 'granted' : 'revoked') + ':', { userId: uid, guildId: gid || null, grants });
     return sendJson(res, 200, { ok: true });
+  }
+  const ownerOnly = (res) => {
+    const secret = process.env.DASHBOARD_API_SECRET;
+    if (!secret || !safeEqual(req.headers['x-dashboard-secret'], secret)) { sendJson(res, 401, { error: 'Unauthorized dashboard request' }); return false; }
+    if (!isOwner(String(req.headers['x-owner-user-id'] || ''))) { sendJson(res, 403, { error: 'Owner access only' }); return false; }
+    return true;
+  };
+  const readJsonBody = async (res, limit = 16000) => {
+    let raw = '';
+    for await (const chunk of req) { raw += chunk.toString('utf8'); if (Buffer.byteLength(raw, 'utf8') > limit) { sendJson(res, 413, { error: 'Request too large' }); return null; } }
+    try { const parsed = JSON.parse(raw || '{}'); return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null; } catch { sendJson(res, 400, { error: 'Invalid JSON request body.' }); return null; }
+  };
+  if (url.pathname === '/owner/flags' && ['GET', 'POST'].includes(req.method)) {
+    if (!allowApiRequest(req, res, 30) || !ownerOnly(res)) return;
+    const flags = (G().config.flags ||= { maintenance: false, maintenanceMessage: '', musicEnabled: true });
+    if (req.method === 'GET') return sendJson(res, 200, { flags });
+    const body = await readJsonBody(res); if (!body) return;
+    if (body.maintenance !== undefined) { if (typeof body.maintenance !== 'boolean') return sendJson(res, 400, { error: 'maintenance must be true or false' }); flags.maintenance = body.maintenance; }
+    if (body.musicEnabled !== undefined) { if (typeof body.musicEnabled !== 'boolean') return sendJson(res, 400, { error: 'musicEnabled must be true or false' }); flags.musicEnabled = body.musicEnabled; }
+    if (body.maintenanceMessage !== undefined) flags.maintenanceMessage = String(body.maintenanceMessage || '').slice(0, 300);
+    db.save();
+    logActivity({ type: 'flags', text: 'Feature flags updated: maintenance=' + (flags.maintenance ? 'on' : 'off') + ', music=' + (flags.musicEnabled === false ? 'off' : 'on') });
+    console.log('[owner] Flags updated:', { maintenance: flags.maintenance, musicEnabled: flags.musicEnabled });
+    return sendJson(res, 200, { ok: true, flags });
+  }
+  if (url.pathname === '/owner/broadcast' && req.method === 'POST') {
+    if (!allowApiRequest(req, res, 10) || !ownerOnly(res)) return;
+    if (!client || !started) return sendJson(res, 503, { error: 'Bot is not ready yet.' });
+    const body = await readJsonBody(res); if (!body) return;
+    const message = String(body.message || '').trim();
+    if (!message || message.length > 1500) return sendJson(res, 400, { error: 'Message must be 1 to 1500 characters.' });
+    const onlyGuild = body.guildId ? String(body.guildId) : null;
+    if (onlyGuild && !/^\d{17,20}$/.test(onlyGuild)) return sendJson(res, 400, { error: 'Invalid guild ID.' });
+    const targets = onlyGuild ? [client.guilds.cache.get(onlyGuild)].filter(Boolean) : [...client.guilds.cache.values()];
+    if (onlyGuild && !targets.length) return sendJson(res, 404, { error: 'The bot is not in that server.' });
+    const cv2 = require('./lib/cv2');
+    let sent = 0, failed = 0; const details = [];
+    for (const g of targets) {
+      try {
+        let ch = g.systemChannel && g.systemChannel.permissionsFor?.(g.members.me)?.has?.('SendMessages') ? g.systemChannel : null;
+        if (!ch) { const list = [...g.channels.cache.values()].filter((c) => c.type === 0 && c.permissionsFor?.(g.members.me)?.has?.('SendMessages')).sort((a, b) => a.rawPosition - b.rawPosition); ch = list[0] || null; }
+        if (!ch) { failed++; details.push({ guildId: g.id, error: 'no sendable channel' }); continue; }
+        const card = cv2.message([cv2.text('# ☢️ Announcement from Uranium\n' + message), cv2.separator(), cv2.text('-# Sent by the Uranium team')], 0x8b5cf6);
+        await ch.send({ ...card, allowedMentions: { parse: [] } });
+        sent++;
+      } catch (error) { failed++; details.push({ guildId: g.id, error: String(error?.message || error).slice(0, 120) }); }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    logActivity({ type: 'broadcast', text: 'Broadcast sent to ' + sent + '/' + targets.length + ' server(s)' + (onlyGuild ? ' (single server)' : '') });
+    console.log('[owner] Broadcast finished:', { sent, failed, onlyGuild: onlyGuild || 'all' });
+    return sendJson(res, 200, { ok: true, sent, failed, total: targets.length, details: details.slice(0, 20) });
+  }
+  if (url.pathname === '/owner/activity' && req.method === 'GET') {
+    if (!allowApiRequest(req, res, 30) || !ownerOnly(res)) return;
+    return sendJson(res, 200, { activity: collectActivity() });
+  }
+  const leaveMatch = /^\/owner\/guild\/(\d{17,20})\/leave$/.exec(url.pathname);
+  if (leaveMatch && req.method === 'POST') {
+    if (!allowApiRequest(req, res, 10) || !ownerOnly(res)) return;
+    const g = client?.guilds?.cache?.get(leaveMatch[1]);
+    if (!g) return sendJson(res, 404, { error: 'The bot is not in that server.' });
+    const name = g.name;
+    await g.leave().catch(() => {});
+    logActivity({ type: 'guildLeave', guildId: leaveMatch[1], guild: name, text: 'Left ' + name + ' via admin panel' });
+    return sendJson(res, 200, { ok: true, name });
   }
   const match = /^\/control\/guild\/(\d{17,20})$/.exec(url.pathname);
   if (!match || !['GET', 'POST'].includes(req.method)) return sendJson(res, 404, { error: 'Not found' });
@@ -129,6 +213,7 @@ if (PORT) http.createServer(async (req, res) => {
     let result;
     try { result = guildSettings.applySettings(guild, payload, userId); }
     catch (error) { return sendJson(res, 400, { error: String(error.message || 'Invalid settings.') }); }
+    if (result.changed.length) logActivity({ type: 'settings', guildId: guild.id, guild: guild.name, text: 'Settings updated: ' + result.changed.slice(0, 8).join(', '), by: userId });
     return sendJson(res, 200, { ok: true, changed: result.changed, settings: guildSettings.readSettings(guild) });
   } catch (error) { console.error('[dashboard control]', error.message); return sendJson(res, 502, { error: 'Could not reach that server through Uranium.' }); }
 }).listen(PORT, () => {
@@ -281,6 +366,9 @@ async function execute(i, cat, def) {
   await i.deferReply(def.ephemeral ? { flags: ui.EPH } : undefined);
   try {
     if (def.owner && !isOwner(i.user.id)) throw new UserError('🔒 Owner-only control', 'This command can only be used by the Uranium bot owner.');
+    const flags = G().config.flags || {};
+    if (flags.maintenance === true && !isOwner(i.user.id)) throw new UserError('🛠️ Uranium is under maintenance', String(flags.maintenanceMessage || 'The bot is being updated right now. Please try again shortly.'));
+    if (flags.musicEnabled === false && cat.name === 'music' && !isOwner(i.user.id)) throw new UserError('🎵 Music is temporarily disabled', 'The bot owner has paused music playback. Please try again later.');
     if (def.premium && !premium.hasAccess(i.guildId, i.user.id)) throw new UserError('💎 This server feature requires Premium access.', 'Only the bot owner can grant it with `/license grant` or `!premium add @member`.');
     const me = await i.guild.members.fetchMe();
     if (def.perm) {
@@ -546,6 +634,30 @@ const onReady = async () => {
   setInterval(() => { for (const guild of client.guilds.cache.values()) stats.updateCounters(guild).catch(() => {}); }, 5 * 60 * 1000).unref();
   art.build().then((ok) => ok && console.log('✅ Banner animation ready'));
 };
+const welcome = require('./lib/welcome');
+async function onGuildCreate(guild) {
+  const rec = db.g(guild.id);
+  if (rec.welcomedAt) return; // already greeted (reconnects / outages never spam)
+  rec.welcomedAt = Date.now(); db.save();
+  logActivity({ type: 'guildJoin', guildId: guild.id, guild: guild.name, text: 'Uranium added to ' + guild.name + ' (' + (guild.memberCount || 0) + ' members)' });
+  console.log('[guildCreate] Joined guild:', { id: guild.id, members: guild.memberCount || 0 });
+  // 1) Server welcome card
+  try {
+    await guild.channels.fetch().catch(() => {});
+    let channel = guild.systemChannel && guild.systemChannel.permissionsFor?.(guild.members.me)?.has?.('SendMessages') ? guild.systemChannel : null;
+    if (!channel) {
+      const list = [...guild.channels.cache.values()].filter((c) => c.type === 0 && c.permissionsFor?.(guild.members.me)?.has?.('SendMessages')).sort((a, b) => a.rawPosition - b.rawPosition);
+      channel = list[0] || null;
+    }
+    if (channel) await channel.send(welcome.buildGuildWelcome(guild, false));
+    else console.warn('[guildCreate] No sendable text channel in', guild.id);
+  } catch (error) { console.warn('[guildCreate] Server welcome failed:', error.message); }
+  // 2) DM the server owner (silently ignore closed DMs)
+  try {
+    const owner = await guild.fetchOwner();
+    if (owner && !owner.user?.bot) await owner.send(welcome.buildGuildWelcome(guild, true));
+  } catch (error) { console.log('[guildCreate] Owner DM skipped:', String(error?.message || error).slice(0, 120)); }
+}
 function makeClient(withContent) {
   contentIntent = withContent;
   const intents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildModeration, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMessageReactions, GatewayIntentBits.DirectMessages];
@@ -584,6 +696,7 @@ function makeClient(withContent) {
     } catch (error) { console.error('[fortress webhook monitor]', error.message); }
   });
   client.on('voiceStateUpdate', (oldState, newState) => stats.recordVoice(oldState, newState));
+  client.on('guildCreate', (guild) => { void onGuildCreate(guild).catch((error) => console.error('[guildCreate]', error.message)); });
   client.on('guildMemberAdd', async (member) => {
     stats.recordMember(member.guild, true);
     fortress.onMemberJoin(member).catch((error) => console.error('[fortress join]', error.message));

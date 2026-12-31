@@ -102,6 +102,22 @@ const db = require('../lib/db');
   const panel = music.panel({ id: 'nope' });
   assert.ok(panel && Array.isArray(panel.components));
 
+  // Invite URL + guild join welcome card
+  process.env.DISCORD_CLIENT_ID = '1566388346723242024';
+  process.env.PUBLIC_BASE_URL = 'https://uranium.go.altare.global';
+  const invite = require('../lib/invite');
+  const inv = invite.inviteUrl();
+  assert.ok(inv.startsWith('https://discord.com/oauth2/authorize?client_id=1566388346723242024'));
+  assert.ok(inv.includes('scope=bot+applications.commands') && inv.includes('permissions='));
+  const welcome = require('../lib/welcome');
+  const card = welcome.buildGuildWelcome({ id: fakeGuild.id, name: 'Test Server' }, false);
+  const cardJson = JSON.stringify(card);
+  assert.ok(card.flags && Array.isArray(card.components));
+  assert.ok(cardJson.includes('oauth2/authorize') && cardJson.includes('Open Dashboard') && cardJson.includes('Support Server'));
+  assert.ok(cardJson.includes('Test Server') && cardJson.includes('check'));
+  const dm = JSON.stringify(welcome.buildGuildWelcome({ id: fakeGuild.id, name: 'Test Server' }, true));
+  assert.ok(dm.includes('Thanks for adding Uranium, Test Server'));
+
   await store.close();
   await db.close().catch(() => {});
   console.log('Payments, automod, guild settings and music helper smoke tests passed.');

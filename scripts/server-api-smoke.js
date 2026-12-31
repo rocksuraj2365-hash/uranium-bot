@@ -25,9 +25,11 @@ const store = require('../lib/payment-store');
     await wait(async () => (await fetch(base + '/health')).ok);
 
     // Public pages and config
-    for (const p of ['/', '/premium', '/premium.js', '/qrcode.js', '/dashboard', '/health']) {
+    for (const p of ['/', '/premium', '/premium.js', '/qrcode.js', '/dashboard', '/health', '/admin.js']) {
       const r = await fetch(base + p); assert.strictEqual(r.status, 200, p + ' must be 200');
     }
+    const adminPage = await fetch(base + '/admin', { redirect: 'manual' });
+    assert.ok([301, 302, 303, 307, 403].includes(adminPage.status), '/admin must require login (got ' + adminPage.status + ')');
     const cfg = await (await fetch(base + '/api/payment/config')).json();
     assert.strictEqual(cfg.upi.id, 'smoke@upi'); assert.strictEqual(cfg.upi.configured, true);
     assert.strictEqual(cfg.gateway_enabled, true); assert.strictEqual(cfg.plans.length, 4);
@@ -39,6 +41,10 @@ const store = require('../lib/payment-store');
     assert.strictEqual((await fetch(base + '/api/guilds/123456789012345678/settings')).status, 401);
     assert.strictEqual((await fetch(base + '/api/admin/payments')).status, 401);
     assert.strictEqual((await fetch(base + '/api/internal/entitlements')).status, 401);
+    assert.strictEqual((await fetch(base + '/api/admin/flags')).status, 401);
+    assert.strictEqual((await fetch(base + '/api/admin/activity')).status, 401);
+    assert.strictEqual((await fetch(base + '/api/admin/broadcast', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"message":"hi"}' })).status, 401);
+    assert.strictEqual((await fetch(base + '/api/admin/guilds/123456789012345678/leave', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 401);
 
     // Admin list with dashboard secret
     const admin = await fetch(base + '/api/admin/payments', { headers: { 'x-dashboard-secret': 'dash-secret' } });
