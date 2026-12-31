@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/site.css?v=20261231b">
 </head>
 <body class="site-body subpage">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -64,7 +64,36 @@
         <div class="premium-status" role="status" id="payModeBanner"><span>Checking payment status…</span></div>
 
         <section aria-label="Premium plans">
-          <div class="plan-grid" id="planGrid" aria-live="polite"><p class="small muted">Loading plans…</p></div>
+          <div class="plan-grid" id="planGrid" aria-live="polite">
+            <article class="plan-card anim" style="--d:0ms">
+              <span class="plan-tag">STANDALONE ADD-ON</span>
+              <h2>No Prefix</h2>
+              <p class="desc">Use supported Uranium commands without typing a prefix.</p>
+              <div class="price">₹20 <small>/ month</small></div>
+              <div class="plan-foot"><a class="choose-plan" href="/login?next=%2Fpremium%3Fplan%3Dnoprefix">Pay ₹20</a></div>
+            </article>
+            <article class="plan-card anim featured" style="--d:70ms">
+              <span class="plan-tag">NO PREFIX INCLUDED</span>
+              <h2>Premium Monthly</h2>
+              <p class="desc">All Premium server features plus No Prefix for 30 days.</p>
+              <div class="price">₹39 <small>/ month</small></div>
+              <div class="plan-foot"><a class="choose-plan" href="/login?next=%2Fpremium%3Fplan%3Dpremium_monthly">Pay ₹39</a></div>
+            </article>
+            <article class="plan-card anim" style="--d:140ms">
+              <span class="plan-tag">SAVE WITH YEARLY</span>
+              <h2>Premium Yearly</h2>
+              <p class="desc">All Premium server features plus No Prefix for 365 days.</p>
+              <div class="price">₹249 <small>/ year</small></div>
+              <div class="plan-foot"><a class="choose-plan" href="/login?next=%2Fpremium%3Fplan%3Dpremium_yearly">Pay ₹249</a></div>
+            </article>
+            <article class="plan-card anim" style="--d:210ms">
+              <span class="plan-tag">ONE-TIME PLAN</span>
+              <h2>Premium Lifetime</h2>
+              <p class="desc">Lifetime Premium and No Prefix access, no renewal needed.</p>
+              <div class="price">₹799 <small>/ once</small></div>
+              <div class="plan-foot"><a class="choose-plan" href="/login?next=%2Fpremium%3Fplan%3Dpremium_lifetime">Pay ₹799</a></div>
+            </article>
+          </div>
         </section>
 
         <section id="checkout" class="checkout-wrap" hidden aria-live="polite">
@@ -199,8 +228,8 @@
     </div>
   </footer>
 
-  <script src="/site.js" defer></script>
-  <script src="/qrcode.js" defer></script>
-  <script src="/premium.js" defer></script>
+  <script src="/site.js?v=20261231b" defer></script>
+  <script src="/qrcode.js?v=20261231b" defer></script>
+  <script src="/premium.js?v=20261231b" defer></script>
 </body>
 </html>

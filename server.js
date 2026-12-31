@@ -42,7 +42,7 @@ function rateLimit({ windowMs = 60000, max = 60 } = {}) {
     next();
   };
 }
-app.use('/api', rateLimit({ windowMs: 60000, max: 90 }));
+app.use('/api', rateLimit({ windowMs: 60000, max: 300 }));
 app.use(['/login', '/auth/callback'], rateLimit({ windowMs: 15 * 60 * 1000, max: 12 }));
 
 const sessionDatabaseUrl = process.env.SESSION_DATABASE_URL || process.env.DATABASE_URL;
@@ -120,6 +120,13 @@ for (const [route, file] of Object.entries(pages)) {
       if (!req.session.user) return res.redirect('/login');
       const admins = new Set((process.env.ADMIN_DISCORD_IDS || process.env.OWNER_IDS || '').split(/[\s,]+/).filter(Boolean));
       if (!admins.has(String(req.session.user.id))) return res.status(403).send('Owner access only.');
+    }
+    // Pages and assets must revalidate so a deploy is picked up immediately;
+    // Cloudflare/browser caches previously kept stale premium JS/CSS for a day.
+    if (/\.(?:html|js|css)$/i.test(file)) {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
     }
     res.sendFile(path.join(__dirname, file));
   });

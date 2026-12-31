@@ -49,10 +49,22 @@
     return 'Automatic gateway verification is not configured yet, so your UTR / payment reference is reviewed and access is granted on approval.';
   }
 
+
+  async function loadConfig() {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try { return await api('/api/payment/config'); }
+      catch (e) {
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+        else { state.configError = e.message || 'Could not load payment configuration.'; return null; }
+      }
+    }
+    return null;
+  }
+
   async function load() {
     state.configError = '';
-    try { state.config = await api('/api/payment/config'); }
-    catch (e) { state.config = { upi: {}, plans: [], gateway_enabled: false, razorpay_enabled: false, auto_verification: false }; state.configError = e.message || 'Could not load payment configuration.'; }
+    state.config = await loadConfig();
+    if (!state.config) { state.config = { upi: {}, plans: [], gateway_enabled: false, razorpay_enabled: false, auto_verification: false }; state.configError = 'Could not load payment configuration.'; }
     renderBanner(); renderPlans();
     try { const session = await api('/api/session'); state.me = session.user || null; }
     catch { state.me = null; }
@@ -109,9 +121,11 @@
   function renderPlans() {
     const grid = $('#planGrid'); if (!grid) return;
     const plans = (state.config && state.config.plans) || [];
-    grid.replaceChildren();
-    if (!state.config) { grid.append(el('p', 'small muted', 'Loading plans…')); return; }
+    if (!state.config) { grid.replaceChildren(); grid.append(el('p', 'small muted', 'Loading plans…')); return; }
     if (state.configError || !plans.length) {
+      // Keep the static fallback plan cards visible if the API is briefly unavailable.
+      if (state.configError && !plans.length && grid.querySelector('.plan-card')) return;
+      grid.replaceChildren();
       const box = el('div', 'included-card');
       box.append(el('b', null, 'Plans could not be loaded'));
       box.append(el('p', null, state.configError || 'No plans are available right now.'));
@@ -119,6 +133,7 @@
       retry.style.marginTop = '10px'; retry.addEventListener('click', () => { state.config = null; renderPlans(); void load(); });
       box.append(retry); grid.append(box); return;
     }
+    grid.replaceChildren();
     const payReady = !!((state.config.upi && state.config.upi.configured) || state.config.razorpay_enabled);
     plans.forEach((p, i) => {
       const card = el('article', 'plan-card anim' + (i === 1 ? ' featured' : '') + (state.plan && state.plan.id === p.id ? ' selected' : ''));

@@ -44,4 +44,9 @@ assert.ok(premJs.includes('syncUtrControls') && premJs.includes('btn.disabled = 
 assert.ok(premJs.includes('payWithRazorpay') && prem.includes('id="payRazorpay"') && prem.includes('id="gatewayPayRow"'), 'Razorpay checkout row missing');
 assert.ok(premJs.includes('setPlanParam') && premJs.includes('/login?next='), 'plan deep-link/login return flow missing');
 assert.ok(premJs.includes('nav-login') && premJs.includes("'Logout'"), 'logged-in nav state missing');
+// Cache-busting + static fallback so stale caches or API hiccups never hide plan cards.
+assert.ok(prem.includes('/premium.js?v=') && prem.includes('/site.css?v='), 'premium assets need cache-busting versions');
+assert.ok((prem.match(/class="plan-card/g) || []).length >= 4, 'static fallback plan cards missing');
+assert.ok(serverJs.includes('no-cache, no-store, must-revalidate'), 'asset revalidation headers missing');
+assert.ok(premJs.includes('loadConfig') && premJs.includes('attempt < 2'), 'config retry missing');
 console.log('Frontend static smoke checks passed (simulator mobile drawer/layout, premium visibility, checkout flow guards).');

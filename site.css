@@ -956,3 +956,4 @@ code, kbd, pre { font-family: var(--mono); }
 }
 @media (prefers-reduced-motion: reduce) { .premium-toast { animation: none; } }
 .qr-box .small { color: #333 !important; text-align: center; margin: 0; line-height: 1.5; }
+.choose-plan { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
