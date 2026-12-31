@@ -26,6 +26,7 @@ module.exports = {
       if (c.s('station')) { const st = music.byKey(c.s('station')); station = { name: st[1], url: st[2], key: st[0] }; }
       else if (c.s('url')) { if (!/^https?:\/\//i.test(c.s('url'))) throw new UserError('That is not a link', 'Use a direct audio stream link starting with https://'); station = { name: 'Custom stream', url: c.s('url') }; }
       else if (query) {
+        if (!music.ytdlp.available()) await music.ytdlp.install();
         if (!music.ytdlp.available()) throw new UserError('Song search needs yt-dlp or Lavalink, and neither is available here.', 'Use a radio station (`/music play station:...`) or a direct audio URL (`/music play url:https://...`). The owner can install yt-dlp or configure Lavalink to enable song search.');
         try { station = await music.ytdlp.resolve(query); }
         catch (e) { throw new UserError('Could not resolve that song', String(e.message || e).slice(0, 180)); }

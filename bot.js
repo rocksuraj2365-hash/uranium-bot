@@ -614,6 +614,7 @@ const onReady = async () => {
   if (process.env.ENABLE_GUILD_MEMBERS_INTENT !== 'true') console.log('[config] Server Members Intent is off; welcome/goodbye automation stays paused until ENABLE_GUILD_MEMBERS_INTENT=true.');
   if (!contentIntent) console.log('[config] Message Content Intent is off; prefix commands use @mention until it is enabled in the Developer Portal.');
   loadOwners(); emojis.ensure(client); music.startWatch(client); serverBackup.start(client); void syncEntitlements();
+  require('./lib/ytdl').install().then((bin) => { if (bin) console.log('[music] yt-dlp ready: ' + bin); }).catch(() => {});
   try {
     const rest = new REST({ version: '10' }).setToken(DISCORD_BOT_TOKEN);
     const route = DEV_GUILD_ID ? Routes.applicationGuildCommands(DISCORD_CLIENT_ID, DEV_GUILD_ID) : Routes.applicationCommands(DISCORD_CLIENT_ID);
