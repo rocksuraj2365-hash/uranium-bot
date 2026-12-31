@@ -22,6 +22,8 @@ const stats = require('./commands/stats');
 const engagement = require('./commands/engagement');
 const waitForGatewayReady = require('./lib/gateway-ready');
 const { startRenderKeepAlive } = require('./lib/render-keepalive');
+const automod = require('./lib/automod');
+const guildSettings = require('./lib/guild-settings');
 const { UserError, permName } = require('./lib/util');
 
 const { DISCORD_BOT_TOKEN, DISCORD_CLIENT_ID, DEV_GUILD_ID, PORT } = process.env;
@@ -73,9 +75,31 @@ if (PORT) http.createServer(async (req, res) => {
       uptimeSeconds: process.uptime(), memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024), servers
     });
   }
+  if (req.method === 'POST' && url.pathname === '/control/entitlement') {
+    if (!allowApiRequest(req, res, 60)) return;
+    const secret = process.env.DASHBOARD_API_SECRET;
+    if (!secret || !safeEqual(req.headers['x-dashboard-secret'], secret)) return sendJson(res, 401, { error: 'Unauthorized dashboard request' });
+    let raw = ''; for await (const chunk of req) { raw += chunk.toString('utf8'); if (Buffer.byteLength(raw, 'utf8') > 16000) return sendJson(res, 413, { error: 'Request too large' }); }
+    let body; try { body = JSON.parse(raw || '{}'); } catch { return sendJson(res, 400, { error: 'Invalid JSON' }); }
+    const uid = String(body.userId || ''); const gid = body.guildId ? String(body.guildId) : '';
+    if (!/^\d{17,20}$/.test(uid)) return sendJson(res, 400, { error: 'Invalid userId' });
+    if (gid && !/^\d{17,20}$/.test(gid)) return sendJson(res, 400, { error: 'Invalid guildId' });
+    const grants = Array.isArray(body.grants) ? body.grants : [];
+    const active = body.action !== 'revoke';
+    const G2 = G(); G2.config ||= {};
+    const set = (arr, id, on) => { const s = new Set(arr || []); if (on) s.add(id); else s.delete(id); return [...s]; };
+    if (grants.includes('noprefix')) G2.config.paidNpUsers = set(G2.config.paidNpUsers, uid, active);
+    if (grants.includes('premium')) {
+      if (gid) { const rec = db.g(gid); rec.paidPremiumUsers = set(rec.paidPremiumUsers, uid, active); }
+      else G2.config.paidPremiumUsers = set(G2.config.paidPremiumUsers, uid, active);
+    }
+    db.save();
+    console.log('[payments] Entitlement ' + (active ? 'granted' : 'revoked') + ':', { userId: uid, guildId: gid || null, grants });
+    return sendJson(res, 200, { ok: true });
+  }
   const match = /^\/control\/guild\/(\d{17,20})$/.exec(url.pathname);
   if (!match || !['GET', 'POST'].includes(req.method)) return sendJson(res, 404, { error: 'Not found' });
-  if (!allowApiRequest(req, res, 45)) return;
+  if (!allowApiRequest(req, res, 60)) return;
   const secret = process.env.DASHBOARD_API_SECRET;
   if (!secret || !safeEqual(req.headers['x-dashboard-secret'], secret)) return sendJson(res, 401, { error: 'Unauthorized dashboard request' });
   const userId = String(req.headers['x-discord-user-id'] || '');
@@ -85,41 +109,27 @@ if (PORT) http.createServer(async (req, res) => {
     const guild = await client.guilds.fetch(match[1]);
     const member = await guild.members.fetch(userId).catch(() => null);
     if (!member || (!member.permissions.has('ManageGuild') && !member.permissions.has('Administrator'))) return sendJson(res, 403, { error: 'Manage Server permission is required.' });
-    const config = db.g(guild.id).config;
     if (req.method === 'GET') {
       await guild.channels.fetch().catch(() => {});
-      const channels = [...guild.channels.cache.values()].filter(ch => [0, 5].includes(ch.type)).sort((a,b) => a.rawPosition-b.rawPosition).map(ch => ({ id: ch.id, name: ch.name, type: ch.type }));
-      const aiLocked = process.env.AI_ENABLED !== 'true' || !ai.status().key;
-      return sendJson(res, 200, { settings: { ai: !aiLocked && ai.available(guild.id), aiLocked, prefix: config.prefix || '!', aiChannel: config.aiChannel || '', modlog: config.modlog || '' }, channels });
+      const channels = [...guild.channels.cache.values()].filter(ch => [0, 5, 13, 2].includes(ch.type)).sort((a,b) => a.rawPosition-b.rawPosition).map(ch => ({ id: ch.id, name: ch.name, type: ch.type }));
+      const roles = [...guild.roles.cache.values()].filter(r => r.id !== guild.id && !r.managed).sort((a,b) => b.position-a.position).slice(0, 100).map(r => ({ id: r.id, name: r.name }));
+      return sendJson(res, 200, { settings: guildSettings.readSettings(guild), channels, roles, meta: { stations: music.STATIONS.map(s => ({ key: s[0], name: s[1] })), serverName: guild.name } });
     }
     if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/json')) return sendJson(res, 415, { error: 'Content-Type must be application/json.' });
     let raw = '';
     for await (const chunk of req) {
       raw += chunk.toString('utf8');
-      if (Buffer.byteLength(raw, 'utf8') > 12000) return sendJson(res, 413, { error: 'Request too large' });
+      if (Buffer.byteLength(raw, 'utf8') > 30000) return sendJson(res, 413, { error: 'Request too large' });
     }
     let input;
     try { input = JSON.parse(raw || '{}'); } catch { return sendJson(res, 400, { error: 'Invalid JSON request body.' }); }
     if (!input || typeof input !== 'object' || Array.isArray(input)) return sendJson(res, 400, { error: 'Request body must be a JSON object.' });
-    if (input.ai !== undefined && typeof input.ai !== 'boolean') return sendJson(res, 400, { error: 'The ai setting must be true or false.' });
-    const nextPrefix = String(input.prefix ?? config.prefix ?? '!');
-    if (!nextPrefix || nextPrefix.length > 3 || /[`\s]/.test(nextPrefix)) return sendJson(res, 400, { error: 'Prefix must be 1 to 3 characters with no spaces.' });
-    const aiLocked = process.env.AI_ENABLED !== 'true' || !ai.status().key;
-    if (aiLocked && input.ai === true) return sendJson(res, 403, { error: 'AI is globally disabled while provider compliance is reviewed.' });
-    const selected = {};
-    for (const key of ['aiChannel', 'modlog']) {
-      const id = String(input[key] || '');
-      if (!id) { selected[key] = ''; continue; }
-      if (!/^\d{17,20}$/.test(id)) return sendJson(res, 400, { error: 'Invalid channel ID.' });
-      const channel = await guild.channels.fetch(id).catch(() => null);
-      if (!channel || ![0, 5].includes(channel.type)) return sendJson(res, 400, { error: 'Choose a valid text channel from this server.' });
-      selected[key] = channel.id;
-    }
-    config.ai = aiLocked ? false : input.ai !== false; config.prefix = nextPrefix;
-    if (selected.aiChannel) config.aiChannel = selected.aiChannel; else delete config.aiChannel;
-    if (selected.modlog) config.modlog = selected.modlog; else delete config.modlog;
-    db.save();
-    return sendJson(res, 200, { ok: true, settings: { ai: !aiLocked && ai.available(guild.id), aiLocked, prefix: config.prefix, aiChannel: config.aiChannel || '', modlog: config.modlog || '' } });
+    // Accept both the full { settings: {...} } payload and the legacy flat payload.
+    const payload = input.settings && typeof input.settings === 'object' && !Array.isArray(input.settings) ? input.settings : input;
+    let result;
+    try { result = guildSettings.applySettings(guild, payload, userId); }
+    catch (error) { return sendJson(res, 400, { error: String(error.message || 'Invalid settings.') }); }
+    return sendJson(res, 200, { ok: true, changed: result.changed, settings: guildSettings.readSettings(guild) });
   } catch (error) { console.error('[dashboard control]', error.message); return sendJson(res, 502, { error: 'Could not reach that server through Uranium.' }); }
 }).listen(PORT, () => {
   console.log('Bot API listening on ' + PORT);
@@ -184,6 +194,33 @@ const isOwner = (id) => OWNERS.has(id);
 const G = () => db.g('__global');
 const blacklisted = (id) => (G().blacklist || []).some((x) => x.id === id);
 const getPrefix = (gid) => db.g(gid).config.prefix || '!';
+async function syncEntitlements() {
+  const secret = process.env.DASHBOARD_API_SECRET;
+  if (!secret) return;
+  const base = String(process.env.SERVER_INTERNAL_URL || ('http://127.0.0.1:' + (process.env.WEB_PORT || 3000))).replace(/\/$/, '');
+  try {
+    const res = await fetch(base + '/api/internal/entitlements', { headers: { 'x-dashboard-secret': secret }, signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = Array.isArray(data.entitlements) ? data.entitlements : [];
+    const G2 = G(); G2.config ||= {};
+    const paidNp = new Set(); const paidGlobalPremium = new Set(); const byGuild = new Map();
+    for (const e of list) {
+      const uid = String(e.userId || ''); if (!/^\d{17,20}$/.test(uid)) continue;
+      const grants = Array.isArray(e.grants) ? e.grants : [];
+      if (grants.includes('noprefix')) paidNp.add(uid);
+      if (grants.includes('premium')) { if (e.guildId) { if (!byGuild.has(e.guildId)) byGuild.set(e.guildId, new Set()); byGuild.get(e.guildId).add(uid); } else paidGlobalPremium.add(uid); }
+    }
+    G2.config.paidNpUsers = [...paidNp]; G2.config.paidPremiumUsers = [...paidGlobalPremium];
+    // Reset stale paid guild lists then apply current ones.
+    for (const gid of new Set([...byGuild.keys(), ...(G2.config.paidPremiumGuilds || [])])) {
+      const rec = db.g(gid); rec.paidPremiumUsers = byGuild.has(gid) ? [...byGuild.get(gid)] : [];
+    }
+    G2.config.paidPremiumGuilds = [...byGuild.keys()];
+    db.save();
+    console.log('[payments] Entitlements synced from web:', list.length, 'active');
+  } catch (error) { console.warn('[payments] Entitlement sync skipped:', error.message); }
+}
 ai.init({ cats, byName, execute: (...a) => execute(...a), isOwner, getPrefix, ownerSessionActive, runCommand: (...a) => runOwnerCommand(...a) });
 async function loadOwners() {
   console.log('Configured owner IDs loaded:', OWNERS.size);
@@ -297,6 +334,7 @@ async function onMessage(msg) {
     serverBackup.archiveMessage(msg);
     if (!msg.content) { await stats.inspectAfkMessage(msg); stats.recordMessage(msg); return; }
     if (await fortress.inspectMessage(msg)) return;
+    if (msg.member) { try { if (await automod.enforce(msg, db.g(msg.guild.id))) return; } catch (e) { console.error('[automod]', e.message); } }
     await stats.inspectAfkMessage(msg);
     stats.recordMessage(msg);
     engagement.recordMessage(msg);
@@ -487,7 +525,7 @@ const onReady = async () => {
   client.user.setActivity(st ? st.text : '/help • !help', { type: st ? T[st.type] : ActivityType.Watching });
   if (process.env.ENABLE_GUILD_MEMBERS_INTENT !== 'true') console.log('[config] Server Members Intent is off; welcome/goodbye automation stays paused until ENABLE_GUILD_MEMBERS_INTENT=true.');
   if (!contentIntent) console.log('[config] Message Content Intent is off; prefix commands use @mention until it is enabled in the Developer Portal.');
-  loadOwners(); emojis.ensure(client); music.startWatch(client); serverBackup.start(client);
+  loadOwners(); emojis.ensure(client); music.startWatch(client); serverBackup.start(client); void syncEntitlements();
   try {
     const rest = new REST({ version: '10' }).setToken(DISCORD_BOT_TOKEN);
     const route = DEV_GUILD_ID ? Routes.applicationGuildCommands(DISCORD_CLIENT_ID, DEV_GUILD_ID) : Routes.applicationCommands(DISCORD_CLIENT_ID);
@@ -551,23 +589,31 @@ function makeClient(withContent) {
     fortress.onMemberJoin(member).catch((error) => console.error('[fortress join]', error.message));
     try {
       const cfg = db.g(member.guild.id).config, id = cfg.welcomeChannel;
-      if (!id) return;
+      if (!id || cfg.welcomeEnabled === false) return;
       const ch = await member.guild.channels.fetch(id).catch(() => null);
       if (!ch?.isTextBased()) return;
-      const content = String(cfg.welcomeMessage || 'Welcome {user} to **{server}**!').replaceAll('{user}', '<@' + member.id + '>').replaceAll('{username}', member.user.username).replaceAll('{server}', member.guild.name).replaceAll('{memberCount}', String(member.guild.memberCount));
+      const content = String(cfg.welcomeMessage || 'Welcome {user} to **{server}**!').replaceAll('{user}', '<@' + member.id + '>').replaceAll('{username}', member.user.username).replaceAll('{server}', member.guild.name).replaceAll('{memberCount}', String(member.guild.memberCount)).replaceAll('{membercount}', String(member.guild.memberCount));
       await ch.send({ content, allowedMentions: { users: [member.id] } });
     } catch (e) { console.error('[welcome]', e.message); }
+    try {
+      const jl = db.g(member.guild.id).config.joinLeaveLogChannel;
+      if (jl) { const c2 = await member.guild.channels.fetch(jl).catch(() => null); if (c2?.isTextBased?.()) await c2.send({ content: `📥 **${member.user.username}** joined — now ${member.guild.memberCount} members.`, allowedMentions: { parse: [] } }); }
+    } catch (e) { console.error('[joinlog]', e.message); }
   });
   client.on('guildMemberRemove', async (member) => {
     stats.recordMember(member.guild, false);
     try {
       const cfg = db.g(member.guild.id).config, id = cfg.goodbyeChannel;
-      if (!id) return;
+      if (!id || cfg.goodbyeEnabled === false) return;
       const ch = await member.guild.channels.fetch(id).catch(() => null);
       if (!ch?.isTextBased()) return;
-      const content = String(cfg.goodbyeMessage || '**{username}** has left **{server}**.').replaceAll('{user}', member.user.username).replaceAll('{username}', member.user.username).replaceAll('{server}', member.guild.name).replaceAll('{memberCount}', String(member.guild.memberCount));
+      const content = String(cfg.goodbyeMessage || '**{username}** has left **{server}**.').replaceAll('{user}', member.user.username).replaceAll('{username}', member.user.username).replaceAll('{server}', member.guild.name).replaceAll('{memberCount}', String(member.guild.memberCount)).replaceAll('{membercount}', String(member.guild.memberCount));
       await ch.send({ content, allowedMentions: { parse: [] } });
     } catch (e) { console.error('[goodbye]', e.message); }
+    try {
+      const jl = db.g(member.guild.id).config.joinLeaveLogChannel;
+      if (jl) { const c2 = await member.guild.channels.fetch(jl).catch(() => null); if (c2?.isTextBased?.()) await c2.send({ content: `📤 **${member.user?.username || member.id}** left — now ${member.guild.memberCount} members.`, allowedMentions: { parse: [] } }); }
+    } catch (e) { console.error('[leavelog]', e.message); }
   });
   client.on('messageReactionAdd', async (reaction, user) => {
     try {
@@ -588,7 +634,23 @@ function makeClient(withContent) {
       data.starboard[msg.id] = posted.id; db.save();
     } catch (e) { console.error('[starboard]', e.message); }
   });
-  client.on('messageDelete', (m) => { if (m.guild && m.content && !m.author?.bot) premium.snipes.set(m.channelId, { content: m.content, author: m.author?.username || 'unknown', authorId: m.author?.id, at: Date.now() }); });
+  client.on('messageDelete', async (m) => {
+    if (m.guild && m.content && !m.author?.bot) premium.snipes.set(m.channelId, { content: m.content, author: m.author?.username || 'unknown', authorId: m.author?.id, at: Date.now() });
+    try {
+      if (!m.guild || m.author?.bot) return;
+      const id = db.g(m.guild.id).config.messageLogChannel; if (!id) return;
+      const ch = await m.guild.channels.fetch(id).catch(() => null); if (!ch?.isTextBased?.()) return;
+      await ch.send({ embeds: [new EmbedBuilder().setColor(0xff4d6d).setTitle('🗑️ Message deleted').addFields({ name: 'Author', value: `<@${m.author?.id || 'unknown'}>`, inline: true }, { name: 'Channel', value: `<#${m.channelId}>`, inline: true }, { name: 'Content', value: String(m.content || '[no text content]').slice(0, 900) }).setTimestamp()], allowedMentions: { parse: [] } });
+    } catch (e) { console.error('[messagelog]', e.message); }
+  });
+  client.on('messageUpdate', async (oldMsg, newMsg) => {
+    try {
+      if (!newMsg.guild || newMsg.author?.bot || !oldMsg.content || oldMsg.content === newMsg.content) return;
+      const id = db.g(newMsg.guild.id).config.messageLogChannel; if (!id) return;
+      const ch = await newMsg.guild.channels.fetch(id).catch(() => null); if (!ch?.isTextBased?.()) return;
+      await ch.send({ embeds: [new EmbedBuilder().setColor(0xffb84d).setTitle('✏️ Message edited').addFields({ name: 'Author', value: `<@${newMsg.author?.id || 'unknown'}>`, inline: true }, { name: 'Channel', value: `<#${newMsg.channelId}>`, inline: true }, { name: 'Before', value: String(oldMsg.content).slice(0, 500) }, { name: 'After', value: String(newMsg.content || '').slice(0, 500) }).setTimestamp()], allowedMentions: { parse: [] } });
+    } catch (e) { console.error('[messagelog]', e.message); }
+  });
   const startAfterGatewayReady = (source) => {
     console.log(`[gateway] Startup readiness reached via ${source}.`);
     void onReady().catch((error) => console.error('[startup] Ready initialization failed:', error));

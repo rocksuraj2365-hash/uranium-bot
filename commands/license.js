@@ -60,7 +60,7 @@ module.exports = {
       return card('Premium revoked', `**${user.username}** no longer has server Premium access in **${c.g.name}**.`, user, '🔒');
     }, O),
     C('access', 'Check Premium access in this server', [U(false, 'user', 'Member to check (default: you)')], null, async (c) => {
-      const user = c.u('user') || c.i.user; const active = db.g(c.g.id).premiumUsers?.includes(user.id) || false;
+      const user = c.u('user') || c.i.user; const active = !!(db.g(c.g.id).premiumUsers?.includes(user.id) || db.g(c.g.id).paidPremiumUsers?.includes(user.id) || db.g('__global').config.paidPremiumUsers?.includes(user.id));
       return card('Premium access', `**${user.username}**: ${active ? '✅ Premium active' : '❌ No Premium'} in **${c.g.name}**.`, user, active ? '💎' : '🔒');
     }),
     C('profile', 'Customize Uranium branding for this server', [

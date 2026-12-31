@@ -1,7 +1,7 @@
 {
   "version": 2,
   "generatedFrom": "commands/*.js at server startup",
-  "generatedAt": "2026-12-30T10:29:56.919Z",
+  "generatedAt": "2026-12-31T04:13:43.162Z",
   "total": 539,
   "categories": [
     {
@@ -1458,21 +1458,21 @@
         },
         {
           "name": "play",
-          "description": "Play a track, supported platform link or radio station",
+          "description": "Play a radio station, direct stream link or song (Lavalink / yt-dlp)",
           "slash": "/music play",
           "prefix": "!music pl",
           "access": "Available subject to command permissions"
         },
         {
           "name": "skip",
-          "description": "Skip the current Lavalink track",
+          "description": "Skip to the next queued item or radio station",
           "slash": "/music skip",
           "prefix": "!music sk",
           "access": "Available subject to command permissions"
         },
         {
           "name": "queue",
-          "description": "Show the Lavalink music queue",
+          "description": "Show the music queue",
           "slash": "/music queue",
           "prefix": "!music q",
           "access": "Available subject to command permissions"

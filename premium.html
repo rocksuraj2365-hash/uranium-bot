@@ -59,43 +59,64 @@
     </section>
     <section class="section" style="padding-top:22px">
       <div class="container">
-        <div class="premium-status reveal" role="status"><span><strong>Payments are not open yet.</strong> The manual UPI verification system is still being configured. Do not send money or share a transaction ID until this notice is removed and an official payment flow is available.</span></div>
+        <div class="premium-status reveal" role="status" id="payModeBanner"><span>Checking payment status…</span></div>
 
         <section aria-label="Premium plans">
-          <div class="plan-grid">
-            <article class="plan-card reveal">
-              <span class="plan-tag">STANDALONE ADD-ON</span>
-              <h2>No Prefix</h2>
-              <p class="desc">Use supported Uranium prefix commands without typing the prefix first.</p>
-              <div class="price">₹20 <small>/ month</small></div>
-              <ul class="benefits"><li>No Prefix access only</li><li>Does not include Premium features</li><li>Can be purchased separately from Premium</li></ul>
-              <div class="plan-foot"><button class="choose-plan" type="button" disabled>Payments opening soon</button></div>
-            </article>
-            <article class="plan-card reveal featured" style="--d:70ms">
-              <span class="plan-tag">NO PREFIX INCLUDED</span>
-              <h2>Premium Monthly</h2>
-              <p class="desc">The complete Premium feature set with No Prefix included for the subscription period.</p>
-              <div class="price">₹39 <small>/ month</small></div>
-              <ul class="benefits"><li>All Premium features</li><li>No Prefix included automatically</li><li>One monthly Premium entitlement</li></ul>
-              <div class="plan-foot"><button class="choose-plan" type="button" disabled>Payments opening soon</button></div>
-            </article>
-            <article class="plan-card reveal featured" style="--d:140ms">
-              <span class="plan-tag">SAVE WITH YEARLY</span>
-              <h2>Premium Yearly</h2>
-              <p class="desc">A full year of Premium access, with No Prefix included throughout.</p>
-              <div class="price">₹249 <small>/ year</small></div>
-              <ul class="benefits"><li>All Premium features</li><li>No Prefix included automatically</li><li>One yearly Premium entitlement</li></ul>
-              <div class="plan-foot"><button class="choose-plan" type="button" disabled>Payments opening soon</button></div>
-            </article>
-            <article class="plan-card reveal" style="--d:210ms">
-              <span class="plan-tag">ONE-TIME PLAN</span>
-              <h2>Premium Lifetime</h2>
-              <p class="desc">A one-time Premium purchase with No Prefix included.</p>
-              <div class="price">₹799 <small>/ once</small></div>
-              <ul class="benefits"><li>All Premium features</li><li>No Prefix included automatically</li><li>Lifetime Premium entitlement</li></ul>
-              <div class="plan-foot"><button class="choose-plan" type="button" disabled>Payments opening soon</button></div>
-            </article>
+          <div class="plan-grid" id="planGrid" aria-live="polite"></div>
+        </section>
+
+        <section id="checkout" class="checkout-wrap" hidden aria-live="polite">
+          <div class="checkout-card" id="checkoutCard">
+            <div class="checkout-head">
+              <div>
+                <p class="eyebrow">Secure checkout</p>
+                <h2 id="checkoutTitle">Complete your payment</h2>
+                <p class="small muted" id="checkoutSubtitle"></p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="checkoutClose">Close</button>
+            </div>
+
+            <div id="checkoutLogin" class="checkout-step" hidden>
+              <p>Log in with Discord to create an order and receive your access instantly after verification.</p>
+              <a class="btn btn-primary" href="/login">Login with Discord</a>
+            </div>
+
+            <div id="checkoutBody" hidden>
+              <div class="checkout-step" id="stepGuild">
+                <label class="small muted" for="checkoutGuild">Server for this purchase</label>
+                <select id="checkoutGuild" class="checkout-input"></select>
+                <p class="small muted" id="guildHint">Premium is granted to the server you select. Standalone No Prefix applies to your Discord account.</p>
+              </div>
+
+              <div class="checkout-grid">
+                <div class="checkout-step pay-pane">
+                  <div class="step-label"><span class="step-num">1</span> Pay with any UPI app</div>
+                  <div class="qr-box" id="qrBox" aria-label="UPI payment QR code"></div>
+                  <div class="upi-line"><span class="small muted">UPI ID</span><code id="upiIdText">—</code><button type="button" class="btn btn-ghost btn-sm" id="copyUpi">Copy</button></div>
+                  <div class="upi-line"><span class="small muted">Amount</span><b id="payAmount">—</b><span class="small muted">Order <code id="orderRef">—</code></span></div>
+                  <a class="btn btn-primary btn-block" id="openUpiApp" href="#" rel="noopener">Open UPI app</a>
+                  <p class="small muted">Pay the exact amount. The order reference is shown in the payment note. Never share your UPI PIN or OTP.</p>
+                </div>
+                <div class="checkout-step pay-pane">
+                  <div class="step-label"><span class="step-num">2</span> Submit transaction reference (UTR)</div>
+                  <p class="small muted" id="verifyModeNote"></p>
+                  <label class="small muted" for="utrInput">12-digit UTR / transaction reference</label>
+                  <input id="utrInput" class="checkout-input" type="text" inputmode="numeric" autocomplete="off" maxlength="22" placeholder="e.g. 402312345678">
+                  <button type="button" class="btn btn-violet btn-block" id="submitUtr">Submit UTR</button>
+                  <p class="small" id="utrFeedback" role="status"></p>
+                  <div class="order-status" id="orderStatus"><span class="status-dot"></span><span id="orderStatusText">Waiting for payment…</span></div>
+                </div>
+              </div>
+            </div>
           </div>
+        </section>
+
+        <div class="section-head reveal" style="margin:54px auto 22px">
+          <p class="eyebrow">Your purchases</p>
+          <h2 style="font-size:clamp(1.5rem,3vw,2.1rem)">Orders &amp; access</h2>
+        </div>
+        <section class="included-grid" aria-label="Your orders" id="ordersWrap">
+          <article class="included-card" id="ordersCard" style="grid-column:1/-1"><b>Your orders</b><div id="ordersList" class="orders-list"><p class="small muted">Log in to see your orders and active access.</p></div></article>
         </section>
 
         <div class="section-head reveal" style="margin:54px auto 22px">
@@ -108,7 +129,7 @@
           <article class="included-card reveal" style="--d:140ms"><b>Separate purchases stay separate</b><p>If standalone No Prefix was purchased separately, it remains active even if a Premium plan expires or is revoked.</p></article>
         </section>
 
-        <div class="premium-note reveal"><strong>Payment safety:</strong> Uranium will activate access only after the owner verifies the actual transaction. A payment screenshot alone is not proof of payment. Never share your UPI PIN, OTP, password or banking credentials.</div>
+        <div class="premium-note reveal"><strong>Payment safety:</strong> Access is granted instantly once a payment is verified. When automatic gateway verification is not configured, your UTR is reviewed by the owner and access is granted on approval — a screenshot alone is not proof of payment. Never share your UPI PIN, OTP, password or banking credentials.</div>
       </div>
     </section>
   </main>
@@ -172,5 +193,7 @@
   </footer>
 
   <script src="/site.js" defer></script>
+  <script src="/qrcode.js" defer></script>
+  <script src="/premium.js" defer></script>
 </body>
 </html>

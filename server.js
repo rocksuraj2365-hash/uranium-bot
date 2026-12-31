@@ -22,7 +22,9 @@ app.use((req, res, next) => {
   if (req.secure || req.get('x-forwarded-proto') === 'https') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
 });
-app.use(express.json({ limit: '12kb', strict: true }));
+// Payment webhooks need the exact raw bytes for signature verification.
+app.use('/api/payment/webhook', express.raw({ type: '*/*', limit: '64kb' }));
+app.use(express.json({ limit: '24kb', strict: true }));
 
 function rateLimit({ windowMs = 60000, max = 60 } = {}) {
   const buckets = new Map();
@@ -109,6 +111,8 @@ const pages = {
   '/interactions': 'interactions.html',
   '/simulator': 'simulator.html',
   '/simulator.js': 'simulator.js',
+  '/premium.js': 'premium.js',
+  '/qrcode.js': 'qrcode.js',
 };
 for (const [route, file] of Object.entries(pages)) {
   app.get(route, (req, res) => {
@@ -243,6 +247,287 @@ app.get('/api/admin/stats', requireAdmin, async (req, res) => {
     return res.status(response.status).json(data);
   } catch { return res.status(502).json({ error: 'Could not reach the bot service. It may be starting or sleeping.' }); }
 });
+
+/* ================= Payments & entitlements ================= */
+const payments = require('./lib/payments');
+const paymentStore = require('./lib/payment-store');
+void paymentStore.init().catch((e) => console.error('[payments] store init failed:', e.message));
+const paymentLimit = rateLimit({ windowMs: 60000, max: 25 });
+const paymentStrictLimit = rateLimit({ windowMs: 60000, max: 10 });
+
+function originOk(req) {
+  const origin = req.get('origin');
+  if (!origin) return false;
+  try { return new URL(origin).host === req.get('host'); } catch { return false; }
+}
+function publicOrder(o) {
+  const plan = payments.getPlan(o.plan);
+  return {
+    id: o.id, plan: o.plan, plan_name: plan?.name || o.plan, amount_inr: o.amountInr, status: o.status, utr: o.utr,
+    provider: o.provider, created_at: o.createdAt, verified_at: o.verifiedAt, granted: o.granted,
+    guild_id: o.guildId, expires_at: o.expiresAt || null, note: o.note || null,
+  };
+}
+function safeEqualStr(a, b) {
+  const x = Buffer.from(String(a || '')); const y = Buffer.from(String(b || ''));
+  return x.length > 0 && x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+function hmacHex(secret, raw) {
+  return crypto.createHmac('sha256', secret).update(raw).digest('hex');
+}
+function hmacValid(secret, raw, signature) {
+  if (!secret || !signature) return false;
+  const expected = Buffer.from(hmacHex(secret, raw), 'utf8');
+  const given = Buffer.from(String(signature).trim().toLowerCase(), 'utf8');
+  return expected.length === given.length && crypto.timingSafeEqual(expected, given);
+}
+function secretHeaderOk(req) {
+  const secret = process.env.DASHBOARD_API_SECRET;
+  return !!secret && safeEqualStr(req.headers['x-dashboard-secret'], secret);
+}
+
+async function pushEntitlementToBot(ent, action = 'grant', attempt = 0) {
+  const base = String(process.env.BOT_CONTROL_URL || '').replace(/\/$/, '');
+  const secret = process.env.DASHBOARD_API_SECRET;
+  if (!base || !secret) return false;
+  try {
+    const r = await fetch(base + '/control/entitlement', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-dashboard-secret': secret },
+      body: JSON.stringify({ userId: ent.userId, guildId: ent.guildId || null, plan: ent.plan, grants: ent.grants, action }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) throw new Error('bot responded ' + r.status);
+    return true;
+  } catch (error) {
+    if (attempt < 4) { setTimeout(() => { void pushEntitlementToBot(ent, action, attempt + 1); }, 5000 * (attempt + 1)).unref?.(); }
+    console.warn('[payments] Bot entitlement push queued for retry:', error.message);
+    return false;
+  }
+}
+
+// Single granting path used by webhook auto-verification and manual approval.
+async function grantOrder(order, { via = 'webhook', providerPaymentId = null, note = null } = {}) {
+  const fresh = await paymentStore.getOrder(order.id);
+  if (!fresh) throw new Error('Order not found');
+  if (fresh.granted && fresh.status === 'verified') return fresh;
+  const plan = payments.getPlan(fresh.plan);
+  if (!plan) throw new Error('Unknown plan on order');
+  const expiresAt = plan.days ? Date.now() + plan.days * 86400000 : null;
+  const ent = await paymentStore.addEntitlement({ userId: fresh.userId, guildId: fresh.guildId, plan: fresh.plan, grants: plan.grants, paymentId: fresh.id, source: via, expiresAt });
+  const updated = await paymentStore.updateOrder(fresh.id, { status: 'verified', verified_at: Date.now(), granted: 1, provider_payment_id: providerPaymentId || fresh.providerPaymentId || null, verified_by: via, note });
+  void pushEntitlementToBot(ent, 'grant');
+  console.log('[payments] Order ' + fresh.id + ' verified via ' + via + '; entitlement granted to ' + fresh.userId + (fresh.guildId ? ' for guild ' + fresh.guildId : ' (global)'));
+  return updated;
+}
+
+app.get('/api/payment/config', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const upi = payments.upiConfig(); const gw = payments.gatewayConfig();
+  res.json({
+    upi: { id: upi.upi_id, configured: upi.configured, payee_name: upi.payee_name },
+    plans: payments.PLAN_LIST.map((p) => ({ id: p.id, name: p.name, price: p.price, period: p.period, tag: p.tag, description: p.description, grants: p.grants })),
+    gateway_enabled: payments.gatewayEnabled(),
+    razorpay_enabled: !!(gw.razorpay_key_id && gw.razorpay_key_secret),
+    auto_verification: payments.gatewayEnabled(),
+  });
+});
+
+async function createRazorpayOrder(order, keyId, keySecret) {
+  try {
+    const r = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Basic ' + Buffer.from(keyId + ':' + keySecret).toString('base64') },
+      body: JSON.stringify({ amount: order.amountInr * 100, currency: 'INR', receipt: order.id, notes: { order_id: order.id, user_id: order.userId, plan: order.plan } }),
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!r.ok) throw new Error('Razorpay order failed: HTTP ' + r.status);
+    const data = await r.json();
+    return data?.id ? data : null;
+  } catch (error) { console.warn('[payments] Razorpay order creation skipped:', error.message); return null; }
+}
+
+app.post('/api/payment/order', paymentLimit, requireAuth, async (req, res) => {
+  if (!originOk(req)) return res.status(403).json({ error: 'Request origin check failed.' });
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const plan = payments.getPlan(body.plan);
+  if (!plan) return res.status(400).json({ error: 'Choose a valid plan.' });
+  const upi = payments.upiConfig(); const gw = payments.gatewayConfig();
+  const razorpayReady = !!(gw.razorpay_key_id && gw.razorpay_key_secret);
+  if (!upi.configured && !razorpayReady) return res.status(503).json({ error: 'Payments are not configured yet. Please try again later.' });
+  let guildId = null;
+  if (body.guildId) {
+    guildId = String(body.guildId);
+    const g = (req.session.guilds || []).find((x) => x.id === guildId && x.manageable);
+    if (!g) return res.status(403).json({ error: 'You can only buy Premium for a server you manage.' });
+  } else if (plan.grants.includes('premium')) {
+    return res.status(400).json({ error: 'Choose a server for this plan.' });
+  }
+  try {
+    let order = await paymentStore.createOrder({ userId: req.session.user.id, guildId, plan: plan.id, amountInr: plan.price, provider: 'upi' });
+    let gatewayOrderId = null;
+    if (razorpayReady) {
+      const rz = await createRazorpayOrder(order, gw.razorpay_key_id, gw.razorpay_key_secret);
+      if (rz) { gatewayOrderId = rz.id; order = await paymentStore.updateOrder(order.id, { provider: 'razorpay', provider_order_id: rz.id }); }
+    }
+    const link = upi.configured ? payments.upiLink({ upiId: upi.upi_id, payeeName: upi.payee_name, amount: plan.price, orderId: order.id }) : null;
+    res.status(201).json({
+      order: publicOrder(order), upi_link: link, upi_id: upi.upi_id, payee_name: upi.payee_name,
+      razorpay_order_id: gatewayOrderId, razorpay_key_id: gatewayOrderId ? gw.razorpay_key_id : null,
+      auto_verification: payments.gatewayEnabled(),
+    });
+  } catch (error) { console.error('[payments] order failed:', error.message); res.status(500).json({ error: 'Could not create the order. Please retry.' }); }
+});
+
+app.post('/api/payment/utr', paymentStrictLimit, requireAuth, async (req, res) => {
+  if (!originOk(req)) return res.status(403).json({ error: 'Request origin check failed.' });
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const utr = payments.cleanUtr(body.utr);
+  if (!payments.validUtr(utr)) return res.status(400).json({ error: 'Enter the 12-digit UPI transaction reference (UTR) from your payment app.' });
+  try {
+    const order = await paymentStore.getOrder(String(body.orderId || ''));
+    if (!order || order.userId !== req.session.user.id) return res.status(404).json({ error: 'Order not found.' });
+    if (!['pending', 'awaiting_verification'].includes(order.status)) return res.status(409).json({ error: 'This order can no longer accept a UTR (status: ' + order.status + ').' });
+    const dup = await paymentStore.findOrderByUtr(utr);
+    if (dup && dup.id !== order.id) return res.status(409).json({ error: 'That UTR has already been submitted for another order.' });
+    const updated = await paymentStore.updateOrder(order.id, { utr, status: 'awaiting_verification' });
+    res.json({ ok: true, order: publicOrder(updated), message: 'UTR submitted. Your payment is queued for verification.' });
+  } catch (error) { console.error('[payments] utr failed:', error.message); res.status(500).json({ error: 'Could not submit the UTR. Please retry.' }); }
+});
+
+app.get('/api/payment/orders', requireAuth, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const orders = await paymentStore.ordersByUser(req.session.user.id, 30);
+    const entitlements = await paymentStore.entitlementsForUser(req.session.user.id);
+    const now = Date.now();
+    res.json({
+      orders: orders.map(publicOrder),
+      entitlements: entitlements.filter((e) => e.active && (e.expiresAt == null || e.expiresAt > now)).map((e) => ({ id: e.id, plan: e.plan, guild_id: e.guildId, grants: e.grants, expires_at: e.expiresAt, active: e.active })),
+      auto_verification: payments.gatewayEnabled(),
+    });
+  } catch (error) { console.error('[payments] orders failed:', error.message); res.status(500).json({ error: 'Could not load orders.' }); }
+});
+
+// Gateway webhook: generic HMAC (x-payment-signature) or Razorpay (x-razorpay-signature).
+app.post('/api/payment/webhook', async (req, res) => {
+  const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {}));
+  const gw = payments.gatewayConfig();
+  const genericSig = req.headers['x-payment-signature'] || req.headers['x-webhook-signature'];
+  const razorSig = req.headers['x-razorpay-signature'];
+  const genericOk = !!genericSig && hmacValid(gw.webhook_secret, raw, genericSig);
+  const razorOk = !!razorSig && hmacValid(gw.razorpay_webhook_secret, raw, razorSig);
+  if (!genericOk && !razorOk) return res.status(401).json({ error: 'Invalid webhook signature.' });
+  let payload; try { payload = JSON.parse(raw.toString('utf8')); } catch { return res.status(400).json({ error: 'Invalid JSON body.' }); }
+  try {
+    let orderId = null, paymentId = null, paid = false, amount = null;
+    if (razorOk) {
+      const ev = String(payload.event || '');
+      const entity = payload.payload?.payment?.entity || {};
+      orderId = entity.notes?.order_id || null;
+      paymentId = entity.id || null;
+      amount = Number(entity.amount);
+      paid = ['payment.captured', 'payment.authorized', 'order.paid'].includes(ev) && ['captured', 'authorized'].includes(String(entity.status || 'captured'));
+    } else {
+      orderId = payload.order_id || payload.orderId || null;
+      paymentId = payload.payment_id || payload.paymentId || null;
+      amount = payload.amount == null ? null : Number(payload.amount);
+      paid = ['paid', 'captured', 'success', 'verified'].includes(String(payload.status || '').toLowerCase());
+    }
+    if (!orderId) return res.status(400).json({ error: 'Webhook is missing the order reference.' });
+    let order = await paymentStore.getOrder(String(orderId));
+    if (!order && razorOk) {
+      const all = await paymentStore.allOrders(500);
+      order = all.find((o) => o.providerOrderId && o.providerOrderId === String(payload.payload?.payment?.entity?.order_id || '')) || null;
+    }
+    if (!order) return res.status(404).json({ error: 'Order not found.' });
+    if (!paid) return res.json({ ok: true, ignored: true, status: order.status });
+    if (amount != null) {
+      const expected = razorOk ? order.amountInr * 100 : order.amountInr;
+      if (!Number.isFinite(amount) || amount < expected) return res.status(400).json({ error: 'Paid amount is less than the order amount.' });
+    }
+    const updated = await grantOrder(order, { via: razorOk ? 'razorpay-webhook' : 'webhook', providerPaymentId: paymentId });
+    return res.json({ ok: true, order_id: updated.id, status: updated.status, granted: updated.granted });
+  } catch (error) { console.error('[payments] webhook failed:', error.message); return res.status(500).json({ error: 'Webhook processing failed.' }); }
+});
+
+function requireAdminOrSecret(req, res, next) {
+  if (secretHeaderOk(req)) return next();
+  return requireAdmin(req, res, next);
+}
+app.get('/api/admin/payments', requireAdminOrSecret, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const orders = await paymentStore.allOrders(300);
+    res.json({ orders: orders.map(publicOrder), auto_verification: payments.gatewayEnabled(), gateway: { razorpay: !!(payments.gatewayConfig().razorpay_key_id && payments.gatewayConfig().razorpay_key_secret), webhook_secret: !!payments.gatewayConfig().webhook_secret } });
+  } catch (error) { res.status(500).json({ error: 'Could not load payments.' }); }
+});
+app.post('/api/admin/payments/:id/:action', requireAdminOrSecret, async (req, res) => {
+  if (!secretHeaderOk(req) && !originOk(req)) return res.status(403).json({ error: 'Request origin check failed.' });
+  const action = req.params.action;
+  if (!['verify', 'reject'].includes(action)) return res.status(404).json({ error: 'Unknown action.' });
+  try {
+    const order = await paymentStore.getOrder(String(req.params.id));
+    if (!order) return res.status(404).json({ error: 'Order not found.' });
+    const by = secretHeaderOk(req) ? 'admin-api' : String(req.session.user?.id || 'admin');
+    if (action === 'verify') {
+      if (order.status === 'rejected') return res.status(409).json({ error: 'Rejected orders cannot be verified. Ask the user to create a new order.' });
+      const updated = await grantOrder(order, { via: 'manual:' + by, note: req.body?.note ? String(req.body.note).slice(0, 200) : null });
+      return res.json({ ok: true, order: publicOrder(updated) });
+    }
+    if (order.status === 'verified') return res.status(409).json({ error: 'Verified orders cannot be rejected.' });
+    await paymentStore.revokeForPayment(order.id);
+    const updated = await paymentStore.updateOrder(order.id, { status: 'rejected', granted: 0, verified_by: 'manual:' + by, note: req.body?.note ? String(req.body.note).slice(0, 200) : 'Rejected' });
+    return res.json({ ok: true, order: publicOrder(updated) });
+  } catch (error) { console.error('[payments] admin action failed:', error.message); res.status(500).json({ error: 'Action failed.' }); }
+});
+app.get('/api/internal/entitlements', (req, res) => {
+  if (!secretHeaderOk(req)) return res.status(401).json({ error: 'Unauthorized' });
+  paymentStore.allActiveEntitlements().then((list) => res.json({ entitlements: list.map((e) => ({ userId: e.userId, guildId: e.guildId, plan: e.plan, grants: e.grants, expiresAt: e.expiresAt })) })).catch(() => res.status(500).json({ error: 'Could not load entitlements.' }));
+});
+
+/* ================= Real-time guild settings ================= */
+const guildEvents = new Map(); // guildId -> Set(res)
+function broadcastGuild(guildId, payload) {
+  const set = guildEvents.get(String(guildId)); if (!set) return;
+  const line = 'event: settings\ndata: ' + JSON.stringify(payload) + '\n\n';
+  for (const r of set) { try { r.write(line); } catch { set.delete(r); } }
+}
+async function forwardSettings(req, res, method) {
+  const base = String(process.env.BOT_CONTROL_URL || '').replace(/\/$/, '');
+  const secret = process.env.DASHBOARD_API_SECRET;
+  if (!base || !secret) return res.status(503).json({ error: 'Dashboard-to-bot connection is not configured yet.' });
+  const body = method === 'PUT' ? { settings: (req.body && typeof req.body === 'object' && req.body.settings) || req.body || {} } : null;
+  try {
+    const response = await fetch(base + '/control/guild/' + encodeURIComponent(req.params.guildId), {
+      method: method === 'PUT' ? 'POST' : 'GET',
+      headers: { 'x-dashboard-secret': secret, 'x-discord-user-id': req.session.user.id, ...(body ? { 'content-type': 'application/json' } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(20000),
+    });
+    const data = await response.json().catch(() => ({ error: 'The bot returned an unreadable response.' }));
+    if (method === 'PUT' && response.ok) {
+      res.setHeader('Cache-Control', 'no-store');
+      broadcastGuild(req.params.guildId, { at: Date.now(), by: req.session.user.id, settings: data.settings, changed: data.changed || [] });
+    }
+    return res.status(response.status).json(data);
+  } catch (error) {
+    return res.status(502).json({ error: error.name === 'TimeoutError' || error.name === 'AbortError' ? 'The bot took too long to respond. Please retry.' : 'Could not connect to the bot service.' });
+  }
+}
+app.get('/api/guilds/:guildId/settings', requireAuth, manageableGuild, (req, res) => forwardSettings(req, res, 'GET'));
+app.put('/api/guilds/:guildId/settings', requireAuth, manageableGuild, (req, res) => {
+  if (!originOk(req)) return res.status(403).json({ error: 'Request origin check failed.' });
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) return res.status(400).json({ error: 'Request body must be a JSON object.' });
+  return forwardSettings(req, res, 'PUT');
+});
+app.get('/api/guilds/:guildId/events', requireAuth, manageableGuild, (req, res) => {
+  const guildId = String(req.params.guildId);
+  res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+  res.write('retry: 5000\n\n');
+  if (!guildEvents.has(guildId)) guildEvents.set(guildId, new Set());
+  guildEvents.get(guildId).add(res);
+  const ping = setInterval(() => { try { res.write(': ping\n\n'); } catch { /* closed */ } }, 25000);
+  req.on('close', () => { clearInterval(ping); const set = guildEvents.get(guildId); if (set) { set.delete(res); if (!set.size) guildEvents.delete(guildId); } });
+});
+
 app.get('/api/guilds', requireAuth, (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json(req.session.guilds || []); });
 
 function manageableGuild(req, res, next) {

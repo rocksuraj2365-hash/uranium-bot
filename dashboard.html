@@ -569,23 +569,135 @@
                 </label>
               </div>
 
-              <div class="feed mt-16">
-                <div class="toggle-row">
-                  <div class="t-copy"><b>Uranium AI</b><small>Allow AI responses in this server</small></div>
-                  <label class="switch"><input id="settingAI" type="checkbox" disabled aria-label="Uranium AI"><span class="track"></span></label>
-                </div>
-                <p class="small muted" id="settingAILockNote" hidden style="margin:0">AI is globally disabled while provider age and Discord data-use compliance are reviewed.</p>
-              </div>
+              <div class="settings-sections" id="settingsForm">
+                <section class="settings-section">
+                  <h4>General</h4>
+                  <div class="feed mt-16">
+                    <div class="toggle-row">
+                      <div class="t-copy"><b>Uranium AI</b><small>Allow AI responses in this server</small></div>
+                      <label class="switch"><input id="settingAI" type="checkbox" disabled aria-label="Uranium AI"><span class="track"></span></label>
+                    </div>
+                    <div class="toggle-row">
+                      <div class="t-copy"><b>Server-wide no-prefix</b><small>Members can use supported prefix commands without typing the prefix</small></div>
+                      <label class="switch"><input id="settingNpServer" type="checkbox" disabled aria-label="Server no-prefix"><span class="track"></span></label>
+                    </div>
+                    <p class="small muted" id="settingAILockNote" hidden style="margin:0">AI is globally disabled while provider age and Discord data-use compliance are reviewed.</p>
+                  </div>
+                  <div class="form-grid mt-16">
+                    <label class="field"><span>AI chat channel</span>
+                      <select id="settingAIChannel" data-ch="text" disabled><option value="">No automatic AI channel</option></select>
+                    </label>
+                    <label class="field"><span>Moderation log channel</span>
+                      <select id="settingModlog" data-ch="text" disabled><option value="">Disabled</option></select>
+                    </label>
+                  </div>
+                </section>
 
-              <div class="form-grid mt-16">
-                <label class="field"><span>AI chat channel</span>
-                  <select id="settingAIChannel" disabled><option value="">No automatic AI channel</option></select>
-                  <small class="hint">Messages in this channel get automatic AI replies.</small>
-                </label>
-                <label class="field"><span>Moderation log channel</span>
-                  <select id="settingModlog" disabled><option value="">Disabled</option></select>
-                  <small class="hint">Moderation cases and actions are logged here.</small>
-                </label>
+                <section class="settings-section">
+                  <h4>👋 Greetings</h4>
+                  <div class="feed mt-16">
+                    <div class="toggle-row">
+                      <div class="t-copy"><b>Welcome new members</b><small>Send a greeting when a member joins</small></div>
+                      <label class="switch"><input id="settingWelcomeEnabled" type="checkbox" disabled><span class="track"></span></label>
+                    </div>
+                  </div>
+                  <div class="form-grid mt-16">
+                    <label class="field"><span>Welcome channel</span>
+                      <select id="settingWelcomeChannel" data-ch="text" disabled><option value="">Disabled</option></select>
+                    </label>
+                    <label class="field"><span>Welcome message</span>
+                      <textarea id="settingWelcomeMessage" maxlength="1500" rows="3" disabled placeholder="Welcome {user} to **{server}**!"></textarea>
+                      <small class="hint">Variables: {user} {username} {server} {memberCount}</small>
+                    </label>
+                  </div>
+                  <div class="feed mt-16">
+                    <div class="toggle-row">
+                      <div class="t-copy"><b>Goodbye message</b><small>Announce when a member leaves</small></div>
+                      <label class="switch"><input id="settingGoodbyeEnabled" type="checkbox" disabled><span class="track"></span></label>
+                    </div>
+                  </div>
+                  <div class="form-grid mt-16">
+                    <label class="field"><span>Goodbye channel</span>
+                      <select id="settingGoodbyeChannel" data-ch="text" disabled><option value="">Disabled</option></select>
+                    </label>
+                    <label class="field"><span>Goodbye message</span>
+                      <textarea id="settingGoodbyeMessage" maxlength="1500" rows="3" disabled placeholder="**{username}** has left **{server}**."></textarea>
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-section">
+                  <h4>🛡️ Automod</h4>
+                  <p class="small muted">Instant message filters enforced by Uranium. Discord native AutoMod rules remain available through <code class="mono">/automod</code>.</p>
+                  <div class="feed mt-16">
+                    <div class="toggle-row"><div class="t-copy"><b>Enable automod engine</b><small>Master switch for all filters below</small></div><label class="switch"><input id="amEnabled" type="checkbox" disabled><span class="track"></span></label></div>
+                    <div class="toggle-row"><div class="t-copy"><b>Block Discord invites</b><small>Delete discord.gg / discord.com/invite links</small></div><label class="switch"><input id="amBlockInvites" type="checkbox" disabled><span class="track"></span></label></div>
+                    <div class="toggle-row"><div class="t-copy"><b>Block links</b><small>Delete any http(s) link</small></div><label class="switch"><input id="amBlockLinks" type="checkbox" disabled><span class="track"></span></label></div>
+                    <div class="toggle-row"><div class="t-copy"><b>Block @everyone / @here</b><small>Stop mass pings</small></div><label class="switch"><input id="amBlockEveryone" type="checkbox" disabled><span class="track"></span></label></div>
+                    <div class="toggle-row"><div class="t-copy"><b>Anti-spam</b><small>Too many messages in a short window</small></div><label class="switch"><input id="amSpamEnabled" type="checkbox" disabled><span class="track"></span></label></div>
+                    <div class="toggle-row"><div class="t-copy"><b>Caps filter</b><small>Excessive capital letters</small></div><label class="switch"><input id="amCapsEnabled" type="checkbox" disabled><span class="track"></span></label></div>
+                    <div class="toggle-row"><div class="t-copy"><b>Bad words filter</b><small>Block the word list below</small></div><label class="switch"><input id="amBadWordsEnabled" type="checkbox" disabled><span class="track"></span></label></div>
+                    <div class="toggle-row"><div class="t-copy"><b>Mention spam</b><small>Limit mentions per message</small></div><label class="switch"><input id="amMentionSpamEnabled" type="checkbox" disabled><span class="track"></span></label></div>
+                  </div>
+                  <div class="form-grid mt-16">
+                    <label class="field"><span>Action</span>
+                      <select id="amAction" disabled><option value="delete">Delete message</option><option value="warn">Delete + warn</option><option value="timeout">Delete + timeout</option></select>
+                    </label>
+                    <label class="field"><span>Timeout (minutes)</span><input id="amTimeoutMinutes" type="number" min="1" max="40320" value="10" disabled></label>
+                    <label class="field"><span>Spam: messages</span><input id="amSpamThreshold" type="number" min="2" max="30" value="5" disabled></label>
+                    <label class="field"><span>Spam: window (seconds)</span><input id="amSpamWindowSec" type="number" min="2" max="60" value="6" disabled></label>
+                    <label class="field"><span>Caps threshold (%)</span><input id="amCapsPercent" type="number" min="30" max="100" value="70" disabled></label>
+                    <label class="field"><span>Mention limit</span><input id="amMentionLimit" type="number" min="2" max="50" value="6" disabled></label>
+                    <label class="field"><span>Automod log channel</span><select id="amLogChannel" data-ch="text" disabled><option value="">Disabled</option></select></label>
+                    <label class="field"><span>Bad words (comma or newline separated)</span><textarea id="amBadWords" rows="2" maxlength="2000" disabled placeholder="scam, freenitro"></textarea></label>
+                  </div>
+                </section>
+
+                <section class="settings-section">
+                  <h4>📜 Logs</h4>
+                  <div class="form-grid mt-16">
+                    <label class="field"><span>Moderation log channel</span><select id="logModlog" data-ch="text" disabled><option value="">Disabled</option></select></label>
+                    <label class="field"><span>Message log channel</span><select id="logMessage" data-ch="text" disabled><option value="">Disabled</option></select><small class="hint">Deleted and edited messages are logged here.</small></label>
+                    <label class="field"><span>Join / leave log channel</span><select id="logJoinLeave" data-ch="text" disabled><option value="">Disabled</option></select><small class="hint">Raw member join/leave events (separate from welcome messages).</small></label>
+                  </div>
+                </section>
+
+                <section class="settings-section">
+                  <h4>🗡️ ModShift</h4>
+                  <div class="form-grid mt-16">
+                    <label class="field"><span>Timezone (IANA)</span><input id="msTimezone" type="text" maxlength="50" placeholder="Asia/Kolkata" disabled></label>
+                    <label class="field"><span>Alerts channel</span><select id="msAlertsChannel" data-ch="text" disabled><option value="">Not set</option></select></label>
+                    <label class="field"><span>Coverage channel</span><select id="msCoverageChannel" data-ch="text" disabled><option value="">Not set</option></select></label>
+                    <label class="field"><span>On-duty role</span><select id="msOnDutyRole" data-ch="role" disabled><option value="">Not set</option></select></label>
+                    <label class="field"><span>Senior moderator role</span><select id="msSeniorRole" data-ch="role" disabled><option value="">Not set</option></select></label>
+                    <label class="field"><span>Pending case escalation (minutes)</span><input id="msPendingAgeMin" type="number" min="1" max="10080" value="60" disabled></label>
+                  </div>
+                  <div class="feed mt-16">
+                    <div class="toggle-row"><div class="t-copy"><b>Escalation enabled</b><small>Escalate pending cases to senior roles</small></div><label class="switch"><input id="msEscalationEnabled" type="checkbox" disabled><span class="track"></span></label></div>
+                    <div class="toggle-row"><div class="t-copy"><b>Auto duty role</b><small>Sync the on-duty role with shifts</small></div><label class="switch"><input id="msAutoDutyRole" type="checkbox" disabled><span class="track"></span></label></div>
+                  </div>
+                  <p class="small muted" id="msCoverageInfo" style="margin:10px 0 0"></p>
+                </section>
+
+                <section class="settings-section">
+                  <h4>🎵 Music defaults</h4>
+                  <div class="form-grid mt-16">
+                    <label class="field"><span>Default radio station</span><select id="muDefaultStation" disabled></select></label>
+                    <label class="field"><span>Default volume (%)</span><input id="muDefaultVolume" type="number" min="1" max="100" value="50" disabled></label>
+                    <label class="field"><span>DJ role</span><select id="muDjRole" data-ch="role" disabled><option value="">Everyone can control</option></select><small class="hint">When set, only this role (or Manage Server) can skip, stop, pause or change volume.</small></label>
+                  </div>
+                </section>
+
+                <section class="settings-section">
+                  <h4>🎫 Tickets</h4>
+                  <div class="form-grid mt-16">
+                    <label class="field"><span>Ticket panel channel</span><select id="tkPanelChannel" data-ch="text" disabled><option value="">Not set</option></select></label>
+                    <label class="field"><span>Ticket log channel</span><select id="tkLogChannel" data-ch="text" disabled><option value="">Not set</option></select></label>
+                    <label class="field"><span>Panel title</span><input id="tkPanelTitle" type="text" maxlength="256" disabled></label>
+                    <label class="field"><span>Panel message</span><textarea id="tkPanelMessage" rows="2" maxlength="3500" disabled></textarea></label>
+                  </div>
+                  <p class="small muted" id="tkCategoriesInfo" style="margin:10px 0 0"></p>
+                </section>
               </div>
 
               <div class="form-actions">
@@ -607,13 +719,12 @@
                 </div>
               </article>
               <article class="panel">
-                <div class="panel-head"><div><div class="eyebrow">Preview roadmap</div><h3>Coming with future APIs</h3></div><span class="chip cyan">Preview</span></div>
-                <p class="small muted" style="margin:0 0 12px">These modules are previews until their bot control endpoints are connected:</p>
+                <div class="panel-head"><div><div class="eyebrow">Real-time sync</div><h3>Live updates</h3></div><span class="chip lime" id="sseChip">● Connecting</span></div>
                 <div class="feed">
-                  <button class="feed-item" type="button" data-route-link="welcome" style="text-align:left;cursor:pointer"><span class="feed-ico" aria-hidden="true">👋</span><div class="feed-body"><b>Welcome flow</b><p>Channel, message template and cards</p></div></button>
-                  <button class="feed-item" type="button" data-route-link="logs" style="text-align:left;cursor:pointer"><span class="feed-ico" aria-hidden="true">📜</span><div class="feed-body"><b>Log feed</b><p>Live server event timeline</p></div></button>
-                  <button class="feed-item" type="button" data-route-link="levels" style="text-align:left;cursor:pointer"><span class="feed-ico" aria-hidden="true">📈</span><div class="feed-body"><b>Levels &amp; XP</b><p>Leaderboards and role rewards</p></div></button>
+                  <div class="feed-item"><span class="feed-ico lime" aria-hidden="true">⇄</span><div class="feed-body"><b>Live settings stream</b><p id="sseLine">Changes saved in another tab appear here automatically.</p></div></div>
+                  <div class="feed-item"><span class="feed-ico cyan" aria-hidden="true">✓</span><div class="feed-body"><b>Last saved</b><p id="lastSavedLine">No changes saved in this session yet.</p></div></div>
                 </div>
+                <p class="small muted" style="margin:12px 0 0">Every save is written to the bot database immediately — no restart needed. Greetings, automod, logs, prefix, ModShift, music defaults and tickets all read the same live configuration.</p>
               </article>
             </div>
           </div>

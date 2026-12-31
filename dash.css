@@ -878,3 +878,13 @@ table.data td strong { color: var(--text); font-weight: 600; }
 .static-banner[hidden] { display: none; }
 .static-banner b { color: var(--lime, #c6ff3d); font-weight: 700; }
 .static-banner a { color: var(--lime, #c6ff3d); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Live settings sections ---------- */
+.settings-sections { display: grid; gap: 14px; margin-top: 16px; }
+.settings-section { padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025); }
+.settings-section h4 { margin: 0 0 4px; font-size: 14px; letter-spacing: 0.02em; }
+.settings-section .feed { gap: 8px; }
+.settings-section .toggle-row { padding: 10px 12px; }
+.settings-section .form-grid { gap: 12px; }
+.settings-section textarea { width: 100%; }
+@media (max-width: 640px) { .settings-section { padding: 12px; } }

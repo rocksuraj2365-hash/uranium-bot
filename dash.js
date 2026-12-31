@@ -591,7 +591,28 @@
     if (next) next.disabled = state.commands.page >= pages - 1;
   }
 
-  /* ---------- Live guild control (Settings) ---------- */
+  /* ---------- Live guild control (Settings, real-time) ---------- */
+  const SETTING_FIELDS = {
+    prefix: '#settingPrefix', ai: '#settingAI', aiChannel: '#settingAIChannel', modlog: '#settingModlog', npServer: '#settingNpServer',
+    'welcome.enabled': '#settingWelcomeEnabled', 'welcome.channel': '#settingWelcomeChannel', 'welcome.message': '#settingWelcomeMessage',
+    'goodbye.enabled': '#settingGoodbyeEnabled', 'goodbye.channel': '#settingGoodbyeChannel', 'goodbye.message': '#settingGoodbyeMessage',
+    'automod.enabled': '#amEnabled', 'automod.blockInvites': '#amBlockInvites', 'automod.blockLinks': '#amBlockLinks', 'automod.blockEveryone': '#amBlockEveryone',
+    'automod.spamEnabled': '#amSpamEnabled', 'automod.capsEnabled': '#amCapsEnabled', 'automod.badWordsEnabled': '#amBadWordsEnabled', 'automod.mentionSpamEnabled': '#amMentionSpamEnabled',
+    'automod.action': '#amAction', 'automod.timeoutMinutes': '#amTimeoutMinutes', 'automod.spamThreshold': '#amSpamThreshold', 'automod.spamWindowSec': '#amSpamWindowSec',
+    'automod.capsPercent': '#amCapsPercent', 'automod.mentionLimit': '#amMentionLimit', 'automod.logChannel': '#amLogChannel', 'automod.badWords': '#amBadWords',
+    'logs.modlog': '#logModlog', 'logs.messageLog': '#logMessage', 'logs.joinLeaveLog': '#logJoinLeave',
+    'modshift.timezone': '#msTimezone', 'modshift.alertsChannel': '#msAlertsChannel', 'modshift.coverageChannel': '#msCoverageChannel',
+    'modshift.onDutyRole': '#msOnDutyRole', 'modshift.seniorRole': '#msSeniorRole', 'modshift.pendingAgeMin': '#msPendingAgeMin',
+    'modshift.escalationEnabled': '#msEscalationEnabled', 'modshift.autoDutyRole': '#msAutoDutyRole',
+    'music.defaultStation': '#muDefaultStation', 'music.defaultVolume': '#muDefaultVolume', 'music.djRole': '#muDjRole',
+    'tickets.panelChannelId': '#tkPanelChannel', 'tickets.logChannelId': '#tkLogChannel', 'tickets.panelTitle': '#tkPanelTitle', 'tickets.panelMessage': '#tkPanelMessage'
+  };
+  const BOOL_FIELDS = ['ai', 'npServer', 'welcome.enabled', 'goodbye.enabled', 'automod.enabled', 'automod.blockInvites', 'automod.blockLinks', 'automod.blockEveryone', 'automod.spamEnabled', 'automod.capsEnabled', 'automod.badWordsEnabled', 'automod.mentionSpamEnabled', 'modshift.escalationEnabled', 'modshift.autoDutyRole'];
+  const NUMBER_FIELDS = ['automod.timeoutMinutes', 'automod.spamThreshold', 'automod.spamWindowSec', 'automod.capsPercent', 'automod.mentionLimit', 'modshift.pendingAgeMin', 'music.defaultVolume'];
+  const SELECT_FIELDS = ['aiChannel', 'modlog', 'welcome.channel', 'goodbye.channel', 'automod.logChannel', 'logs.modlog', 'logs.messageLog', 'logs.joinLeaveLog', 'modshift.alertsChannel', 'modshift.coverageChannel', 'modshift.onDutyRole', 'modshift.seniorRole', 'music.djRole', 'tickets.panelChannelId', 'tickets.logChannelId'];
+  let controlEvents = null;
+  let controlSettings = null;
+
   function renderControlGuildOptions() {
     const select = $('#controlGuild');
     if (!select) return;
@@ -607,24 +628,116 @@
     if (!status) return;
     status.textContent = message;
     status.className = 'small muted';
-    if (tone === 'ok') status.style.color = 'var(--lime)';
-    else if (tone === 'err') status.style.color = 'var(--rose)';
-    else status.style.color = '';
+    status.style.color = tone === 'ok' ? 'var(--lime)' : tone === 'err' ? 'var(--rose)' : '';
   }
 
   function setControlEnabled(enabled) {
-    ['#settingPrefix', '#settingAIChannel', '#settingModlog', '#saveSettings'].forEach((sel) => { const el = $(sel); if (el) el.disabled = !enabled; });
+    const form = $('#settingsForm');
+    if (form) form.querySelectorAll('input, select, textarea').forEach((el) => { el.disabled = !enabled; });
+    const prefix = $('#settingPrefix'); if (prefix) prefix.disabled = !enabled;
+    const save = $('#saveSettings'); if (save) save.disabled = !enabled;
     const ai = $('#settingAI');
-    if (ai) ai.disabled = !enabled || ai.dataset.locked === 'true';
+    if (ai && enabled && ai.dataset.locked === 'true') ai.disabled = true;
   }
 
-  function fillChannelSelect(selector, placeholder, selected) {
+  function fillSelect(selector, items, placeholder, selected) {
     const el = $(selector);
     if (!el) return;
     el.replaceChildren(new Option(placeholder, ''));
-    state.controlChannels.forEach((ch) => el.add(new Option('# ' + ch.name, ch.id)));
+    (items || []).forEach((item) => el.add(new Option(item.label, item.id)));
     el.value = selected || '';
     if (el.value !== (selected || '')) el.value = '';
+  }
+
+  function populateSelects() {
+    const channels = (state.controlChannels || []).map((ch) => ({ id: ch.id, label: (ch.type === 2 ? '🔊 ' : '# ') + ch.name }));
+    const roles = (state.controlRoles || []).map((r) => ({ id: r.id, label: '@' + r.name }));
+    $$('#settingsForm select[data-ch="text"], #settingAIChannel, #settingModlog').forEach((el) => {
+      const current = el.value;
+      const isRole = el.dataset.ch === 'role';
+      const placeholder = el.querySelector('option')?.textContent || (isRole ? 'Not set' : 'Disabled');
+      fillSelect('#' + el.id, isRole ? roles : channels, placeholder, current);
+    });
+    const stations = (state.controlMeta && state.controlMeta.stations) || [];
+    const st = $('#muDefaultStation');
+    if (st) { const cur = st.value; st.replaceChildren(); stations.forEach((x) => st.add(new Option(x.name, x.key))); st.value = cur; }
+  }
+
+  function applySettingsToForm(settings) {
+    controlSettings = settings || {};
+    const s = controlSettings;
+    const set = (sel, value) => { const el = $(sel); if (el) el.value = value == null ? '' : value; };
+    const chk = (sel, value) => { const el = $(sel); if (el) el.checked = !!value; };
+    set('#settingPrefix', s.prefix || '!');
+    chk('#settingAI', s.ai); const ai = $('#settingAI'); if (ai) ai.dataset.locked = s.aiLocked ? 'true' : 'false';
+    const lockNote = $('#settingAILockNote'); if (lockNote) lockNote.hidden = !s.aiLocked;
+    chk('#settingNpServer', s.npServer);
+    set('#settingAIChannel', s.aiChannel); set('#settingModlog', s.modlog);
+    const w = s.welcome || {}; chk('#settingWelcomeEnabled', w.enabled); set('#settingWelcomeChannel', w.channel); set('#settingWelcomeMessage', w.message || '');
+    const g = s.goodbye || {}; chk('#settingGoodbyeEnabled', g.enabled); set('#settingGoodbyeChannel', g.channel); set('#settingGoodbyeMessage', g.message || '');
+    const a = s.automod || {};
+    chk('#amEnabled', a.enabled); chk('#amBlockInvites', a.blockInvites); chk('#amBlockLinks', a.blockLinks); chk('#amBlockEveryone', a.blockEveryone);
+    chk('#amSpamEnabled', a.spamEnabled); chk('#amCapsEnabled', a.capsEnabled); chk('#amBadWordsEnabled', a.badWordsEnabled); chk('#amMentionSpamEnabled', a.mentionSpamEnabled);
+    set('#amAction', a.action || 'delete'); set('#amTimeoutMinutes', a.timeoutMinutes); set('#amSpamThreshold', a.spamThreshold); set('#amSpamWindowSec', a.spamWindowSec);
+    set('#amCapsPercent', a.capsPercent); set('#amMentionLimit', a.mentionLimit); set('#amLogChannel', a.logChannel); set('#amBadWords', (a.badWords || []).join(', '));
+    const l = s.logs || {}; set('#logModlog', l.modlog || s.modlog || ''); set('#logMessage', l.messageLog); set('#logJoinLeave', l.joinLeaveLog);
+    const m = s.modshift || {};
+    set('#msTimezone', m.timezone || 'UTC'); set('#msAlertsChannel', m.alertsChannel); set('#msCoverageChannel', m.coverageChannel);
+    set('#msOnDutyRole', m.onDutyRole); set('#msSeniorRole', m.seniorRole); set('#msPendingAgeMin', m.pendingAgeMin);
+    chk('#msEscalationEnabled', m.escalationEnabled); chk('#msAutoDutyRole', m.autoDutyRole);
+    const cov = $('#msCoverageInfo'); if (cov) cov.textContent = m.coverageSlots != null ? (m.coverageSlots + ' coverage schedule slot(s) configured. Manage shift slots with /modshift schedule.') : '';
+    const mu = s.music || {}; set('#muDefaultStation', mu.defaultStation); set('#muDefaultVolume', mu.defaultVolume); set('#muDjRole', mu.djRole);
+    const tk = s.tickets || {}; set('#tkPanelChannel', tk.panelChannelId); set('#tkLogChannel', tk.logChannelId); set('#tkPanelTitle', tk.panelTitle); set('#tkPanelMessage', tk.panelMessage);
+    const tkc = $('#tkCategoriesInfo'); if (tkc) tkc.textContent = (tk.categories || []).length ? ((tk.categories || []).length + ' ticket category(s): ' + (tk.categories || []).map((x) => x.name).join(', ')) : 'No ticket categories yet. Add them with /support ticket-category-add.';
+  }
+
+  function collectSettings() {
+    const s = {};
+    const val = (key) => { const el = $(SETTING_FIELDS[key]); if (!el) return undefined; return el.type === 'checkbox' ? el.checked : el.value; };
+    s.prefix = String(val('prefix') || '!').trim();
+    s.ai = val('ai'); s.aiChannel = val('aiChannel'); s.modlog = val('modlog'); s.npServer = val('npServer');
+    s.welcome = { enabled: val('welcome.enabled'), channel: val('welcome.channel'), message: val('welcome.message') };
+    s.goodbye = { enabled: val('goodbye.enabled'), channel: val('goodbye.channel'), message: val('goodbye.message') };
+    s.automod = {
+      enabled: val('automod.enabled'), blockInvites: val('automod.blockInvites'), blockLinks: val('automod.blockLinks'), blockEveryone: val('automod.blockEveryone'),
+      spamEnabled: val('automod.spamEnabled'), capsEnabled: val('automod.capsEnabled'), badWordsEnabled: val('automod.badWordsEnabled'), mentionSpamEnabled: val('automod.mentionSpamEnabled'),
+      action: val('automod.action'), timeoutMinutes: Number(val('automod.timeoutMinutes')), spamThreshold: Number(val('automod.spamThreshold')), spamWindowSec: Number(val('automod.spamWindowSec')),
+      capsPercent: Number(val('automod.capsPercent')), mentionLimit: Number(val('automod.mentionLimit')), logChannel: val('automod.logChannel'),
+      badWords: String(val('automod.badWords') || '').split(/[\n,]+/).map((x) => x.trim()).filter(Boolean)
+    };
+    s.logs = { modlog: val('logs.modlog'), messageLog: val('logs.messageLog'), joinLeaveLog: val('logs.joinLeaveLog') };
+    s.modshift = {
+      timezone: String(val('modshift.timezone') || 'UTC').trim(), alertsChannel: val('modshift.alertsChannel'), coverageChannel: val('modshift.coverageChannel'),
+      onDutyRole: val('modshift.onDutyRole'), seniorRole: val('modshift.seniorRole'), pendingAgeMin: Number(val('modshift.pendingAgeMin')),
+      escalationEnabled: val('modshift.escalationEnabled'), autoDutyRole: val('modshift.autoDutyRole')
+    };
+    s.music = { defaultStation: val('music.defaultStation'), defaultVolume: Number(val('music.defaultVolume')), djRole: val('music.djRole') };
+    s.tickets = { panelChannelId: val('tickets.panelChannelId'), logChannelId: val('tickets.logChannelId'), panelTitle: val('tickets.panelTitle'), panelMessage: val('tickets.panelMessage') };
+    return s;
+  }
+
+  function closeControlEvents() { if (controlEvents) { try { controlEvents.close(); } catch { /* ignore */ } controlEvents = null; } }
+  function openControlEvents(guildId) {
+    closeControlEvents();
+    if (typeof EventSource === 'undefined' || STATIC_PREVIEW) return;
+    const chip = $('#sseChip'); const line = $('#sseLine');
+    try {
+      controlEvents = new EventSource('/api/guilds/' + encodeURIComponent(guildId) + '/events');
+      controlEvents.onopen = () => { if (chip) chip.textContent = '● Live'; if (line) line.textContent = 'Connected — changes saved in another tab appear here automatically.'; };
+      controlEvents.addEventListener('settings', (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          if (String(data.by) === String(state.user && state.user.id)) return;
+          if (data.settings && String(state.controlGuildId) === String(guildId)) {
+            applySettingsToForm(data.settings);
+            const saved = $('#lastSavedLine'); if (saved) saved.textContent = 'Updated from another session at ' + new Date(data.at).toLocaleTimeString() + (data.changed && data.changed.length ? ' · ' + data.changed.join(', ') : '');
+            setSettingsStatus('Settings updated live from another session.', 'ok');
+            toast('Settings updated live', 'ok');
+          }
+        } catch { /* ignore */ }
+      });
+      controlEvents.onerror = () => { if (chip) chip.textContent = '● Reconnecting'; };
+    } catch { /* SSE unsupported: reload button still works */ }
   }
 
   async function loadControl(guildId) {
@@ -645,20 +758,19 @@
     setControlEnabled(false);
     const reload = $('#reloadControl'); if (reload) reload.disabled = true;
     try {
-      const res = await fetch('/api/guilds/' + encodeURIComponent(guildId) + '/control', { credentials: 'same-origin', cache: 'no-store' });
+      const res = await fetch('/api/guilds/' + encodeURIComponent(guildId) + '/settings', { credentials: 'same-origin', cache: 'no-store' });
       if (res.status === 401) { location.href = '/login'; return; }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not load server settings.');
-      const settings = data.settings || {};
       state.controlChannels = Array.isArray(data.channels) ? data.channels : [];
-      const prefix = $('#settingPrefix'); prefix.value = settings.prefix || '!';
-      const ai = $('#settingAI'); ai.checked = settings.ai === true; ai.dataset.locked = settings.aiLocked ? 'true' : 'false';
-      const lockNote = $('#settingAILockNote'); if (lockNote) lockNote.hidden = !settings.aiLocked;
-      fillChannelSelect('#settingAIChannel', 'No automatic AI channel', settings.aiChannel || '');
-      fillChannelSelect('#settingModlog', 'Disabled', settings.modlog || '');
+      state.controlRoles = Array.isArray(data.roles) ? data.roles : [];
+      state.controlMeta = data.meta || {};
+      applySettingsToForm(data.settings || {});
+      populateSelects();
+      applySettingsToForm(data.settings || {});
       setControlEnabled(true);
-      if (ai.dataset.locked === 'true') ai.disabled = true;
-      setSettingsStatus('Connected. Changes apply to this server’s bot configuration.', 'ok');
+      openControlEvents(guildId);
+      setSettingsStatus('Connected. Changes apply to this server’s bot configuration immediately.', 'ok');
       $('#sessionControlLine').textContent = 'Loaded live settings for ' + guild.name + '.';
     } catch (err) {
       setSettingsStatus(err.message || 'Could not load settings.', 'err');
@@ -670,67 +782,46 @@
   }
 
   async function saveControl() {
-    if (STATIC_PREVIEW) {
-      toast('Preview mode — open the live dashboard to save settings.', 'err');
-      return;
-    }
+    if (STATIC_PREVIEW) { toast('Preview mode — open the live dashboard to save settings.', 'err'); return; }
     const guildId = state.controlGuildId || state.selectedGuildId;
     const guild = state.guilds.find((g) => g.id === guildId);
     if (!guild) { toast('Select a server first.', 'err'); return; }
     const button = $('#saveSettings');
     const feedback = $('#settingsFeedback');
-    const prefixInput = $('#settingPrefix');
-    const prefix = (prefixInput.value || '!').trim();
-    if (!prefix || prefix.length > 3 || /[`\s]/.test(prefix)) {
+    const payload = collectSettings();
+    if (!payload.prefix || payload.prefix.length > 3 || /[`\s]/.test(payload.prefix)) {
       feedback.textContent = 'Prefix must be 1–3 characters with no spaces.';
       feedback.className = 'status-line err';
       toast('Prefix must be 1–3 characters with no spaces.', 'err');
-      prefixInput.focus();
+      $('#settingPrefix').focus();
       return;
     }
-    const payload = {
-      prefix,
-      ai: $('#settingAI').checked,
-      aiChannel: $('#settingAIChannel').value,
-      modlog: $('#settingModlog').value
-    };
     const original = button.innerHTML;
-    button.disabled = true;
-    button.textContent = 'Saving…';
-    feedback.textContent = '';
-    feedback.className = 'status-line';
+    button.disabled = true; button.textContent = 'Saving…';
+    feedback.textContent = ''; feedback.className = 'status-line';
     try {
-      const res = await fetch('/api/guilds/' + encodeURIComponent(guildId) + '/control', {
-        method: 'POST', credentials: 'same-origin',
+      const res = await fetch('/api/guilds/' + encodeURIComponent(guildId) + '/settings', {
+        method: 'PUT', credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ settings: payload })
       });
       if (res.status === 401) { location.href = '/login'; return; }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not save settings.');
       const saved = data.settings || payload;
-      prefixInput.value = saved.prefix || payload.prefix;
-      $('#settingAI').checked = saved.ai === true;
-      if ($('#settingAIChannel')) $('#settingAIChannel').value = saved.aiChannel || '';
-      if ($('#settingModlog')) $('#settingModlog').value = saved.modlog || '';
-      feedback.textContent = 'Saved ✓';
+      applySettingsToForm(saved);
+      feedback.textContent = 'Saved ✓' + (data.changed && data.changed.length ? ' (' + data.changed.length + ' field' + (data.changed.length === 1 ? '' : 's') + ' updated)' : '');
       feedback.className = 'status-line ok';
-      setSettingsStatus('Settings saved successfully.', 'ok');
+      setSettingsStatus('Settings saved and applied live.', 'ok');
       toast('Server settings saved', 'ok');
-      addAudit({
-        guild: guild.name,
-        title: 'Server settings saved',
-        detail: 'Prefix "' + (saved.prefix || payload.prefix) + '" · AI ' + (saved.ai ? 'on' : 'off') +
-          ' · AI channel ' + (channelName(saved.aiChannel || payload.aiChannel) || 'none') +
-          ' · Log channel ' + (channelName(saved.modlog || payload.modlog) || 'disabled')
-      });
+      const savedLine = $('#lastSavedLine'); if (savedLine) savedLine.textContent = 'Saved ' + (data.changed || []).length + ' change(s) at ' + new Date().toLocaleTimeString() + ' · ' + ((data.changed || []).slice(0, 8).join(', ') || 'no changes');
+      addAudit({ guild: guild.name, title: 'Server settings saved', detail: (data.changed || []).slice(0, 10).join(', ') || 'Saved current settings' });
     } catch (err) {
       feedback.textContent = err.message || 'Save failed.';
       feedback.className = 'status-line err';
       toast(err.message || 'Save failed.', 'err');
     } finally {
-      button.innerHTML = original;
-      button.disabled = false;
+      button.innerHTML = original; button.disabled = false;
     }
   }
 
@@ -1014,14 +1105,17 @@
 
     // Settings
     $('#controlGuild').addEventListener('change', (e) => {
+      state.selectedGuildId = e.target.value;
       if (!e.target.value) return;
       setSelectedGuild(e.target.value, { silent: true });
     });
     $('#reloadControl').addEventListener('click', () => {
-      if (state.selectedGuildId) loadControl(state.selectedGuildId);
+      const gid = $('#controlGuild')?.value || state.selectedGuildId;
+      if (gid) { state.selectedGuildId = gid; loadControl(gid); }
       else toast('Select a server first.', 'err');
     });
     $('#saveSettings').addEventListener('click', saveControl);
+    $('#settingsForm')?.addEventListener('change', () => { const fb = $('#settingsFeedback'); if (fb && fb.textContent) { fb.textContent = 'Unsaved changes'; fb.className = 'status-line'; } });
     $('#settingPrefix').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/[`\s]/g, '').slice(0, 3); });
 
     // Welcome preview
