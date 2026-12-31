@@ -282,7 +282,7 @@ const getPrefix = (gid) => db.g(gid).config.prefix || '!';
 async function syncEntitlements() {
   const secret = process.env.DASHBOARD_API_SECRET;
   if (!secret) return;
-  const base = String(process.env.SERVER_INTERNAL_URL || ('http://127.0.0.1:' + (process.env.WEB_PORT || 3000))).replace(/\/$/, '');
+  const base = String(process.env.SERVER_INTERNAL_URL || process.env.PUBLIC_BASE_URL || ('http://127.0.0.1:' + (process.env.WEB_PORT || 3000))).replace(/\/$/, '');
   try {
     const res = await fetch(base + '/api/internal/entitlements', { headers: { 'x-dashboard-secret': secret }, signal: AbortSignal.timeout(10000) });
     if (!res.ok) return;
