@@ -29,6 +29,19 @@ assert.ok(premJs.includes("api('/api/session')"), 'premium must use public sessi
 assert.ok(premJs.includes('state.orderSeq') && premJs.includes('seq !== state.orderSeq'), 'stale order response guard missing');
 assert.ok(premJs.includes('aria-disabled') && premJs.includes('document.execCommand'), 'UPI link/copy fallbacks missing');
 assert.ok(prem.includes('/qrcode.js') && prem.includes('/premium.js'), 'premium scripts missing');
-assert.ok(read('server.js').includes("app.get('/api/session'"), 'server /api/session missing');
-assert.ok(read('server.js').includes('safeNext'), 'safe login returnTo missing');
+const serverJs = read('server.js');
+assert.ok(serverJs.includes("app.get('/api/session'"), 'server /api/session missing');
+assert.ok(serverJs.includes('safeNext'), 'safe login returnTo missing');
+// OAuth returnTo must be captured before regenerate() replaces the session.
+assert.ok(serverJs.includes('const returnTo = safeNext(req.session.returnTo);') && serverJs.includes('req.session.returnTo = returnTo'), 'returnTo persistence missing');
+assert.ok(serverJs.indexOf('const returnTo = safeNext') < serverJs.indexOf('req.session.regenerate'), 'returnTo must be read before session regenerate');
+assert.ok(serverJs.includes('days: p.days'), 'payment config must expose plan days');
+assert.ok(serverJs.includes('autoVerificationEnabled'), 'webhook auto-verification must be distinct from Razorpay checkout');
+assert.ok(premJs.includes('plan.days') && !premJs.includes('(undefined days)'), 'plan billing subtitle must use days');
+assert.ok(!premJs.includes('api.qrserver.com'), 'premium QR must not depend on external image API');
+assert.ok(premJs.includes('function toast') && css.includes('.premium-toast'), 'premium toast UI missing');
+assert.ok(premJs.includes('syncUtrControls') && premJs.includes('btn.disabled = !editable'), 'UTR controls must lock after verification/rejection');
+assert.ok(premJs.includes('payWithRazorpay') && prem.includes('id="payRazorpay"') && prem.includes('id="gatewayPayRow"'), 'Razorpay checkout row missing');
+assert.ok(premJs.includes('setPlanParam') && premJs.includes('/login?next='), 'plan deep-link/login return flow missing');
+assert.ok(premJs.includes('nav-login') && premJs.includes("'Logout'"), 'logged-in nav state missing');
 console.log('Frontend static smoke checks passed (simulator mobile drawer/layout, premium visibility, checkout flow guards).');

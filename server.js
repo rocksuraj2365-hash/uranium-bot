@@ -218,12 +218,14 @@ app.get('/auth/callback', async (req, res) => {
       id: g.id, name: g.name, icon: g.icon,
       manageable: !!g.owner || (BigInt(g.permissions) & 0x28n) !== 0n,
     }));
-    // Rotate the session ID after authentication to prevent session fixation.
-    await new Promise((resolve, reject) => req.session.regenerate(error => error ? reject(error) : resolve()));
+    // Capture the safe return path before regenerating the session: regenerate()
+    // replaces the session object, so anything read afterwards would be lost.
     const returnTo = safeNext(req.session.returnTo);
+    await new Promise((resolve, reject) => req.session.regenerate(error => error ? reject(error) : resolve()));
     req.session.user = safeUser;
     req.session.guilds = safeGuilds;
-    delete req.session.returnTo;
+    if (returnTo) req.session.returnTo = returnTo;
+    else delete req.session.returnTo;
     await new Promise((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
     res.redirect(returnTo || '/dashboard');
   } catch (err) {
@@ -264,9 +266,18 @@ const paymentLimit = rateLimit({ windowMs: 60000, max: 25 });
 const paymentStrictLimit = rateLimit({ windowMs: 60000, max: 10 });
 
 function originOk(req) {
+  const hosts = new Set();
+  if (req.get('host')) hosts.add(req.get('host'));
+  try { if (PUBLIC_BASE_URL) hosts.add(new URL(PUBLIC_BASE_URL).host); } catch { /* ignore */ }
+  const sameHost = (value) => { try { return hosts.has(new URL(value).host); } catch { return false; } };
   const origin = req.get('origin');
-  if (!origin) return false;
-  try { return new URL(origin).host === req.get('host'); } catch { return false; }
+  if (origin) return sameHost(origin);
+  // Some browsers/extensions omit Origin on same-origin POSTs; accept explicit
+  // same-origin fetch metadata or a same-host Referer instead of rejecting them.
+  if (String(req.get('sec-fetch-site') || '').toLowerCase() === 'same-origin') return true;
+  const referer = req.get('referer');
+  if (referer) return sameHost(referer);
+  return false;
 }
 function publicOrder(o) {
   const plan = payments.getPlan(o.plan);
@@ -274,6 +285,7 @@ function publicOrder(o) {
     id: o.id, user_id: o.userId, plan: o.plan, plan_name: plan?.name || o.plan, amount_inr: o.amountInr, status: o.status, utr: o.utr,
     provider: o.provider, created_at: o.createdAt, verified_at: o.verifiedAt, granted: o.granted,
     guild_id: o.guildId, expires_at: (o.verifiedAt && plan && plan.days) ? o.verifiedAt + plan.days * 86400000 : null, note: o.note || null,
+    razorpay_order_id: o.provider === 'razorpay' ? (o.providerOrderId || null) : null,
   };
 }
 function safeEqualStr(a, b) {
@@ -314,29 +326,48 @@ async function pushEntitlementToBot(ent, action = 'grant', attempt = 0) {
 }
 
 // Single granting path used by webhook auto-verification and manual approval.
+// Serialized per order so duplicate webhooks/clicks cannot create two entitlements.
+const grantLocks = new Map();
 async function grantOrder(order, { via = 'webhook', providerPaymentId = null, note = null } = {}) {
-  const fresh = await paymentStore.getOrder(order.id);
-  if (!fresh) throw new Error('Order not found');
-  if (fresh.granted && fresh.status === 'verified') return fresh;
-  const plan = payments.getPlan(fresh.plan);
-  if (!plan) throw new Error('Unknown plan on order');
-  const expiresAt = plan.days ? Date.now() + plan.days * 86400000 : null;
-  const ent = await paymentStore.addEntitlement({ userId: fresh.userId, guildId: fresh.guildId, plan: fresh.plan, grants: plan.grants, paymentId: fresh.id, source: via, expiresAt });
-  const updated = await paymentStore.updateOrder(fresh.id, { status: 'verified', verified_at: Date.now(), granted: 1, provider_payment_id: providerPaymentId || fresh.providerPaymentId || null, verified_by: via, note });
-  void pushEntitlementToBot(ent, 'grant');
-  console.log('[payments] Order ' + fresh.id + ' verified via ' + via + '; entitlement granted to ' + fresh.userId + (fresh.guildId ? ' for guild ' + fresh.guildId : ' (global)'));
-  return updated;
+  const key = String(order.id || '');
+  if (!key) throw new Error('Order not found');
+  if (grantLocks.has(key)) return grantLocks.get(key);
+  const task = (async () => {
+    const fresh = await paymentStore.getOrder(key);
+    if (!fresh) throw new Error('Order not found');
+    if (fresh.status === 'rejected') throw new Error('Order was rejected and cannot be granted');
+    if (fresh.granted && fresh.status === 'verified') return fresh;
+    const plan = payments.getPlan(fresh.plan);
+    if (!plan) throw new Error('Unknown plan on order');
+    const existing = await paymentStore.entitlementsForUser(fresh.userId);
+    const already = existing.find((e) => e.paymentId === fresh.id && e.active);
+    if (already) {
+      return paymentStore.updateOrder(fresh.id, { status: 'verified', verified_at: fresh.verifiedAt || Date.now(), granted: 1, provider_payment_id: providerPaymentId || fresh.providerPaymentId || null, verified_by: via, note: note ?? fresh.note });
+    }
+    const expiresAt = plan.days ? Date.now() + plan.days * 86400000 : null;
+    const ent = await paymentStore.addEntitlement({ userId: fresh.userId, guildId: fresh.guildId, plan: fresh.plan, grants: plan.grants, paymentId: fresh.id, source: via, expiresAt });
+    const updated = await paymentStore.updateOrder(fresh.id, { status: 'verified', verified_at: Date.now(), granted: 1, provider_payment_id: providerPaymentId || fresh.providerPaymentId || null, verified_by: via, note });
+    void pushEntitlementToBot(ent, 'grant');
+    console.log('[payments] Order ' + fresh.id + ' verified via ' + via + '; entitlement granted to ' + fresh.userId + (fresh.guildId ? ' for guild ' + fresh.guildId : ' (global)'));
+    return updated;
+  })().finally(() => { grantLocks.delete(key); });
+  grantLocks.set(key, task);
+  return task;
 }
 
 app.get('/api/payment/config', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const upi = payments.upiConfig(); const gw = payments.gatewayConfig();
+  const autoVerification = payments.autoVerificationEnabled();
+  const razorpayCheckout = payments.razorpayCheckoutEnabled();
   res.json({
     upi: { id: upi.upi_id, configured: upi.configured, payee_name: upi.payee_name },
-    plans: payments.PLAN_LIST.map((p) => ({ id: p.id, name: p.name, price: p.price, period: p.period, tag: p.tag, description: p.description, grants: p.grants })),
+    plans: payments.PLAN_LIST.map((p) => ({ id: p.id, name: p.name, price: p.price, period: p.period, days: p.days, tag: p.tag, description: p.description, grants: p.grants })),
     gateway_enabled: payments.gatewayEnabled(),
-    razorpay_enabled: !!(gw.razorpay_key_id && gw.razorpay_key_secret),
-    auto_verification: payments.gatewayEnabled(),
+    auto_verification: autoVerification,
+    webhook_configured: autoVerification,
+    razorpay_enabled: razorpayCheckout,
+    razorpay_key_id: razorpayCheckout ? gw.razorpay_key_id : null,
   });
 });
 
@@ -359,7 +390,7 @@ app.post('/api/payment/order', paymentLimit, requireAuth, async (req, res) => {
   const plan = payments.getPlan(body.plan);
   if (!plan) return res.status(400).json({ error: 'Choose a valid plan.' });
   const upi = payments.upiConfig(); const gw = payments.gatewayConfig();
-  const razorpayReady = !!(gw.razorpay_key_id && gw.razorpay_key_secret);
+  const razorpayReady = payments.razorpayCheckoutEnabled();
   if (!upi.configured && !razorpayReady) return res.status(503).json({ error: 'Payments are not configured yet. Please try again later.' });
   let guildId = null;
   if (body.guildId) {
@@ -375,12 +406,17 @@ app.post('/api/payment/order', paymentLimit, requireAuth, async (req, res) => {
     if (razorpayReady) {
       const rz = await createRazorpayOrder(order, gw.razorpay_key_id, gw.razorpay_key_secret);
       if (rz) { gatewayOrderId = rz.id; order = await paymentStore.updateOrder(order.id, { provider: 'razorpay', provider_order_id: rz.id }); }
+      else if (!upi.configured) {
+        await paymentStore.updateOrder(order.id, { status: 'rejected', note: 'Razorpay order creation failed' }).catch(() => {});
+        return res.status(502).json({ error: 'Razorpay checkout is unavailable right now. Please try again later.' });
+      }
     }
     const link = upi.configured ? payments.upiLink({ upiId: upi.upi_id, payeeName: upi.payee_name, amount: plan.price, orderId: order.id }) : null;
     res.status(201).json({
       order: publicOrder(order), upi_link: link, upi_id: upi.upi_id, payee_name: upi.payee_name,
       razorpay_order_id: gatewayOrderId, razorpay_key_id: gatewayOrderId ? gw.razorpay_key_id : null,
-      auto_verification: payments.gatewayEnabled(),
+      razorpay_amount: gatewayOrderId ? plan.price * 100 : null,
+      auto_verification: payments.autoVerificationEnabled(),
     });
   } catch (error) { console.error('[payments] order failed:', error.message); res.status(500).json({ error: 'Could not create the order. Please retry.' }); }
 });
@@ -389,14 +425,19 @@ app.post('/api/payment/utr', paymentStrictLimit, requireAuth, async (req, res) =
   if (!originOk(req)) return res.status(403).json({ error: 'Request origin check failed.' });
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const utr = payments.cleanUtr(body.utr);
-  if (!payments.validUtr(utr)) return res.status(400).json({ error: 'Enter the 12-digit UPI transaction reference (UTR) from your payment app.' });
+  if (!payments.validUtr(utr)) return res.status(400).json({ error: 'Enter the UTR / transaction reference (12–22 characters, digits or letters) from your payment app.' });
   try {
     const order = await paymentStore.getOrder(String(body.orderId || ''));
     if (!order || order.userId !== req.session.user.id) return res.status(404).json({ error: 'Order not found.' });
     if (!['pending', 'awaiting_verification'].includes(order.status)) return res.status(409).json({ error: 'This order can no longer accept a UTR (status: ' + order.status + ').' });
     const dup = await paymentStore.findOrderByUtr(utr);
     if (dup && dup.id !== order.id) return res.status(409).json({ error: 'That UTR has already been submitted for another order.' });
-    const updated = await paymentStore.updateOrder(order.id, { utr, status: 'awaiting_verification' });
+    let updated;
+    try { updated = await paymentStore.updateOrder(order.id, { utr, status: 'awaiting_verification' }); }
+    catch (error) {
+      if (/unique|constraint/i.test(String(error && error.message))) return res.status(409).json({ error: 'That UTR has already been submitted for another order.' });
+      throw error;
+    }
     res.json({ ok: true, order: publicOrder(updated), message: 'UTR submitted. Your payment is queued for verification.' });
   } catch (error) { console.error('[payments] utr failed:', error.message); res.status(500).json({ error: 'Could not submit the UTR. Please retry.' }); }
 });
@@ -410,7 +451,7 @@ app.get('/api/payment/orders', requireAuth, async (req, res) => {
     res.json({
       orders: orders.map(publicOrder),
       entitlements: entitlements.filter((e) => e.active && (e.expiresAt == null || e.expiresAt > now)).map((e) => ({ id: e.id, plan: e.plan, guild_id: e.guildId, grants: e.grants, expires_at: e.expiresAt, active: e.active })),
-      auto_verification: payments.gatewayEnabled(),
+      auto_verification: payments.autoVerificationEnabled(),
     });
   } catch (error) { console.error('[payments] orders failed:', error.message); res.status(500).json({ error: 'Could not load orders.' }); }
 });
@@ -447,6 +488,7 @@ app.post('/api/payment/webhook', async (req, res) => {
       order = all.find((o) => o.providerOrderId && o.providerOrderId === String(payload.payload?.payment?.entity?.order_id || '')) || null;
     }
     if (!order) return res.status(404).json({ error: 'Order not found.' });
+    if (order.status === 'rejected') return res.status(409).json({ error: 'Order was rejected and cannot be verified by webhook.' });
     if (!paid) return res.json({ ok: true, ignored: true, status: order.status });
     if (amount != null) {
       const expected = razorOk ? order.amountInr * 100 : order.amountInr;
@@ -465,7 +507,8 @@ app.get('/api/admin/payments', requireAdminOrSecret, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const orders = await paymentStore.allOrders(300);
-    res.json({ orders: orders.map(publicOrder), auto_verification: payments.gatewayEnabled(), gateway: { razorpay: !!(payments.gatewayConfig().razorpay_key_id && payments.gatewayConfig().razorpay_key_secret), webhook_secret: !!payments.gatewayConfig().webhook_secret } });
+    const adminGw = payments.gatewayConfig();
+    res.json({ orders: orders.map(publicOrder), auto_verification: payments.autoVerificationEnabled(), gateway: { razorpay: payments.razorpayCheckoutEnabled(), webhook_secret: Boolean(adminGw.webhook_secret || adminGw.razorpay_webhook_secret) } });
   } catch (error) { res.status(500).json({ error: 'Could not load payments.' }); }
 });
 app.post('/api/admin/payments/:id/:action', requireAdminOrSecret, async (req, res) => {
